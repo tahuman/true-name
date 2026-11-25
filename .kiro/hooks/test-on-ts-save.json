@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests on TypeScript save",
+      "trigger": "PostFileSave",
+      "description": "Runs vitest with fewer property-based test runs whenever a .ts file under src/ is saved.",
+      "matcher": "(^|[\\\\/])src[\\\\/].+\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "cmd /c \"set PBT_NUM_RUNS=20&& npm test\"",
+        "timeout": 120
+      }
+    }
+  ]
+}
