@@ -61,7 +61,7 @@ so that the tool knows how my app is used.
 4. IF an answer is not `Yes`, `No` or `Not sure` when capital letters are ignored, THEN THE loader SHALL report a problem showing the question, the value as written and the allowed values.
 5. IF the answers file has a key that is not Q1 to Q6 when capital letters are ignored (for example `Q7`), THEN THE loader SHALL report a problem naming that key as written.
 6. IF the answers file has two keys for the same question when capital letters are ignored (for example `Q1` and `q1`), THEN THE loader SHALL report one problem for that question, whatever the values are.
-7. IF the answers file text, after the clean-up in Requirement 4, is not valid JSON, or is valid JSON but not an object with keys, THEN THE loader SHALL report one problem that shows the expected format.
+7. IF the answers file text, after the clean-up in Requirement 4, is not valid JSON, or is valid JSON but not an object (for example a list, a number or text), THEN THE loader SHALL report one problem that shows the expected format.
 8. WHEN the answers file has any problem, THE loader SHALL return no answers and SHALL report every problem in the file.
 
 ## Requirement 4: Fix small slips automatically
