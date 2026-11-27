@@ -86,3 +86,55 @@ and category (one of: harmless, unclear-naming, outdated-code, logic-bug,
 vulnerability, no-timeout, secret-exposure, excessive-scraping, performance).
 Output only the JSON.
 ```
+
+## Messages when reading files (CLI)
+Shown when the review file or the answers file cannot be read.
+Words in braces are filled in by the tool:
+- `{path}`: the file name as the user typed it
+- `{label}`: the comment's place in the list, for example `3`, followed by its id when it has one, for example `3 (R-003)`
+- `{position}`: the comment's place in the list, counting from 1
+- `{field}`: the name of the item, for example `severity`
+- `{value}`: what the file says, exactly as written
+- `{question}`: Q1 to Q6
+- `{key}`: the name the file uses where a question was expected
+- `{count}`: the number of review comments
+
+### How to run
+| Key | Text |
+|---|---|
+| usage | Please give two files: first the review comments from your AI, then your answers to the 6 questions. |
+| usage-example | Example: npm run cli -- review.json answers.json |
+
+### Files
+| Key | Text |
+|---|---|
+| file-heading | Problems in "{path}": |
+| file-not-found | Could not find "{path}". Check the file name and the folder it is saved in. |
+| file-unreadable | Could not open "{path}". Make sure it is a file, not a folder, and that no other program is using it. |
+
+### Review comments
+| Key | Text |
+|---|---|
+| comments-not-json | This file could not be read as review comments. It may have extra words before or after the list, or part of the list may be missing. |
+| comments-not-list | This file should hold a list of review comments that starts with [ and ends with ]. |
+| comment-not-object | Comment {position} is not written as a review comment. Each comment should start with { and end with }. |
+| field-missing | Comment {label} has no "{field}". Every comment needs id, title, detail, file, severity and category. |
+| field-not-text | Comment {label}: "{field}" should be text inside quote marks. |
+| field-empty | Comment {label}: "{field}" is empty. It needs some text. |
+| severity-invalid | Comment {label}: "severity" is "{value}". It must be high, medium or low. |
+| category-invalid | Comment {label}: "category" is "{value}", which is not a known kind of problem. It must be one of: harmless, unclear-naming, outdated-code, logic-bug, vulnerability, no-timeout, secret-exposure, excessive-scraping, performance. |
+| comments-tip | To fix this, give the review request to your AI again and put only the list it returns into this file. You can also show these messages to your AI and ask it to correct the list. |
+
+### Answers
+| Key | Text |
+|---|---|
+| answers-not-readable | This file could not be read as your answers. Write them like this, with the quote marks and commas as shown: { "Q1": "Yes", "Q2": "No", "Q3": "Not sure", "Q4": "No", "Q5": "No", "Q6": "Yes" } |
+| answer-missing | There is no answer for {question}. Add "{question}": "Yes", "No" or "Not sure". |
+| answer-invalid | The answer for {question} is "{value}". It must be Yes, No or Not sure. |
+| answer-twice | {question} is answered more than once. Keep only one answer for it. |
+| question-unknown | "{key}" is not one of the questions. Use only Q1 to Q6. |
+
+### Done
+| Key | Text |
+|---|---|
+| loaded | Your files are ready. Review comments: {count}. Questions answered: 6 of 6. |

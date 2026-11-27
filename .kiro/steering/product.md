@@ -32,6 +32,7 @@ Each comment is shown as a yokai card: name the yokai first, then banish only th
 - `severity` is one of: high, medium, low.
 - `category` is one of the 9 categories listed in texts.md.
 - Any other value, or a missing field, is a load error. Show the reason in plain words.
+- When reading the review file and the answers file, the tool quietly fixes two small slips: code fences (such as ```` ```json ````) and spaces around the whole text, and capital letters in `severity`, `category`, answer values and answer keys (`Q1` to `Q6`). Unknown categories and unknown questions (such as `Q7`) are still load errors.
 
 ## Questions and the categories they raise
 Answers are Yes / No / Not sure. "Not sure" is treated exactly like "Yes".
