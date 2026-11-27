@@ -22,6 +22,7 @@ inclusion: always
 - `npm test` runs `vitest run --passWithNoTests` (passes with zero tests).
 - On this machine PowerShell blocks `npm.ps1`. Run npm through cmd, e.g. `cmd /c "npm test"`.
 - Hook commands use the same cmd /c form. After creating a hook, trigger it once and check that it works.
+- The save hook runs tests, but its output is not shown to agents. After changing code, always run the tests yourself and check the result.
 - esbuild install scripts are approved in `allowScripts` in package.json.
 
 ## Language
