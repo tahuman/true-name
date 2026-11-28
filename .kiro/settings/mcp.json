@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@playwright/mcp@0.0.86",
+        "--isolated"
+      ],
+      "env": {
+        "PLAYWRIGHT_MCP_ALLOWED_ORIGINS": "http://localhost:*;http://127.0.0.1:*"
+      },
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}

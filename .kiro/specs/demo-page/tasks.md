@@ -31,46 +31,46 @@ browser code goes to `src/demo/`. All texts are approved and in docs/en/texts.md
   - In `src/cli/results.ts`, import them from there and re-export them, so `results.test.ts` keeps working unchanged.
   - _Requirements: 13.1, 13.3_
 
-- [ ] 5. Add the display texts
+- [x] 5. Add the display texts
   - Create `src/display/yokai.ts`, `src/display/requests.ts` (texts only: `REQUEST_FRAME`, `FIX_BY_CATEGORY`)
     and `src/display/page-texts.ts`, with the types in design.md.
   - Every text word for word from docs/en/texts.md, including the whole "Demo page" section.
   - _Requirements: 2.1, 3.1, 5.6, 5.7, 6.2, 9.1, 10.1, 13.1, 13.4_
-  - [ ] 5.1 Text check in `src/display/texts.test.ts`, as described in design.md (test-writer agent).
+  - [x] 5.1 Text check in `src/display/texts.test.ts`, as described in design.md (test-writer agent).
     - _Requirements: 2.1, 3.1, 4.2, 5.7, 6.2, 9.1, 10.1, 13.4_
 
-- [ ] 6. Implement the request builder
+- [x] 6. Implement the request builder
   - Add `buildRequest` to `src/display/requests.ts`, using `fill` from `src/input/messages.ts` in one pass.
   - _Requirements: 6.1, 6.2, 6.3, 6.4_
-  - [ ] 6.1 Tests in `src/display/requests.test.ts`: the product.md example as literal text, property 5,
+  - [x] 6.1 Tests in `src/display/requests.test.ts`: the product.md example as literal text, property 5,
     a title with `{fix}` and `$&` (test-writer agent).
     - _Requirements: 6.1, 6.2, 6.3, 6.4_
 
-- [ ] 7. Implement the card builder
+- [x] 7. Implement the card builder
   - Create `src/display/cards.ts` with `Card`, `CardGroup`, `buildCardGroups`, `describeSummary` and
     `describeGroupHeading`, as in design.md. Pure, no DOM.
   - _Requirements: 1.3, 4.1, 4.3, 4.5, 5.1, 5.2, 5.4, 5.5_
-  - [ ] 7.1 Tests in `src/display/cards.test.ts`: properties 1, 2, 3, 4 and 6, the empty list, and no placeholder
+  - [x] 7.1 Tests in `src/display/cards.test.ts`: properties 1, 2, 3, 4 and 6, the empty list, and no placeholder
     left in the summary and group heading (test-writer agent).
     - _Requirements: 1.3, 3.4, 4.1, 4.3, 4.4, 4.5, 5.1, 5.2, 5.4, 5.7, 6.4_
 
-- [ ] 8. Implement the paste check
+- [x] 8. Implement the paste check
   - Create `src/display/paste.ts` with `PasteCheck` and `checkPastedReview`, as in design.md:
     blank text → `empty`; otherwise spec 1's `parseComments` unchanged; problems worded with `describeProblem`,
     except the approved paste versions; `paste-problems-heading` and `paste-tip` around them. Pure, never throws.
   - _Requirements: 10.2, 10.3, 10.4, 10.5, 10.6_
-  - [ ] 8.1 Tests in `src/display/paste.test.ts`: properties 7, 8 and 9 and the examples in design.md (test-writer agent).
+  - [x] 8.1 Tests in `src/display/paste.test.ts`: properties 7, 8 and 9 and the examples in design.md (test-writer agent).
     - _Requirements: 10.2, 10.3, 10.4, 10.5, 10.6_
 
-- [ ] 9. Load the sample files
+- [x] 9. Load the sample files
   - Create `src/demo/samples.ts` with `loadSamples()`: `?raw` imports of both sample files, `parseComments`
     and `parseAnswers`, and an `Error` listing the problems if either fails.
   - _Requirements: 1.1, 1.2, 1.4_
-  - [ ] 9.1 Tests in `src/demo/samples.test.ts`: loads without error, 127 comments, the sample answers,
+  - [x] 9.1 Tests in `src/demo/samples.test.ts`: loads without error, 127 comments, the sample answers,
     8 at Banish now, and the numbers in `HOOK` equal those counts (test-writer agent).
     - _Requirements: 1.1, 1.2, 1.4, 2.4, 3.3_
 
-- [ ] 10. Build the page
+- [x] 10. Build the page
   - `src/demo/copy.ts` (`copyText`), `src/demo/render.ts` (questions, groups, cards, problem messages)
     and `src/demo/main.ts` (start, change listener, `redraw`, show and back-to-sample buttons), following
     "Page structure", "Answer changes and redraw" and "Pasting and going back" in design.md.
@@ -80,25 +80,25 @@ browser code goes to `src/demo/`. All texts are approved and in docs/en/texts.md
   - No storage, no network requests, no `console`, no address changes.
   - Banish now always open; Banish soon and Leave it be as `<details>`, closed at first, never redrawn.
   - _Requirements: 1.3, 1.5, 2.1, 2.2, 2.3, 2.5, 3.1, 3.2, 3.3, 3.4, 3.5, 4.1, 4.2, 4.4, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 6.5, 7.1, 7.2, 7.3, 7.4, 8.1, 8.2, 8.3, 9.1, 9.2, 9.3, 10.1, 10.2, 10.3, 10.4, 10.6, 10.7, 10.8, 10.9, 10.10, 10.11, 10.12, 11.3, 11.4, 11.7, 11.8, 12.7_
-  - [ ] 10.1 Privacy check in `src/demo/privacy.test.ts`, as described in design.md (test-writer agent).
+  - [x] 10.1 Privacy check in `src/demo/privacy.test.ts`, as described in design.md (test-writer agent).
     - _Requirements: 10.10, 10.11, 11.1, 11.8, 12.7_
 
-- [ ] 11. Style the page
+- [x] 11. Style the page
   - Create `src/demo/style.css`: night theme with CSS only, the colour properties from design.md, visible focus
     outlines (also on elements the page focuses), one column at 320px, wrapping `<pre>`, a full-width paste box,
     no transitions and no smooth scrolling under `prefers-reduced-motion: reduce`.
   - No web fonts, no images, nothing loaded from other sites.
   - _Requirements: 11.1, 11.2, 11.3, 11.5, 11.6_
-  - [ ] 11.1 Contrast test in `src/demo/contrast.test.ts`, as described in design.md (test-writer agent).
+  - [x] 11.1 Contrast test in `src/demo/contrast.test.ts`, as described in design.md (test-writer agent).
     - _Requirements: 11.2_
 
-- [ ] 12. Add the GitHub Pages workflow
+- [x] 12. Add the GitHub Pages workflow
   - Check the current major versions of `actions/checkout`, `actions/setup-node`, `actions/upload-pages-artifact`
     and `actions/deploy-pages` in the official GitHub documentation, then create `.github/workflows/deploy-demo.yml`
     as in design.md: manual start only, minimum permissions, `npm ci`, `npm test`, `npm run build`, publish `dist/demo`.
   - _Requirements: 12.6_
 
-- [ ] 13. Update the steering files
+- [x] 13. Update the steering files
   - `.kiro/steering/structure.md`: add `src/display/`, `src/demo/`, `index.html`, `vite.config.ts`,
     `.github/workflows/`, the new dependency direction, and that the urgency labels now live in `src/display/urgency.ts`.
   - `.kiro/steering/tech.md`: replace "Vite is not installed yet" with the `dev`, `build` and `preview` commands.

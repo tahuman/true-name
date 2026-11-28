@@ -1,0 +1,534 @@
+/*
+  Night theme for the demo page. CSS only: gradients, borders and shadows.
+  Nothing is loaded from other sites, and there are no images or web fonts.
+  Colour pairs used (all listed in design.md, "Look"):
+    text / muted on bg or surface, lantern / moon / mist on surface,
+    button-text on lantern, focus on bg or surface, border on bg or surface.
+*/
+
+:root {
+  color-scheme: dark;
+
+  --color-bg: #0e1024;
+  --color-surface: #1a1d3a;
+  --color-text: #eeeaf6;
+  --color-muted: #bdb8d6;
+  --color-lantern: #f2a65a;
+  --color-moon: #e8d48b;
+  --color-mist: #9cc5b8;
+  --color-button-text: #1a1022;
+  --color-focus: #ffd166;
+  --color-border: #6c6a9c;
+
+  --font-serif: Georgia, "Hiragino Mincho ProN", "Yu Mincho", "Times New Roman", serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+/* The page hides some elements with the hidden attribute; keep them hidden whatever else sets display. */
+[hidden] {
+  display: none !important;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  /* Night sky: a little lighter at the top, darker further down. */
+  background-image: linear-gradient(180deg, var(--color-surface) 0, var(--color-bg) 32rem);
+  background-repeat: no-repeat;
+  overflow-wrap: break-word;
+}
+
+header,
+main {
+  max-width: 60rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+header {
+  padding-top: 2rem;
+  padding-bottom: 0.5rem;
+}
+
+main {
+  padding-bottom: 4rem;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+/* ---------- Headings ---------- */
+
+h1,
+h2,
+h3,
+h4,
+legend {
+  line-height: 1.25;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  margin: 0 0 0.75rem;
+}
+
+h1 {
+  font-size: 2.25rem;
+  letter-spacing: 0.04em;
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+h3 {
+  font-size: 1.25rem;
+}
+
+h4 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+/* The moon: a round glow above the page heading. */
+header::before {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--color-text), var(--color-moon) 70%);
+  box-shadow: 0 0 1.5rem 0.25rem var(--color-moon);
+}
+
+#tagline {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+}
+
+#hook {
+  color: var(--color-muted);
+}
+
+#summary {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-left: 0.35rem solid var(--color-lantern);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  font-weight: 600;
+}
+
+#summary:empty {
+  display: none;
+}
+
+section,
+details {
+  margin-block: 2rem;
+}
+
+/* ---------- Questions ---------- */
+
+#questions-note {
+  color: var(--color-muted);
+}
+
+#question-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem 1rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+}
+
+legend {
+  max-width: 100%;
+  padding-inline: 0.5rem;
+  font-weight: 600;
+}
+
+fieldset:has(legend) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Radio choices: real inputs, hidden from view, drawn as pill-shaped labels. */
+fieldset label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 1.1rem;
+  border: 2px solid var(--color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+
+fieldset label input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  outline: none;
+}
+
+fieldset label:hover {
+  box-shadow: 0 0 0.6rem 0 var(--color-border);
+}
+
+fieldset label:has(input:checked) {
+  border-color: var(--color-lantern);
+  background: var(--color-lantern);
+  color: var(--color-button-text);
+  font-weight: 700;
+}
+
+/* A check mark, so the chosen answer does not depend on colour alone. */
+fieldset label:has(input:checked) span::before {
+  content: "✓ ";
+  content: "✓ " / "";
+}
+
+/* ---------- Source note and buttons ---------- */
+
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 2rem;
+}
+
+.source p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 2px solid var(--color-lantern);
+  border-radius: 999px;
+  background: var(--color-lantern);
+  color: var(--color-button-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 0.9rem 0.1rem var(--color-lantern);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+/* ---------- Groups and cards ---------- */
+
+#group-1-heading::before,
+#group-2-heading::before,
+#group-3-heading::before {
+  content: "";
+  display: inline-block;
+  width: 0.9rem;
+  height: 1.25rem;
+  margin-right: 0.6rem;
+  border-radius: 0.45rem;
+  vertical-align: -0.15em;
+}
+
+#group-1-heading::before {
+  background: var(--color-lantern);
+  box-shadow: 0 0 0.7rem 0.1rem var(--color-lantern);
+}
+
+#group-2-heading::before {
+  background: var(--color-moon);
+  box-shadow: 0 0 0.7rem 0.1rem var(--color-moon);
+}
+
+#group-3-heading::before {
+  background: var(--color-mist);
+  box-shadow: 0 0 0.7rem 0.1rem var(--color-mist);
+}
+
+.group-meaning {
+  color: var(--color-muted);
+}
+
+summary {
+  display: list-item;
+  list-style-position: inside;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+
+summary:hover {
+  box-shadow: 0 0 0.8rem 0 var(--color-border);
+}
+
+summary h2 {
+  display: inline;
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+details[open] > summary {
+  margin-bottom: 1rem;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 1rem 1rem 1rem 1.1rem;
+  border: 1px solid var(--color-border);
+  border-left: 0.4rem solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+  transition: box-shadow 0.15s ease;
+}
+
+.card:hover {
+  box-shadow: 0 0 1rem 0 var(--color-border);
+}
+
+.card.level-1 {
+  border-left-color: var(--color-lantern);
+}
+
+.card.level-2 {
+  border-left-color: var(--color-moon);
+}
+
+.card.level-3 {
+  border-left-color: var(--color-mist);
+}
+
+.card h3,
+.card p {
+  margin: 0;
+}
+
+.card-urgency {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.level-1 .card-urgency {
+  color: var(--color-lantern);
+}
+
+.level-2 .card-urgency {
+  color: var(--color-moon);
+}
+
+.level-3 .card-urgency {
+  color: var(--color-mist);
+}
+
+.card-title {
+  font-weight: 600;
+}
+
+.card h4 {
+  margin-top: 0.5rem;
+}
+
+.card button {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+}
+
+.copy-status {
+  color: var(--color-muted);
+}
+
+pre {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.card pre {
+  min-width: 0;
+}
+
+/* ---------- Try it with your own app ---------- */
+
+#review-request {
+  background: var(--color-surface);
+}
+
+#review-copy-button {
+  margin-top: 1rem;
+}
+
+#review-copy-status {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+}
+
+#paste-label {
+  display: block;
+  margin-top: 1.5rem;
+  font-weight: 600;
+}
+
+#paste-privacy {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--color-muted);
+}
+
+#paste-box {
+  display: block;
+  width: 100%;
+  min-height: 8rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* Problem messages: normal text on the surface colour with a lantern edge, not red text. */
+#paste-problems {
+  margin-top: 1rem;
+}
+
+#paste-problems:empty {
+  display: none;
+}
+
+#paste-problems {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-left: 0.4rem solid var(--color-lantern);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+#paste-problems h3 {
+  font-size: 1.1rem;
+}
+
+#paste-problems p {
+  margin: 0.5rem 0 0;
+}
+
+#paste-problems ul {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+}
+
+#paste-problems li + li {
+  margin-top: 0.4rem;
+}
+
+/* ---------- Keyboard focus ---------- */
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* Elements the page focuses itself (the source note, the paste problem message). */
+[tabindex="-1"]:focus {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* The radio input is not drawn, so the outline goes on its pill-shaped label. */
+fieldset label:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  button:hover,
+  button:active {
+    transform: none;
+  }
+}

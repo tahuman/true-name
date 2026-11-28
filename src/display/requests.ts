@@ -1,4 +1,5 @@
-import type { Category } from "../engine/types.js";
+import type { Category, ReviewComment } from "../engine/types.js";
+import { fill } from "../input/messages.js";
 
 // From docs/en/texts.md, section "Request templates (one per category)": the frame code block.
 export const REQUEST_FRAME: string = [
@@ -32,3 +33,17 @@ export const FIX_BY_CATEGORY: Readonly<Record<Category, string>> = {
   "performance":
     "Make this part fast enough even when hundreds of people use the app at the same time. Tell me what you changed and why it helps.",
 };
+
+/**
+ * The request for the AI that built the app: the frame with the comment's file, title and detail
+ * and the category's fix line, filled in one pass so comment text is never read as a placeholder.
+ * `id` and `severity` are not used.
+ */
+export function buildRequest(comment: ReviewComment): string {
+  return fill(REQUEST_FRAME, {
+    file: comment.file,
+    title: comment.title,
+    detail: comment.detail,
+    fix: FIX_BY_CATEGORY[comment.category],
+  });
+}

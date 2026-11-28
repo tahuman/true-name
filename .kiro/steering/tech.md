@@ -9,7 +9,6 @@ inclusion: always
 - Processing runs as a Node.js CLI. Use `tsx` to run TypeScript directly.
 - Tests: vitest, plus fast-check for property-based tests.
 - Demo: a static page built with Vite + TypeScript, published on GitHub Pages.
-  Vite is not installed yet. Add it only when the demo page spec starts.
 - No UI frameworks: no React, Vue, Next.js or similar.
 - No database and no server. No LLM calls inside the tool.
 
@@ -20,6 +19,10 @@ inclusion: always
 
 ## Commands
 - `npm test` runs `vitest run --passWithNoTests` (passes with zero tests).
+- `cmd /c "npm run dev"` starts the development server at http://localhost:5173/. It does not exit.
+- `cmd /c "npm run build"` runs the type check, then builds the demo page to `dist/demo`.
+- `cmd /c "npm run preview"` serves the built page at http://localhost:4173/. It does not exit.
+- Run `dev` and `preview` in the background and stop them after checking.
 - On this machine PowerShell blocks `npm.ps1`. Run npm through cmd, e.g. `cmd /c "npm test"`.
 - Hook commands use the same cmd /c form. After creating a hook, trigger it once and check that it works.
 - The save hook runs tests, but its output is not shown to agents. After changing code, always run the tests yourself and check the result.
