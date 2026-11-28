@@ -138,3 +138,17 @@ Words in braces are filled in by the tool:
 | Key | Text |
 |---|---|
 | loaded | Your files are ready. Review comments: {count}. Questions answered: 6 of 6. |
+
+## Results (CLI)
+Shown after both files are read. Words in braces are filled in by the tool:
+- `{level}`: the label from "Urgency levels", for example `Banish now`
+- `{meaning}`: the meaning of that level from "Urgency levels"
+- `{count}`: the number of review comments at that level
+- `{id}`, `{title}`, `{file}`: from the review comment, exactly as written
+
+| Key | Text |
+|---|---|
+| results-heading | Your review comments, sorted by how soon they need fixing: |
+| level-count | {level}: {count} |
+| level-heading | {level} ({count}): {meaning} |
+| comment-line | - {id}: {title} ({file}) |

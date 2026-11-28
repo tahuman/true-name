@@ -45,7 +45,7 @@ const LOADED = "Your files are ready. Review comments: {count}. Questions answer
  * inside a value (such as "{key}" or "$&") is never treated as a placeholder or
  * a replacement pattern. Braces that do not form a known placeholder stay as they are.
  */
-function fill(template: string, values: Readonly<Record<string, string>>): string {
+export function fill(template: string, values: Readonly<Record<string, string>>): string {
   return template.replaceAll(/\{([a-z]+)\}/g, (match: string, name: string) =>
     Object.hasOwn(values, name) ? (values[name] as string) : match,
   );

@@ -8,17 +8,23 @@ inclusion: always
 ```
 docs/ja/design.md   Design decisions and rules (Japanese)
 docs/en/texts.md    User-facing English texts (source of truth)
-src/engine/         Filtering engine (spec 2). For now only types.ts: shared data types and allowed values
+src/engine/         Filtering engine (spec 2), pure, imports only from src/engine/:
+                      types.ts  shared data types and allowed values, including urgency levels 1 to 3
+                      rules.ts  rule tables (severity → starting level, question → categories, category limits)
+                      assess.ts assessComments (level per comment) and groupByUrgency (groups per level)
+                      purity.test.ts checks engine files for outside imports and impure globals
 src/input/          Pure checkers for the review file and the answers file, problem types, plain-language messages
-src/cli/            CLI: reads files from disk (load-inputs.ts) and the entry point (main.ts, run with `npm run cli`)
+src/cli/            CLI: reads files from disk (load-inputs.ts), result text per level (results.ts)
+                    and the entry point (main.ts, run with `npm run cli`)
 src/test-support/   Shared test helpers (num-runs.ts reads PBT_NUM_RUNS)
 tsconfig.json       Compiles src/ to dist/ with strict mode
 package.json        Scripts and dev dependencies
 .kiro/steering/     These steering files
-.kiro/specs/        Specs (input-and-questions)
+.kiro/specs/        Specs (input-and-questions, filtering-engine)
 ```
 - Tests sit next to the code they test, as `*.test.ts` under `src/`.
-- Dependency direction: `cli → input → engine`. `engine/` imports nothing from `input/` or `cli/`.
+- Dependency direction: `cli → input → engine`; `cli` also imports `engine` directly. `engine/` imports nothing from `input/` or `cli/`.
+- Urgency level labels (Banish now / Banish soon / Leave it be) live on the display side (`src/cli/results.ts` for now), not in the engine.
 - `node_modules/` and `dist/` are generated and git-ignored.
 - Update this layout whenever a spec adds folders or files.
 

@@ -1,5 +1,7 @@
+import { assessComments, groupByUrgency } from "../engine/assess.js";
 import { describeFileProblems, describeLoaded, describeUsage } from "../input/messages.js";
 import { loadInputs } from "./load-inputs.js";
+import { describeResults } from "./results.js";
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
@@ -28,6 +30,11 @@ async function main(): Promise<void> {
   }
 
   console.log(describeLoaded(result.value.comments.length));
+  console.log("");
+  const groups = groupByUrgency(assessComments(result.value.comments, result.value.answers));
+  for (const line of describeResults(groups)) {
+    console.log(line);
+  }
   process.exitCode = 0;
 }
 

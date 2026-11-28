@@ -23,3 +23,7 @@ export const ANSWERS = ["Yes", "No", "Not sure"] as const;
 export type Answer = (typeof ANSWERS)[number];
 
 export type Answers = Readonly<Record<QuestionId, Answer>>;
+
+// Urgency levels. A smaller number is more urgent: 1 is the most urgent, 3 the least.
+export const URGENCIES = [1, 2, 3] as const;
+export type Urgency = (typeof URGENCIES)[number];
