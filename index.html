@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>True Name</title>
+    <meta
+      name="description"
+      content="Name the yokai hiding in your AI-built app, and banish only the ones that matter."
+    />
+    <script type="module" src="/src/demo/main.ts"></script>
+  </head>
+  <body>
+    <header>
+      <h1>True Name</h1>
+      <p id="tagline"></p>
+      <p id="hook"></p>
+      <p id="summary" aria-live="polite"></p>
+    </header>
+    <main>
+      <section id="questions" aria-labelledby="questions-heading">
+        <h2 id="questions-heading"></h2>
+        <p id="questions-note"></p>
+        <div id="question-list"></div>
+      </section>
+      <div class="source">
+        <p id="source-note" tabindex="-1"></p>
+        <button id="back-to-sample" type="button" hidden></button>
+      </div>
+      <section id="group-1" aria-labelledby="group-1-heading">
+        <h2 id="group-1-heading"></h2>
+        <p class="group-meaning"></p>
+        <div class="cards"></div>
+      </section>
+      <details id="group-2">
+        <summary><h2 id="group-2-heading"></h2></summary>
+        <p class="group-meaning"></p>
+        <div class="cards"></div>
+      </details>
+      <details id="group-3">
+        <summary><h2 id="group-3-heading"></h2></summary>
+        <p class="group-meaning"></p>
+        <div class="cards"></div>
+      </details>
+      <section id="howto" aria-labelledby="howto-heading">
+        <h2 id="howto-heading"></h2>
+        <p id="howto-lead"></p>
+        <pre id="review-request"></pre>
+        <button id="review-copy-button" type="button"></button>
+        <p id="review-copy-status" role="status"></p>
+        <label id="paste-label" for="paste-box"></label>
+        <p id="paste-privacy"></p>
+        <textarea
+          id="paste-box"
+          rows="8"
+          aria-describedby="paste-privacy"
+          autocomplete="off"
+          spellcheck="false"
+          autocapitalize="off"
+        ></textarea>
+        <button id="paste-button" type="button"></button>
+        <div id="paste-problems"></div>
+      </section>
+    </main>
+  </body>
+</html>

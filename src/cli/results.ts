@@ -1,20 +1,10 @@
 import { URGENCIES } from "../engine/types.js";
-import type { Urgency } from "../engine/types.js";
 import type { UrgencyGroups } from "../engine/assess.js";
+import { URGENCY_LABELS, URGENCY_MEANINGS } from "../display/urgency.js";
 import { fill } from "../input/messages.js";
 
-// Texts from "Urgency levels" in docs/en/texts.md, word for word.
-export const URGENCY_LABELS: Readonly<Record<Urgency, string>> = {
-  1: "Banish now",
-  2: "Banish soon",
-  3: "Leave it be",
-};
-
-export const URGENCY_MEANINGS: Readonly<Record<Urgency, string>> = {
-  1: "Fix before you publish. It involves personal data or money.",
-  2: "Fix before more people start using it.",
-  3: "Safe to leave as it is.",
-};
+// The urgency texts now live in src/display/urgency.ts. Re-exported so existing imports keep working.
+export { URGENCY_LABELS, URGENCY_MEANINGS };
 
 // Texts from "Results (CLI)" in docs/en/texts.md, word for word.
 // One constant per key. Words in braces are filled in by `fill`.

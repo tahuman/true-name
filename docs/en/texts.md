@@ -152,3 +152,33 @@ Shown after both files are read. Words in braces are filled in by the tool:
 | level-count | {level}: {count} |
 | level-heading | {level} ({count}): {meaning} |
 | comment-line | - {id}: {title} ({file}) |
+
+## Demo page
+Shown on the demo page. Words in braces are filled in by the page:
+- `{total}`: the number of review comments
+- `{count}`: the number of review comments at that level (in `summary`, at Banish now)
+- `{level}`: the label from "Urgency levels"
+
+| Key | Text |
+|---|---|
+| page-heading | True Name |
+| sample-note | This page uses a sample review of an imaginary app. |
+| summary | With these answers: {count} of {total} review comments need to be banished now. |
+| questions-heading | Answer 6 questions about your app |
+| questions-note | "Not sure" counts as "Yes". The cards move as soon as you change an answer. |
+| group-heading | {level} ({count}) |
+| copy-failed | Could not copy automatically. The text is now selected, so you can copy it yourself. |
+| howto-heading | Try it with your own app |
+| howto-lead | Give this request to your AI. It will check your app's code and list the problems it finds. |
+| review-copy-button | Copy review request |
+| review-copied | Copied! Paste this to your AI. |
+| paste-label | Paste your AI's answer here |
+| paste-privacy | What you paste stays on this page. It is not sent anywhere and is not saved, so it is gone when you close or reload the page. |
+| paste-button | Show my yokai |
+| paste-empty | Paste your AI's answer into the box first. |
+| paste-problems-heading | Problems in the text you pasted: |
+| paste-not-json | This text could not be read as review comments. It may have extra words before or after the list, or part of the list may be missing. |
+| paste-not-list | This text should hold a list of review comments that starts with [ and ends with ]. |
+| paste-tip | To fix this, give the review request to your AI again and paste only the list it returns. You can also show these messages to your AI and ask it to correct the list. |
+| pasted-note | These cards come from the review you pasted. |
+| back-to-sample | Back to the sample |

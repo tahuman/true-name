@@ -72,14 +72,14 @@ Levels: 1 = Banish now, 2 = Banish soon, 3 = Leave it be.
 
 ## Minimum scope
 - Answers come from an answer file (CLI).
-- The CLI generates the plain explanations and request texts in advance.
-- The demo page only displays the precomputed results. No checkboxes yet.
+- The demo page runs the engine in the browser. Changing an answer re-sorts the cards immediately.
+- The demo page reads the sample files in samples/.
+- The demo page also lets users paste their AI's review and see their own yokai cards. Everything stays in the browser.
 
 ## Out of scope (do not build)
 - No database and no server. Everything runs in the local CLI or in the browser.
 - Saving review results or showing history.
 - Login or per-user history.
-- Pasting your own JSON into the demo page and judging it on the spot.
 - Generating explanations or request texts per comment with an LLM.
 
 ## User-facing texts
