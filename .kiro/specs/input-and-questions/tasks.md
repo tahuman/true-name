@@ -89,6 +89,23 @@ Each task can start when the tasks it depends on are done.
 | 8 | 7.3 |
 | 9 | 5.3, 6.1, 7.4, 8 |
 
+The same graph as waves. Tasks in one wave depend only on tasks in earlier waves.
+
+```json
+{
+  "waves": [
+    { "id": 1, "tasks": ["1", "2", "4.1", "4.2"] },
+    { "id": 2, "tasks": ["3", "4.3"] },
+    { "id": 3, "tasks": ["5.1", "5.2", "6"] },
+    { "id": 4, "tasks": ["5.3", "6.1", "7.1"] },
+    { "id": 5, "tasks": ["7.2", "7.4"] },
+    { "id": 6, "tasks": ["7.3"] },
+    { "id": 7, "tasks": ["8"] },
+    { "id": 8, "tasks": ["9"] }
+  ]
+}
+```
+
 ## Notes
 - Implementation tasks go to the implementer agent; test tasks (4.3, 5.3, 6.1, 7.4) go to the test-writer agent.
   Run agents one at a time unless the user says otherwise.

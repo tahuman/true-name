@@ -1,4 +1,6 @@
-# Requirements: Input loading and questions
+# Requirements Document
+
+Spec: Input loading and questions
 
 ## Introduction
 This is the first of three specs (see structure.md). It covers reading two files from the CLI:
@@ -24,11 +26,13 @@ request texts and the demo page (spec 3), and everything under "Out of scope" in
 - **Problem**: one reason a file could not be loaded, shown to the user as one plain-language message.
 - **Loader**: the code in this spec that turns file text into checked data or a list of problems.
 
-## Requirement 1: Load the review file
-**User story:** As a non-engineer, I want the tool to read the comments my AI gave me,
+## Requirements
+
+### Requirement 1: Load the review file
+**User Story:** As a non-engineer, I want the tool to read the comments my AI gave me,
 so that I do not have to retype or reformat them.
 
-### Acceptance criteria
+#### Acceptance Criteria
 1. WHEN the review file holds a valid array of review comments, THE loader SHALL return every comment, in the same order, with nothing added or dropped.
 2. WHEN the review file holds an empty array, THE loader SHALL return an empty list without any problem.
 3. WHEN a review comment has fields other than the six listed in product.md, THE loader SHALL ignore those extra fields and SHALL NOT report them as problems.
@@ -36,11 +40,11 @@ so that I do not have to retype or reformat them.
 5. IF the review file text, after the clean-up in Requirement 4, is not valid JSON, THEN THE loader SHALL report one problem saying the file could not be read as review comments.
 6. IF the review file holds valid JSON that is not an array, THEN THE loader SHALL report one problem saying the file must be a list of review comments.
 
-## Requirement 2: Check each review comment
-**User story:** As a non-engineer, I want to know exactly which comment is wrong and how,
+### Requirement 2: Check each review comment
+**User Story:** As a non-engineer, I want to know exactly which comment is wrong and how,
 so that I can ask my AI to fix it.
 
-### Acceptance criteria
+#### Acceptance Criteria
 1. IF an array item is not an object, THEN THE loader SHALL report a problem for that item.
 2. IF a review comment lacks any of `id`, `title`, `detail`, `file`, `severity`, `category`, THEN THE loader SHALL report a problem naming the missing field.
 3. IF one of those fields is present but not text, THEN THE loader SHALL report a problem naming the field.
@@ -50,11 +54,11 @@ so that I can ask my AI to fix it.
 7. WHEN any review comment has a problem, THE loader SHALL return no comments, and SHALL report the problems of every comment, not only the first.
 8. THE loader SHALL identify each comment in a problem by its position in the list (counting from 1) and, when the comment has a usable `id`, by that `id` too.
 
-## Requirement 3: Load the answers file
-**User story:** As a non-engineer, I want to write my 6 answers in a simple file,
+### Requirement 3: Load the answers file
+**User Story:** As a non-engineer, I want to write my 6 answers in a simple file,
 so that the tool knows how my app is used.
 
-### Acceptance criteria
+#### Acceptance Criteria
 1. WHEN the answers file holds an answer for each of Q1 to Q6, THE loader SHALL return all 6 answers.
 2. THE loader SHALL keep `Not sure` as its own value and SHALL NOT turn it into `Yes`. (The filtering engine in spec 2 treats `Not sure` exactly like `Yes`; keeping the value lets the engine's "Not sure and Yes give the same result" property be tested.)
 3. IF an answer is missing for any of Q1 to Q6, THEN THE loader SHALL report a problem for each missing question.
@@ -64,13 +68,13 @@ so that the tool knows how my app is used.
 7. IF the answers file text, after the clean-up in Requirement 4, is not valid JSON, or is valid JSON but not an object (for example a list, a number or text), THEN THE loader SHALL report one problem that shows the expected format.
 8. WHEN the answers file has any problem, THE loader SHALL return no answers and SHALL report every problem in the file.
 
-## Requirement 4: Fix small slips automatically
-**User story:** As a non-engineer, I want the tool to accept my files when they differ only in small ways,
+### Requirement 4: Fix small slips automatically
+**User Story:** As a non-engineer, I want the tool to accept my files when they differ only in small ways,
 so that I do not have to fix things I do not understand.
 
 Each criterion is written so it can be tested by comparing two inputs: the slip-free text and the text with the slip.
 
-### Acceptance criteria
+#### Acceptance Criteria
 Clean-up of the whole file text, for both files, in this order:
 1. WHEN the text starts with a byte order mark (as some Windows editors save it), THE loader SHALL remove it.
 2. THE loader SHALL remove spaces, tabs and line breaks at the start and end of the text.
@@ -93,22 +97,22 @@ Limits of the clean-up:
 13. THE loader SHALL NOT change `id`, `title`, `detail` or `file` in any way.
 14. THE clean-up SHALL NOT produce any message.
 
-## Requirement 5: Explain problems in plain words
-**User story:** As a non-engineer, I want error messages I can understand without technical knowledge,
+### Requirement 5: Explain problems in plain words
+**User Story:** As a non-engineer, I want error messages I can understand without technical knowledge,
 so that I know what to fix or what to ask my AI.
 
-### Acceptance criteria
+#### Acceptance Criteria
 1. THE tool SHALL show each problem as one message in plain words, without technical terms.
 2. THE tool SHALL take every message text from "Messages when reading files (CLI)" in docs/en/texts.md, word for word.
 3. THE tool SHALL group messages by file and name the file as the user gave it.
 4. WHEN the review file has problems in its content, THE tool SHALL end that file's messages with the tip that tells the user to give the review request to their AI again.
 5. WHEN both files have problems, THE tool SHALL show the problems of both files in one run.
 
-## Requirement 6: Run from the command line
-**User story:** As a non-engineer, I want one command that reads both files,
+### Requirement 6: Run from the command line
+**User Story:** As a non-engineer, I want one command that reads both files,
 so that I can check them before anything else happens.
 
-### Acceptance criteria
+#### Acceptance Criteria
 1. THE CLI SHALL take two file paths: first the review file, then the answers file.
 2. IF the CLI does not get exactly two file paths, THEN THE CLI SHALL show how to run it and exit with code 1.
 3. IF a file does not exist, THEN THE CLI SHALL report that it could not find the file.
@@ -117,7 +121,11 @@ so that I can check them before anything else happens.
 6. WHEN both files load without problems, THE CLI SHALL print the confirmation with the number of review comments to standard output and exit with code 0.
 7. THE CLI SHALL read files as UTF-8 text.
 
-## Requirement 7: Boundaries
+### Requirement 7: Boundaries
+**User Story:** As a developer, I want input loading kept separate from the rest of the processing,
+so that the demo page can use the same code later.
+
+#### Acceptance Criteria
 1. THE loader functions that check file text SHALL be pure: no Node.js APIs, no DOM, no randomness, no current time. Only the CLI layer reads files.
 2. THE shared data types (severity, category, review comment, answer) SHALL live in the engine folder, so the engine (spec 2) and the loader use the same types, and the engine never imports from CLI code.
 3. THE loader SHALL NOT sort, filter or score comments.

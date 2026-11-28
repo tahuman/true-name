@@ -17,7 +17,9 @@ Problems are structured data (a `kind` plus details). The wording lives in one p
 (`src/input/messages.ts`), so tests check the kind of problem, not the exact sentence,
 and the wording follows texts.md without touching the checkers.
 
-## File layout
+## Architecture
+
+### File layout
 ```
 src/engine/types.ts          Shared data types and allowed values (used by spec 2's engine too)
 src/input/result.ts          LoadResult type
@@ -41,7 +43,9 @@ Dependency direction: `cli → input → engine/types`. Nothing in `engine/` imp
 The shared `PBT_NUM_RUNS` test helper goes where the test-writer puts it for the engine tests;
 if it does not exist yet, create it at `src/test-support/num-runs.ts`.
 
-## Answers file format
+## Data Models
+
+### Answers file format
 A JSON object with the keys `Q1` to `Q6`. Each value is `Yes`, `No` or `Not sure`.
 
 ```json
@@ -75,7 +79,7 @@ Alternatives considered:
 The JSON object was chosen because it uses the same format as the review file,
 needs no custom parser, and is short enough to copy from an example.
 
-## Data types (`src/engine/types.ts`)
+### Data types (`src/engine/types.ts`)
 ```ts
 export const SEVERITIES = ["high", "medium", "low"] as const;
 export type Severity = (typeof SEVERITIES)[number];
@@ -107,7 +111,7 @@ These hold canonical forms only. The engine never sees `High` or `q1`: the loade
 The question texts and the question-to-category table are not here. The table belongs to
 the engine (spec 2); the question texts belong to the display side.
 
-## Result and problem types
+### Result and problem types
 `src/input/result.ts`:
 ```ts
 export type LoadResult<T> =
@@ -150,7 +154,7 @@ All properties are `readonly` in the real code (omitted above for space).
 `value` and `key` hold what the file says, as written (original capital letters).
 For `answer-invalid`, a non-text value such as `true` or `1` is stored with `JSON.stringify`.
 
-## Components
+## Components and Interfaces
 
 ### `cleanText(text: string): string` (`clean-text.ts`)
 Applied first by both parsers. Steps, in order (Requirement 4.1 to 4.6):
@@ -256,6 +260,22 @@ export function loadInputs(commentsPath: string, answersPath: string):
 
 npm script added to package.json: `"cli": "tsx src/cli/main.ts"`.
 Run on this machine: `cmd /c "npm run cli -- review.json answers.json"`.
+
+## Error Handling
+This section gathers the error decisions that are described in the sections above.
+
+- **Problems are data, not exceptions.** `parseComments` and `parseAnswers` never throw. Every reason a file
+  cannot be loaded is a `LoadProblem` (see "Result and problem types").
+- **Every problem is reported.** The checkers collect all problems in a file, and `loadInputs` always tries both
+  files, so the user sees everything in one run (see "parseComments", "parseAnswers" and "load-inputs.ts").
+- **File read errors.** `ENOENT` becomes `file-not-found`; any other read error becomes `file-unreadable`
+  (see "load-inputs.ts").
+- **Small slips are not errors.** Code fences, outer spaces and capital letters are fixed quietly and produce
+  no message (see "cleanText" and "matchIgnoringCase").
+- **Plain-language messages.** Every problem is turned into a sentence from texts.md by `messages.ts`,
+  grouped under a heading per file, with the tip at the end for the review file (see "messages.ts").
+- **Exit codes.** Wrong number of arguments or any problem: messages to stderr, exit code 1.
+  Both files loaded: confirmation to stdout, exit code 0 (see "main.ts").
 
 ## Correctness properties
 Checked with fast-check, in addition to example tests. Each maps to acceptance criteria.
