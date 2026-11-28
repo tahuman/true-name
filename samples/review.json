@@ -1,0 +1,1018 @@
+[
+  {
+    "id": "R-001",
+    "title": "Unused import",
+    "detail": "formatPrice is imported on line 3 but never used in this file.",
+    "file": "src/components/Header.tsx",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-002",
+    "title": "Variable named 'data' is too general",
+    "detail": "The variable 'data' on line 24 holds the customer's order details. A name such as 'orderDetails' would be clearer.",
+    "file": "src/orders/form.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-003",
+    "title": "Inconsistent quote style across files",
+    "detail": "Some files use single quotes and others use double quotes. This critical inconsistency undermines the whole code base.",
+    "file": "src/components/ProductCard.tsx",
+    "severity": "high",
+    "category": "harmless"
+  },
+  {
+    "id": "R-004",
+    "title": "Deprecated string method 'substr' is used",
+    "detail": "formatDay() on line 15 uses substr(), which is deprecated. Use slice() instead.",
+    "file": "src/utils/dates.ts",
+    "severity": "low",
+    "category": "outdated-code"
+  },
+  {
+    "id": "R-005",
+    "title": "Extra blank lines between route definitions",
+    "detail": "Lines 30 to 36 contain several empty lines in a row. One blank line is enough.",
+    "file": "src/server.ts",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-006",
+    "title": "Variable 'd' hides what it stands for",
+    "detail": "In applyDiscount(), 'd' is used for the discount percentage on lines 9 to 21. It is hard to tell what it means without reading the whole function.",
+    "file": "src/checkout/discount.ts",
+    "severity": "medium",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-007",
+    "title": "Product list is sorted again on every screen update",
+    "detail": "The sort on line 41 runs every time the component updates, even when the products have not changed. With 40 products it is barely noticeable.",
+    "file": "src/components/ProductList.tsx",
+    "severity": "low",
+    "category": "performance"
+  },
+  {
+    "id": "R-008",
+    "title": "Very long line in the cart summary",
+    "detail": "Line 58 is 160 characters long. Splitting it over several lines would make it easier to read.",
+    "file": "src/checkout/cart.ts",
+    "severity": "medium",
+    "category": "harmless"
+  },
+  {
+    "id": "R-009",
+    "title": "Payment service secret key is written directly in the code",
+    "detail": "The PayLark secret key (EXAMPLE_KEY_123) is typed into createPayment() on line 8. Anyone who can read the code can use it to take payments or issue refunds.",
+    "file": "src/checkout/payment.ts",
+    "severity": "high",
+    "category": "secret-exposure"
+  },
+  {
+    "id": "R-010",
+    "title": "Typo in a comment",
+    "detail": "The comment above formatPrice() says 'recieve' instead of 'receive'.",
+    "file": "src/utils/format.ts",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-011",
+    "title": "Variable 'tmp' is not descriptive",
+    "detail": "'tmp' on line 52 holds the list of orders for one customer. Rename it to something like 'customerOrders'.",
+    "file": "src/orders/store.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-012",
+    "title": "Old callback style used for delivery requests",
+    "detail": "getRates() and createShipment() use nested callbacks. The rest of the code uses async/await, so this part is harder to follow and to fix.",
+    "file": "src/shipping/client.ts",
+    "severity": "medium",
+    "category": "outdated-code"
+  },
+  {
+    "id": "R-013",
+    "title": "README does not mention which Node version to use",
+    "detail": "The setup steps do not say which version of Node is needed to run the shop on your own computer.",
+    "file": "README.md",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-014",
+    "title": "Cart counter is not reset after checkout",
+    "detail": "After a successful order the badge in the header still shows the old number until the page is reloaded.",
+    "file": "src/components/CartBadge.tsx",
+    "severity": "low",
+    "category": "logic-bug"
+  },
+  {
+    "id": "R-015",
+    "title": "Variable 'res2' is not descriptive",
+    "detail": "'res2' on line 33 is the second answer from the delivery service. A name like 'expressRates' would explain it.",
+    "file": "src/shipping/rates.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-016",
+    "title": "Link text says 'click here'",
+    "detail": "The privacy link on line 12 reads 'click here'. A descriptive text such as 'Privacy policy' is easier to understand.",
+    "file": "src/components/Footer.tsx",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-017",
+    "title": "Delivery rate lookup has no time limit",
+    "detail": "fetchRates() on line 27 waits for ParcelPigeon with no timeout. If the service is slow, the price preview in the cart may hang, but the order itself still works.",
+    "file": "src/shipping/rates.ts",
+    "severity": "low",
+    "category": "no-timeout"
+  },
+  {
+    "id": "R-018",
+    "title": "Class names mix naming styles",
+    "detail": "Some classes use dashes (product-card) and others use camelCase (cartBadge).",
+    "file": "src/styles/main.css",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-019",
+    "title": "Function named 'doIt' does not say what it does",
+    "detail": "doIt() on line 70 saves an order, updates the stock and sends an email. The name gives no hint of this.",
+    "file": "src/orders/store.ts",
+    "severity": "medium",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-020",
+    "title": "Check for very old browsers is no longer needed",
+    "detail": "The script on lines 14 to 22 warns users of browsers that nobody uses any more.",
+    "file": "index.html",
+    "severity": "low",
+    "category": "outdated-code"
+  },
+  {
+    "id": "R-021",
+    "title": "Discount is applied twice when the quantity is changed",
+    "detail": "When a customer changes a quantity in the cart, applyDiscount() runs again on a total that already has the discount. A 10% discount becomes about 19%, so the shop loses money on those orders.",
+    "file": "src/checkout/discount.ts",
+    "severity": "medium",
+    "category": "logic-bug"
+  },
+  {
+    "id": "R-022",
+    "title": "Unneeded brackets around a value",
+    "detail": "Line 11 has extra parentheses around a value that is already a single number.",
+    "file": "src/utils/format.ts",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-023",
+    "title": "Price fetcher does not say who it is",
+    "detail": "The requests on line 19 are sent without a user agent, so the competitor site cannot tell who is visiting.",
+    "file": "src/scraper/prices.ts",
+    "severity": "low",
+    "category": "excessive-scraping"
+  },
+  {
+    "id": "R-024",
+    "title": "Placeholder text left on the About page",
+    "detail": "Line 8 still reads 'Lorem ipsum dolor sit amet'. Replace it with the shop's real story.",
+    "file": "src/pages/About.tsx",
+    "severity": "medium",
+    "category": "harmless"
+  },
+  {
+    "id": "R-025",
+    "title": "Parameter 'val' is too general",
+    "detail": "The function on line 22 takes 'val', which can be a price, a quantity or a name. A specific name would prevent mix-ups.",
+    "file": "src/utils/helpers.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-026",
+    "title": "Product photos are larger than needed",
+    "detail": "Photos are about 2000 pixels wide but shown at 300. Smaller files would load faster on phones.",
+    "file": "src/components/ProductCard.tsx",
+    "severity": "low",
+    "category": "performance"
+  },
+  {
+    "id": "R-027",
+    "title": "Missing entry for macOS system files",
+    "detail": ".DS_Store files are not ignored and may end up in the repository.",
+    "file": ".gitignore",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-028",
+    "title": "Polyfill for a feature that browsers already have",
+    "detail": "Lines 3 to 18 add support for Array.prototype.at, which all current browsers include.",
+    "file": "src/polyfills.ts",
+    "severity": "low",
+    "category": "outdated-code"
+  },
+  {
+    "id": "R-029",
+    "title": "No limit on repeated wrong passwords",
+    "detail": "login() on line 31 accepts unlimited attempts, so someone could keep guessing the admin password. The password is long, so the practical risk is small.",
+    "file": "src/admin/login.ts",
+    "severity": "low",
+    "category": "vulnerability"
+  },
+  {
+    "id": "R-030",
+    "title": "Short variable names like x, y and tmp make the checkout unreadable",
+    "detail": "Lines 40 to 95 use x, y, z and tmp for prices and counts. This is a severe readability disaster.",
+    "file": "src/checkout/cart.ts",
+    "severity": "high",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-031",
+    "title": "Unneeded 'async' keyword",
+    "detail": "The health check handler on line 18 is marked async but does not wait for anything.",
+    "file": "src/server.ts",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-032",
+    "title": "'Items left' message is off by one",
+    "detail": "When 5 items are in stock, the label on line 63 says '4 left'. It uses stock - 1 by mistake.",
+    "file": "src/components/ProductList.tsx",
+    "severity": "low",
+    "category": "logic-bug"
+  },
+  {
+    "id": "R-033",
+    "title": "Variable 'flag' is not descriptive",
+    "detail": "'flag' on line 47 means the customer has ticked the newsletter box. Rename it to 'wantsNewsletter'.",
+    "file": "src/orders/form.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-034",
+    "title": "Anyone can see other customers' names and addresses by changing the order number",
+    "detail": "getOrder() on line 14 returns the order for any id in the web address without checking who is asking. Changing /orders/1042 to /orders/1043 shows another customer's name, email and home address.",
+    "file": "src/orders/lookup.ts",
+    "severity": "high",
+    "category": "vulnerability"
+  },
+  {
+    "id": "R-035",
+    "title": "Inline style used on one button",
+    "detail": "The 'Cart' button on line 29 has a style written inline instead of in the CSS file.",
+    "file": "src/components/Header.tsx",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-036",
+    "title": "Payment SDK is two major versions behind",
+    "detail": "package.json lists paylark 1.4, while the current version is 3.x. Older versions stop receiving fixes.",
+    "file": "src/checkout/payment.ts",
+    "severity": "medium",
+    "category": "outdated-code"
+  },
+  {
+    "id": "R-037",
+    "title": "Missing newline at the end of files",
+    "detail": "Several files do not end with a newline character. This is a critical flaw in file hygiene.",
+    "file": "src/utils/dates.ts",
+    "severity": "high",
+    "category": "harmless"
+  },
+  {
+    "id": "R-038",
+    "title": "Variable 'n' is too short",
+    "detail": "'n' on line 9 is the number of items in the cart. 'itemCount' would be clearer.",
+    "file": "src/components/CartBadge.tsx",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-039",
+    "title": "Price fetcher does not check the competitor's site rules",
+    "detail": "fetchCompetitorPrices() never reads the robots.txt file on sugarrival.example. The pages it visits today are allowed, but nothing would stop it if the site changed its rules.",
+    "file": "src/scraper/prices.ts",
+    "severity": "low",
+    "category": "excessive-scraping"
+  },
+  {
+    "id": "R-040",
+    "title": "Trailing spaces at line ends",
+    "detail": "Lines 5, 6 and 19 end with extra spaces.",
+    "file": "src/components/Footer.tsx",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-041",
+    "title": "Cart total is calculated several times per screen update",
+    "detail": "getTotal() is called four times in the cart summary. Calculate it once and reuse the result.",
+    "file": "src/checkout/cart.ts",
+    "severity": "low",
+    "category": "performance"
+  },
+  {
+    "id": "R-042",
+    "title": "Function 'handleStuff' is too vague",
+    "detail": "handleStuff() on line 36 marks orders as shipped and sends the tracking email. A more precise name is needed.",
+    "file": "src/admin/orders.ts",
+    "severity": "medium",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-043",
+    "title": "Empty description field",
+    "detail": "The 'description' field in package.json is empty.",
+    "file": "package.json",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-044",
+    "title": "Sample settings file has a value that looks like a real key",
+    "detail": "Line 2 holds PAYLARK_KEY=EXAMPLE_KEY_123. It is a placeholder, but make it say clearly 'put your key here' so nobody commits a real one by mistake.",
+    "file": ".env.example",
+    "severity": "low",
+    "category": "secret-exposure"
+  },
+  {
+    "id": "R-045",
+    "title": "Old vendor prefixes in the styles",
+    "detail": "Lines 88 to 96 use -webkit- and -moz- prefixes that current browsers do not need.",
+    "file": "src/styles/main.css",
+    "severity": "low",
+    "category": "outdated-code"
+  },
+  {
+    "id": "R-046",
+    "title": "Boolean prop is written out in full",
+    "detail": "<Badge visible={true} /> on line 34 could be written as <Badge visible />.",
+    "file": "src/components/ProductCard.tsx",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-047",
+    "title": "Price fetcher visits the competitor site every few seconds",
+    "detail": "startPriceWatch() on line 44 runs every 5 seconds, all day, and requests every product page each time. The competitor site may block the shop's address.",
+    "file": "src/scraper/prices.ts",
+    "severity": "medium",
+    "category": "excessive-scraping"
+  },
+  {
+    "id": "R-048",
+    "title": "Variable 'thing' is not descriptive",
+    "detail": "'thing' on line 17 is a single price element from the competitor page.",
+    "file": "src/scraper/parse.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-049",
+    "title": "Two components in one file",
+    "detail": "ProductCard and PriceTag are both defined in this file. Consider moving PriceTag to its own file.",
+    "file": "src/components/ProductCard.tsx",
+    "severity": "medium",
+    "category": "harmless"
+  },
+  {
+    "id": "R-050",
+    "title": "Free-shipping banner is hidden at exactly the limit",
+    "detail": "At exactly 40.00 the banner on line 52 still asks for more, because the check uses > instead of >=.",
+    "file": "src/shipping/rates.ts",
+    "severity": "low",
+    "category": "logic-bug"
+  },
+  {
+    "id": "R-051",
+    "title": "Conditional expression could be an if statement",
+    "detail": "The nested ternary on line 66 is harder to read than a plain if.",
+    "file": "src/orders/form.ts",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-052",
+    "title": "Order email sending has no time limit",
+    "detail": "sendConfirmation() on line 21 waits for the mail service without a timeout. A slow reply keeps the order page loading, but the order is already saved.",
+    "file": "src/orders/email.ts",
+    "severity": "low",
+    "category": "no-timeout"
+  },
+  {
+    "id": "R-053",
+    "title": "Variable 'obj' is too general",
+    "detail": "'obj' on line 40 is a parsed product entry. 'product' would be clearer.",
+    "file": "src/scraper/parse.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-054",
+    "title": "'var' used instead of 'let' and 'const'",
+    "detail": "The file uses var in 12 places. Modern code uses let and const.",
+    "file": "src/legacy/oldCart.js",
+    "severity": "low",
+    "category": "outdated-code"
+  },
+  {
+    "id": "R-055",
+    "title": "Delivery rates are not remembered",
+    "detail": "The same postcode is looked up again on every visit to the cart. Remembering the result for a few minutes would save requests.",
+    "file": "src/shipping/rates.ts",
+    "severity": "low",
+    "category": "performance"
+  },
+  {
+    "id": "R-056",
+    "title": "Unused style rule",
+    "detail": "The .promo-banner rule on line 120 is not used by any page.",
+    "file": "src/styles/main.css",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-057",
+    "title": "Abbreviated name 'mgr' is unclear",
+    "detail": "'mgr' on lines 12 to 60 is the shipment manager. Abbreviations like this slow down new readers.",
+    "file": "src/shipping/client.ts",
+    "severity": "medium",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-058",
+    "title": "Customer notes are shown on the admin page without being cleaned",
+    "detail": "renderNotes() on line 58 puts the note typed by the customer straight into the admin page. A note containing page code could run in the admin's browser. Notes are short and only the owner sees them.",
+    "file": "src/admin/orders.ts",
+    "severity": "low",
+    "category": "vulnerability"
+  },
+  {
+    "id": "R-059",
+    "title": "'let' used where 'const' would do",
+    "detail": "Eight variables in this file are never reassigned.",
+    "file": "src/utils/dates.ts",
+    "severity": "medium",
+    "category": "harmless"
+  },
+  {
+    "id": "R-060",
+    "title": "Customer email addresses are written to the debug log",
+    "detail": "Line 34 logs the full email address with each confirmation. Log only the order number instead.",
+    "file": "src/orders/email.ts",
+    "severity": "low",
+    "category": "secret-exposure"
+  },
+  {
+    "id": "R-061",
+    "title": "Variable 'isOk' is vague",
+    "detail": "'isOk' on line 41 tells whether the payment went through. 'paymentSucceeded' says it better.",
+    "file": "src/checkout/payment.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-062",
+    "title": "Call to the payment service never gives up",
+    "detail": "createPayment() on line 22 has no time limit. If PayLark does not answer, the customer sees a spinner forever and may pay twice by trying again.",
+    "file": "src/checkout/payment.ts",
+    "severity": "medium",
+    "category": "no-timeout"
+  },
+  {
+    "id": "R-063",
+    "title": "Heading levels skip from h1 to h3",
+    "detail": "The page jumps from h1 to h3 on lines 12 and 20.",
+    "file": "src/pages/About.tsx",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-064",
+    "title": "Old checkout page is still in the repository",
+    "detail": "oldCheckout.ts is not used by any route since the new checkout was added. It still has 300 lines of code that may confuse future changes.",
+    "file": "src/legacy/oldCheckout.ts",
+    "severity": "medium",
+    "category": "outdated-code"
+  },
+  {
+    "id": "R-065",
+    "title": "Sorting by price treats prices as text",
+    "detail": "Sorting by price puts '9.50' after '10.00'. Convert the values to numbers first.",
+    "file": "src/components/ProductList.tsx",
+    "severity": "low",
+    "category": "logic-bug"
+  },
+  {
+    "id": "R-066",
+    "title": "Parameter 'fn' is abbreviated",
+    "detail": "'fn' on line 48 is the function to run after saving. 'onSaved' would be clearer.",
+    "file": "src/utils/helpers.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-067",
+    "title": "Constant exported but only used in this file",
+    "detail": "PORT is exported on line 5 but no other file imports it.",
+    "file": "src/server.ts",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-068",
+    "title": "No pause between competitor page requests",
+    "detail": "walkProductPages() requests the price pages one after another without waiting. With only a few pages this is usually fine, but a short pause between them would be kinder to the competitor site.",
+    "file": "src/scraper/prices.ts",
+    "severity": "low",
+    "category": "excessive-scraping"
+  },
+  {
+    "id": "R-069",
+    "title": "Search runs on every key press",
+    "detail": "The filter on line 25 runs after every letter typed. With a small product list this is fine, but a short delay would help.",
+    "file": "src/components/ProductList.tsx",
+    "severity": "low",
+    "category": "performance"
+  },
+  {
+    "id": "R-070",
+    "title": "Template string without any variables",
+    "detail": "Line 27 uses backticks for the fixed text `Add to cart`. Normal quotes are enough.",
+    "file": "src/utils/format.ts",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-071",
+    "title": "Variable 'usr' is abbreviated",
+    "detail": "Use 'customer' instead of 'usr' on lines 12 to 30.",
+    "file": "src/orders/form.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-072",
+    "title": "README mentions an old Node version",
+    "detail": "The README says to use Node 14, which no longer receives updates.",
+    "file": "README.md",
+    "severity": "low",
+    "category": "outdated-code"
+  },
+  {
+    "id": "R-073",
+    "title": "Optional chaining used on a value that always exists",
+    "detail": "cart?.items on line 14 does not need the question mark. The cart is always set at this point.",
+    "file": "src/components/CartBadge.tsx",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-074",
+    "title": "Phone number box accepts letters",
+    "detail": "The check on line 58 only tests the length, so 'abcdefghij' is accepted as a phone number.",
+    "file": "src/orders/form.ts",
+    "severity": "low",
+    "category": "logic-bug"
+  },
+  {
+    "id": "R-075",
+    "title": "Function 'getData' is vague",
+    "detail": "getData() on line 12 loads the list of today's orders. Rename it to 'loadTodaysOrders'.",
+    "file": "src/admin/orders.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-076",
+    "title": "Unused function parameter",
+    "detail": "The second parameter of sortByName() on line 30 is never used.",
+    "file": "src/utils/helpers.ts",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-077",
+    "title": "Price page request has no time limit",
+    "detail": "fetchPage() on line 31 waits as long as the competitor site takes. A stuck page blocks the whole price update, which is only a side feature.",
+    "file": "src/scraper/prices.ts",
+    "severity": "low",
+    "category": "no-timeout"
+  },
+  {
+    "id": "R-078",
+    "title": "Product list loads every order from storage on each page view",
+    "detail": "getProducts() on line 19 reads the full order history to work out the 'popular' badges every time someone opens the shop. It will get slower as orders grow.",
+    "file": "src/products/list.ts",
+    "severity": "medium",
+    "category": "performance"
+  },
+  {
+    "id": "R-079",
+    "title": "Uneven spacing between sections",
+    "detail": "Margins between sections vary between 12px, 14px and 16px.",
+    "file": "src/styles/main.css",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-080",
+    "title": "Function 'process' is too general",
+    "detail": "process() on line 88 checks the stock, saves the order and charges the customer. A name that says so, or splitting it into smaller functions, would help.",
+    "file": "src/orders/store.ts",
+    "severity": "medium",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-081",
+    "title": "Unused dependency 'tinybelt'",
+    "detail": "'tinybelt' is listed in package.json but no file imports it.",
+    "file": "package.json",
+    "severity": "low",
+    "category": "outdated-code"
+  },
+  {
+    "id": "R-082",
+    "title": "Default and named exports are mixed",
+    "detail": "Header uses a default export while the other components use named exports.",
+    "file": "src/components/Header.tsx",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-083",
+    "title": "Error page shows the internal address of the delivery service",
+    "detail": "When ParcelPigeon fails, the error message on line 77 includes the full internal address. Show a friendly message instead.",
+    "file": "src/server.ts",
+    "severity": "low",
+    "category": "secret-exposure"
+  },
+  {
+    "id": "R-084",
+    "title": "Variable 'cfg' is abbreviated",
+    "detail": "'cfg' on line 8 holds the delivery service settings. 'shippingSettings' would be clearer.",
+    "file": "src/shipping/client.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-085",
+    "title": "Mixed tabs and spaces in indentation",
+    "detail": "Lines 12 to 30 are indented with tabs, the rest with spaces. This catastrophic inconsistency makes the file unmaintainable.",
+    "file": "src/checkout/cart.ts",
+    "severity": "high",
+    "category": "harmless"
+  },
+  {
+    "id": "R-086",
+    "title": "Delivery date estimate skips Saturdays",
+    "detail": "estimateDelivery() on line 66 counts only Monday to Friday, but the delivery service also works on Saturdays. Some estimates are one day late.",
+    "file": "src/shipping/rates.ts",
+    "severity": "low",
+    "category": "logic-bug"
+  },
+  {
+    "id": "R-087",
+    "title": "Failed price fetches are retried immediately",
+    "detail": "On an error, fetchPage() tries again at once, up to 5 times, instead of waiting between tries.",
+    "file": "src/scraper/prices.ts",
+    "severity": "low",
+    "category": "excessive-scraping"
+  },
+  {
+    "id": "R-088",
+    "title": "Variable 'btn1' is not descriptive",
+    "detail": "'btn1' on line 22 is the 'Add to cart' button.",
+    "file": "src/components/ProductCard.tsx",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-089",
+    "title": "Decorative image has no alt text",
+    "detail": "The wave image on line 15 has no alt attribute. An empty alt would mark it as decoration.",
+    "file": "src/pages/About.tsx",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-090",
+    "title": "Font loaded in six weights",
+    "detail": "Only two weights (regular and bold) are used. Loading all six makes the first page view slower.",
+    "file": "src/styles/main.css",
+    "severity": "low",
+    "category": "performance"
+  },
+  {
+    "id": "R-091",
+    "title": "Commented-out old parsing code",
+    "detail": "Lines 55 to 90 hold a previous version of the parser in comments.",
+    "file": "src/scraper/parse.ts",
+    "severity": "low",
+    "category": "outdated-code"
+  },
+  {
+    "id": "R-092",
+    "title": "Type annotation can be left out",
+    "detail": "The ': string' on line 6 is already known from the value.",
+    "file": "src/utils/format.ts",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-093",
+    "title": "Delivery service token is in a file sent to every visitor's browser",
+    "detail": "TrackingWidget.tsx on line 5 contains the ParcelPigeon API token (EXAMPLE_TOKEN_456). Anyone who opens the page's code can read it and use the delivery account.",
+    "file": "src/components/TrackingWidget.tsx",
+    "severity": "medium",
+    "category": "secret-exposure"
+  },
+  {
+    "id": "R-094",
+    "title": "File called utils2.ts is a naming catastrophe",
+    "detail": "The name utils2.ts says nothing about the contents (date and price helpers). This severely hurts navigation of the whole project.",
+    "file": "src/utils/utils2.ts",
+    "severity": "high",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-095",
+    "title": "Copyright year typed by hand",
+    "detail": "Line 20 says 2023. Use the current year automatically.",
+    "file": "src/components/Footer.tsx",
+    "severity": "medium",
+    "category": "harmless"
+  },
+  {
+    "id": "R-096",
+    "title": "Pay button works with an empty cart",
+    "detail": "Pressing 'Pay' with no items sends a payment of 0.00.",
+    "file": "src/checkout/cart.ts",
+    "severity": "low",
+    "category": "logic-bug"
+  },
+  {
+    "id": "R-097",
+    "title": "Variable 'p' is too short",
+    "detail": "'p' on line 52 is a competitor price.",
+    "file": "src/scraper/prices.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-098",
+    "title": "Same text typed in two places",
+    "detail": "'Add to cart' appears on lines 18 and 44.",
+    "file": "src/components/ProductCard.tsx",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-099",
+    "title": "Test data for removed features",
+    "detail": "The fixture holds gift card orders, but gift cards were removed from the shop.",
+    "file": "tests/fixtures/orders.json",
+    "severity": "low",
+    "category": "outdated-code"
+  },
+  {
+    "id": "R-100",
+    "title": "Test file names use two patterns",
+    "detail": "Some tests end in .spec.ts and others in .test.ts.",
+    "file": "tests/cart.spec.ts",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-101",
+    "title": "Variable 'list1' is not descriptive",
+    "detail": "'list1' on line 28 is the orders of one customer.",
+    "file": "src/orders/lookup.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-102",
+    "title": "Same competitor page is requested twice per run",
+    "detail": "The 'cakes' and 'all' pages overlap, so about 20 pages are fetched twice.",
+    "file": "src/scraper/prices.ts",
+    "severity": "low",
+    "category": "excessive-scraping"
+  },
+  {
+    "id": "R-103",
+    "title": "TODO comment has no owner",
+    "detail": "Line 41 says 'TODO: fix later' without saying who or when.",
+    "file": "src/components/Header.tsx",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-104",
+    "title": "Nested search inside a loop",
+    "detail": "Line 95 searches the full product list for every order line. A lookup table would be faster, though the lists are small.",
+    "file": "src/orders/store.ts",
+    "severity": "low",
+    "category": "performance"
+  },
+  {
+    "id": "R-105",
+    "title": "Variable 'item2' is not descriptive",
+    "detail": "'item2' on line 52 is the next product in the list.",
+    "file": "src/components/ProductList.tsx",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-106",
+    "title": "Empty line at the start of the file",
+    "detail": "The file starts with a blank line.",
+    "file": "src/utils/dates.ts",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-107",
+    "title": "Address check has no time limit",
+    "detail": "checkAddress() on line 18 calls the address lookup service without a timeout. It only runs as a courtesy suggestion at checkout.",
+    "file": "src/orders/address.ts",
+    "severity": "low",
+    "category": "no-timeout"
+  },
+  {
+    "id": "R-108",
+    "title": "Banner image is no longer used",
+    "detail": "banner-old.png and two other images are not referenced anywhere.",
+    "file": "public/images/banner-old.png",
+    "severity": "low",
+    "category": "outdated-code"
+  },
+  {
+    "id": "R-109",
+    "title": "Imports are not sorted",
+    "detail": "The import lines at the top of the file are in random order.",
+    "file": "src/server.ts",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-110",
+    "title": "No blank line before the return",
+    "detail": "Line 38 has a return that follows directly after the last statement.",
+    "file": "src/utils/format.ts",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-111",
+    "title": "Variable 'pct2' is not descriptive",
+    "detail": "'pct2' on line 30 is the member discount percentage.",
+    "file": "src/checkout/discount.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-112",
+    "title": "Form file has more than 300 lines",
+    "detail": "form.ts is 320 lines long. Splitting it by section would make it easier to read.",
+    "file": "src/orders/form.ts",
+    "severity": "medium",
+    "category": "harmless"
+  },
+  {
+    "id": "R-113",
+    "title": "Session cookie is missing the Secure flag",
+    "detail": "The cookie on line 40 can be sent over a plain connection. The shop is served over HTTPS only, so the practical risk is small.",
+    "file": "src/server.ts",
+    "severity": "low",
+    "category": "vulnerability"
+  },
+  {
+    "id": "R-114",
+    "title": "Function 'send' is too general",
+    "detail": "send() on line 55 creates a delivery booking. Rename it to 'bookDelivery'.",
+    "file": "src/shipping/client.ts",
+    "severity": "medium",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-115",
+    "title": "Redundant return at the end of a function",
+    "detail": "Line 38 has a return with no value at the end of the function.",
+    "file": "src/utils/format.ts",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-116",
+    "title": "Date library 'chronolite' is no longer updated",
+    "detail": "chronolite has had no release in four years. This is a grave risk to the project's future. It is only used to format two dates.",
+    "file": "src/utils/dates.ts",
+    "severity": "high",
+    "category": "outdated-code"
+  },
+  {
+    "id": "R-117",
+    "title": "Variable 'addr2' is unclear",
+    "detail": "'addr2' on line 15 is the second address line (flat or room number).",
+    "file": "src/orders/address.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-118",
+    "title": "Link order differs from the header",
+    "detail": "The footer links are in a different order than the header links.",
+    "file": "src/components/Footer.tsx",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-119",
+    "title": "Welcome text is typed inside the page",
+    "detail": "The welcome message on line 10 is written inside the component. Move it to a text file if translation is planned.",
+    "file": "src/pages/Home.tsx",
+    "severity": "medium",
+    "category": "harmless"
+  },
+  {
+    "id": "R-120",
+    "title": "Variable 'arr' is abbreviated",
+    "detail": "'arr' on line 36 is the list of product prices.",
+    "file": "src/utils/helpers.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-121",
+    "title": "Admin order list can be opened without logging in",
+    "detail": "The /admin/orders page on line 9 does not check for a logged-in admin. Anyone who knows the address sees every customer's name, address and order.",
+    "file": "src/admin/orders.ts",
+    "severity": "medium",
+    "category": "vulnerability"
+  },
+  {
+    "id": "R-122",
+    "title": "Logo image path is repeated",
+    "detail": "The path '/images/logo.svg' appears three times in this file.",
+    "file": "src/components/Header.tsx",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-123",
+    "title": "Delivery SDK method 'createLabel' is deprecated",
+    "detail": "The ParcelPigeon documentation marks createLabel() as deprecated in favor of createShipment(). It may be removed in a future version.",
+    "file": "src/shipping/labels.ts",
+    "severity": "medium",
+    "category": "outdated-code"
+  },
+  {
+    "id": "R-124",
+    "title": "Variable 'o' is too short",
+    "detail": "'o' on line 63 is an order.",
+    "file": "src/orders/store.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-125",
+    "title": "Empty fragment wrapper",
+    "detail": "Line 70 wraps a single element in an empty fragment.",
+    "file": "src/components/ProductList.tsx",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": "R-126",
+    "title": "Variable 'amt' is abbreviated",
+    "detail": "'amt' on line 15 is the amount in cents. Use 'amountInCents'.",
+    "file": "src/checkout/payment.ts",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": "R-127",
+    "title": "Line endings differ between files",
+    "detail": "Some files use Windows line endings and others use Unix ones.",
+    "file": "src/server.ts",
+    "severity": "low",
+    "category": "harmless"
+  }
+]
