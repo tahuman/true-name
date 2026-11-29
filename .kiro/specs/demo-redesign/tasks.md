@@ -112,7 +112,7 @@ Banish now meaning tests fail, because texts.md already has the new columns and 
   - `.kiro/steering/structure.md`: the new files in `src/engine/`, `src/display/`, `src/demo/` and `samples/`, and the font packages.
   - _Requirements: 15.4, 15.5, 15.7_
 
-- [ ] 15. Check the page by user scenario
+- [x] 15. Check the page by user scenario
   - `cmd /c "npm test"` and `cmd /c "npm run build"` pass; `cmd /c "npm run preview"` in the background; Playwright MCP
     through the 10 checks in design.md ("Testing strategy", by hand), screenshots saved outside the repository;
     stop the preview server afterwards. Report anything that fails instead of working around it.
