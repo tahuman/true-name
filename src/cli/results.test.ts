@@ -44,7 +44,7 @@ const EMPTY = groups([], [], []);
 
 // Texts copied literally from docs/en/texts.md, so a wording change in the code is caught.
 const HEADING = "Your review comments, sorted by how soon they need fixing:";
-const NOW_MEANING = "Fix before you publish. It involves personal data or money.";
+const NOW_MEANING = "Fix before you publish. Left alone, it can hurt your users, your money or your app.";
 const SOON_MEANING = "Fix before more people start using it.";
 const LEAVE_MEANING = "Safe to leave as it is.";
 
@@ -65,7 +65,7 @@ describe("URGENCY_LABELS and URGENCY_MEANINGS", () => {
 
   it("URGENCY_MEANINGS equals the meanings in the 'Urgency levels' table of texts.md", () => {
     expect(URGENCY_MEANINGS).toEqual({
-      1: "Fix before you publish. It involves personal data or money.",
+      1: "Fix before you publish. Left alone, it can hurt your users, your money or your app.",
       2: "Fix before more people start using it.",
       3: "Safe to leave as it is.",
     });
@@ -97,7 +97,7 @@ describe("describeResults: full output", () => {
       "Banish soon: 1",
       "Leave it be: 3",
       "",
-      "Banish now (2): Fix before you publish. It involves personal data or money.",
+      "Banish now (2): Fix before you publish. Left alone, it can hurt your users, your money or your app.",
       "- R-001: API key is written directly in the code (src/api.ts)",
       "- R-004: Anyone can read other users' orders (src/orders.ts)",
       "",

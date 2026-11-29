@@ -13,17 +13,20 @@ In both Grimm's fairy tales and Japanese folklore, a demon loses its power the m
 127 review comments are a night parade of yokai. Only 8 of them need to be banished.
 
 ## Yokai (one per category)
-| category | Yokai | What happens? |
-|---|---|---|
-| harmless | Zashiki-warashi | A harmless house spirit. Safe to ignore. |
-| unclear-naming | Noppera-bō | A faceless ghost. Names that tell you nothing. |
-| outdated-code | Tsukumogami | Old things that came alive. Outdated or forgotten code. |
-| logic-bug | Amanojaku | A contrary imp. The app does something other than what you meant. |
-| vulnerability | Nurarihyon | Slips into your house uninvited. Strangers can see your data. |
-| no-timeout | Rokurokubi | Its neck stretches forever. The app waits forever for a reply and freezes. |
-| secret-exposure | Mokumokuren | Eyes in the paper screen. Someone can see your keys. |
-| excessive-scraping | Gaki | A hungry ghost. Grabs too much and gets you banned from the site. |
-| performance | Nurikabe | An invisible wall. The road gets blocked when more people come. |
+The Japanese name is decoration: it is shown next to the English name and hidden from screen readers.
+The colour is the yokai's colour on the demo page.
+
+| category | Yokai | Japanese name | Colour | What happens? |
+|---|---|---|---|---|
+| harmless | Zashiki-warashi | 座敷わらし | #f9a8d4 | A harmless house spirit. Safe to ignore. |
+| unclear-naming | Noppera-bō | のっぺらぼう | #e5e7eb | A faceless ghost. Names that tell you nothing. |
+| outdated-code | Tsukumogami | 付喪神 | #d4a373 | Old things that came alive. Outdated or forgotten code. |
+| logic-bug | Amanojaku | 天邪鬼 | #ff9f43 | A contrary imp. The app does something other than what you meant. |
+| vulnerability | Nurarihyon | ぬらりひょん | #c792ea | Slips into your house uninvited. Strangers can see your data. |
+| no-timeout | Rokurokubi | ろくろ首 | #4dd0e1 | Its neck stretches forever. The app waits forever for a reply and freezes. |
+| secret-exposure | Mokumokuren | 目目連 | #ff6b6b | Eyes in the paper screen. Someone can see your keys. |
+| excessive-scraping | Gaki | 餓鬼 | #a3e635 | A hungry ghost. Grabs too much and gets you banned from the site. |
+| performance | Nurikabe | ぬりかべ | #b0a990 | An invisible wall. The road gets blocked when more people come. |
 
 ## Card labels
 | Part | Label |
@@ -62,7 +65,7 @@ Do not change anything else. When you are done, explain what you changed in simp
 ## Urgency levels
 | Level | Label | Meaning |
 |---|---|---|
-| 1 | Banish now | Fix before you publish. It involves personal data or money. |
+| 1 | Banish now | Fix before you publish. Left alone, it can hurt your users, your money or your app. |
 | 2 | Banish soon | Fix before more people start using it. |
 | 3 | Leave it be | Safe to leave as it is. |
 
@@ -182,3 +185,120 @@ Shown on the demo page. Words in braces are filled in by the page:
 | paste-tip | To fix this, give the review request to your AI again and paste only the list it returns. You can also show these messages to your AI and ask it to correct the list. |
 | pasted-note | These cards come from the review you pasted. |
 | back-to-sample | Back to the sample |
+
+## Demo page: top of the page
+Shown at the top of the demo page and next to the section headings. Words in braces are filled in by the page:
+- `{n}`, `{a}`, `{b}`: step numbers, for example `2`
+
+| Key | Text |
+|---|---|
+| counter-total-caption | review comments |
+| counter-now-caption | to banish now |
+| lanterns-caption | A lantern lights up for each yokai you need to banish now. |
+| step-1-title | Ask your AI |
+| step-1-line | for a review of your app |
+| step-2-title | Answer 6 questions |
+| step-2-line | about how your app is used |
+| step-3-title | Banish the urgent ones |
+| step-3-line | by handing the requests to your AI |
+| step-4-title | Check again |
+| step-4-line | to see which yokai are gone |
+| step-label | Step {n} |
+| step-label-two | Steps {a} and {b} |
+| wakes-up | Wakes up: |
+
+## Demo page: why texts
+Each comment gets one of these texts, to say why it has its level. Words in braces are filled in by the page:
+- `{reasons}`: the reasons below for every question answered Yes or Not sure that raises the comment's category,
+  in the order Q1 to Q6, joined with ", " and with " and " before the last one
+- `{severity}`: the comment's severity: high, medium or low
+
+| Key | Text |
+|---|---|
+| why-heading | Why now? |
+| why-raised | You said {reasons}. That makes this urgent. |
+| why-high | The AI rated it high, and it can hurt your users, your money or your app. |
+| why-capped | The AI rated this high, but it cannot hurt your users or your money, so it can wait. |
+| why-harmless-high | The AI rated this high, but it is only about how the code looks. It cannot hurt anyone. |
+| why-harmless | Only about how the code looks. It cannot hurt anyone. |
+| why-moved-up | Moved up: you said {reasons}. |
+| why-as-rated | The AI rated it {severity}. None of your answers make it more urgent. |
+| ai-high-mark | AI: HIGH |
+
+### Reasons
+| Question | Reason |
+|---|---|
+| Q1 | other people use it |
+| Q2 | it takes personal details |
+| Q3 | it handles money |
+| Q4 | it connects to other services |
+| Q5 | it collects from other websites |
+| Q6 | many people may use it |
+
+## Demo page: handing over
+Shown on the cards and next to the Banish now heading. The copy-all button is shown only when 2 or more
+review comments are at Banish now. Words in braces are filled in by the page:
+- `{count}`: the number of review comments at Banish now
+- `{n}`: the place of a request in the copied text, counting from 1
+
+| Key | Text |
+|---|---|
+| show-full-request | Show the full request |
+| show-less | Show less |
+| copy-all-button | Copy all {count} requests |
+| copy-all-copied | Copied all {count}! Paste them to the AI that built your app. |
+| copy-all-intro | Please fix these {count} problems in my app, one at a time, in this order. After each one, explain what you changed in simple words, then go on to the next. |
+| copy-all-separator | --- {n} of {count} --- |
+
+The copied text is `copy-all-intro`, an empty line, then for each request at Banish now, in card order,
+`copy-all-separator` on its own line followed by the request. An empty line separates the requests.
+
+## Demo page: check again
+Shown when a new review is compared with the one shown before, yokai by yokai, at Banish now.
+Words in braces are filled in by the page:
+- `{before}`: the number at Banish now in the review shown before (in `recheck-summary`, for all yokai together)
+- `{after}`: the number at Banish now in the new review, for that yokai
+- `{banished}`: how many fewer there are, added up yokai by yokai (a yokai with more counts as 0)
+- `{left}`: the number at Banish now in the new review, for all yokai together
+
+| Key | Text |
+|---|---|
+| recheck-sample-button | Try a re-check with the sample |
+| recheck-heading | Check again |
+| recheck-count | At Banish now: {before} → {after} |
+| recheck-summary | {banished} of {before} banished. {left} still need banishing. |
+| recheck-none | Nothing needs banishing now in either review. |
+| recheck-note | Compared by yokai, not line by line, because your AI words each review differently. |
+| stamp-banished | BANISHED |
+| stamp-weaker | WEAKER |
+| stamp-stronger | STRONGER |
+| stamp-still-here | STILL HERE |
+| stamp-new | NEW |
+
+Stamps: BANISHED when the new number is 0, NEW when the number before was 0, WEAKER when it went down,
+STRONGER when it went up, STILL HERE when it stayed the same. `recheck-none` replaces `recheck-summary`
+when both reviews have nothing at Banish now.
+
+## Decorations (Japanese)
+Shown only as decoration and hidden from screen readers.
+
+| Key | Text | Where |
+|---|---|---|
+| title-kanji | 真名 | Written vertically before the page heading |
+| seal | 祓 | Red seal after the page heading, and before BANISHED on the stamp |
+| talisman | 急急如律令 | Paper talisman on each Banish now card |
+| step-numbers | 壱 弐 参 肆 | Numbers of the 4 steps |
+
+### English meanings
+`title-kanji-gloss` is shown in small letters just below 真名 and, like 真名, is hidden from screen readers.
+The `about-` texts are a section at the bottom of the page. They explain the decorations, so screen readers read them.
+
+| Key | Text |
+|---|---|
+| title-kanji-gloss | shinmei · true name |
+| about-japanese-heading | About the Japanese on this page |
+| about-shinmei | 真名 (shinmei): "true name", the name that gives you power over a demon. |
+| about-harai | 祓 (harai): purification. It means to banish evil. |
+| about-talisman | 急急如律令 (kyū kyū nyo ritsuryō): the closing words of an exorcist's charm, "Begone, as the law commands." |
+| about-numbers | 壱 弐 参 肆 (ichi, ni, san, shi): the numbers 1 to 4, written the old way. |
+| about-names | Each yokai's name is also written in Japanese next to its English name. |

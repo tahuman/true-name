@@ -3,17 +3,24 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ANSWERS, CATEGORIES, QUESTION_IDS, URGENCIES } from "../engine/types.js";
 import {
+  ABOUT_TEXTS,
   ANSWER_LABELS,
   CARD_LABELS,
+  DECORATIONS,
   DEMO_TEXTS,
+  HANDOVER_TEXTS,
   HOOK,
   QUESTION_TEXTS,
+  RECHECK_TEXTS,
   REVIEW_REQUEST,
+  STORY,
   TAGLINE,
+  TOP_TEXTS,
 } from "./page-texts.js";
 import { FIX_BY_CATEGORY, REQUEST_FRAME } from "./requests.js";
 import { URGENCY_LABELS, URGENCY_MEANINGS } from "./urgency.js";
-import { YOKAI } from "./yokai.js";
+import { SHORT_REASONS, WHY_TEXTS } from "./why.js";
+import { YOKAI, YOKAI_ORDER } from "./yokai.js";
 
 // Files are found relative to this test file, whatever the working directory is.
 function readRepoFile(relativePath: string): string {
@@ -117,18 +124,68 @@ function keysOf<T extends object>(value: T): (keyof T)[] {
   return Object.keys(value) as (keyof T)[];
 }
 
-describe("yokai texts", () => {
-  const lines = section("Yokai (one per category)");
+// The rows of the table whose header row is exactly `header`, without the header and the separator.
+// Stops at the first line that is not a table row. Every row must have as many cells as the header.
+function tableRows(lines: readonly string[], header: readonly string[]): readonly (readonly string[])[] {
+  const start = lines.indexOf(row(...header));
+  if (start === -1) {
+    throw new Error(`Table with header ${row(...header)} not found`);
+  }
+  const rows: (readonly string[])[] = [];
+  for (const line of lines.slice(start + 2)) {
+    const cells = cellsOf(line);
+    if (cells === undefined) {
+      break;
+    }
+    if (cells.length !== header.length) {
+      throw new Error(`Row "${line}" does not have ${header.length} cells`);
+    }
+    rows.push(cells);
+  }
+  return rows;
+}
 
-  it.each(CATEGORIES)("YOKAI row for %s matches texts.md", (category) => {
+// Key → text for a "| Key | Text |" style table.
+function keyTexts(rows: readonly (readonly string[])[]): ReadonlyMap<string, string> {
+  return new Map(rows.map((cells) => [cells[0] ?? "", cells[1] ?? ""]));
+}
+
+describe("yokai texts", () => {
+  const rows = tableRows(section("Yokai (one per category)"), [
+    "category",
+    "Yokai",
+    "Japanese name",
+    "Colour",
+    "What happens?",
+  ]);
+
+  it("the Yokai table has one row per category and nothing else", () => {
+    expect(rows.map((cells) => cells[0]).sort()).toEqual([...CATEGORIES].sort());
+  });
+
+  // The Colour column is checked against style.css in task 12 of the demo-redesign spec.
+  it.each(CATEGORIES)("YOKAI row for %s matches texts.md (name, Japanese name, what happens)", (category) => {
+    const cells = rows.find((candidate) => candidate[0] === category);
     const yokai = YOKAI[category];
-    expect(lines).toContain(row(category, yokai.name, yokai.whatHappens));
+    expect(cells?.[1]).toBe(yokai.name);
+    expect(cells?.[2]).toBe(yokai.japaneseName);
+    expect(cells?.[4]).toBe(yokai.whatHappens);
   });
 
   it("all 9 yokai names are different", () => {
     const names = CATEGORIES.map((category) => YOKAI[category].name);
     expect(names).toHaveLength(9);
     expect(new Set(names).size).toBe(9);
+  });
+
+  it("all 9 Japanese names are different", () => {
+    const names = CATEGORIES.map((category) => YOKAI[category].japaneseName);
+    expect(new Set(names).size).toBe(9);
+  });
+
+  it("YOKAI_ORDER holds every category exactly once", () => {
+    expect(YOKAI_ORDER).toHaveLength(CATEGORIES.length);
+    expect([...YOKAI_ORDER].sort()).toEqual([...CATEGORIES].sort());
   });
 });
 
@@ -189,6 +246,142 @@ describe("tagline and hook", () => {
 
   it("HOOK is a whole line in the Hook section", () => {
     expect(section("Hook")).toContain(HOOK);
+  });
+
+  it("STORY is a whole line in the Story section", () => {
+    expect(section("Story (opening line for README, description and video)")).toContain(STORY);
+  });
+});
+
+// Each record maps a constant's keys to the keys of its table in texts.md.
+const TOP_KEYS: Readonly<Record<keyof typeof TOP_TEXTS, string>> = {
+  counterTotalCaption: "counter-total-caption",
+  counterNowCaption: "counter-now-caption",
+  lanternsCaption: "lanterns-caption",
+  step1Title: "step-1-title",
+  step1Line: "step-1-line",
+  step2Title: "step-2-title",
+  step2Line: "step-2-line",
+  step3Title: "step-3-title",
+  step3Line: "step-3-line",
+  step4Title: "step-4-title",
+  step4Line: "step-4-line",
+  stepLabel: "step-label",
+  stepLabelTwo: "step-label-two",
+  wakesUp: "wakes-up",
+};
+
+const WHY_KEYS: Readonly<Record<keyof typeof WHY_TEXTS, string>> = {
+  heading: "why-heading",
+  raised: "why-raised",
+  high: "why-high",
+  capped: "why-capped",
+  harmlessHigh: "why-harmless-high",
+  harmless: "why-harmless",
+  movedUp: "why-moved-up",
+  asRated: "why-as-rated",
+  aiHighMark: "ai-high-mark",
+};
+
+const HANDOVER_KEYS: Readonly<Record<keyof typeof HANDOVER_TEXTS, string>> = {
+  showFullRequest: "show-full-request",
+  showLess: "show-less",
+  copyAllButton: "copy-all-button",
+  copyAllCopied: "copy-all-copied",
+  copyAllIntro: "copy-all-intro",
+  copyAllSeparator: "copy-all-separator",
+};
+
+const RECHECK_KEYS: Readonly<Record<keyof typeof RECHECK_TEXTS, string>> = {
+  sampleButton: "recheck-sample-button",
+  heading: "recheck-heading",
+  count: "recheck-count",
+  summary: "recheck-summary",
+  none: "recheck-none",
+  note: "recheck-note",
+  stampBanished: "stamp-banished",
+  stampWeaker: "stamp-weaker",
+  stampStronger: "stamp-stronger",
+  stampStillHere: "stamp-still-here",
+  stampNew: "stamp-new",
+};
+
+const ABOUT_KEYS: Readonly<Record<keyof typeof ABOUT_TEXTS, string>> = {
+  heading: "about-japanese-heading",
+  shinmei: "about-shinmei",
+  harai: "about-harai",
+  talisman: "about-talisman",
+  numbers: "about-numbers",
+  names: "about-names",
+};
+
+// Checks that a "| Key | Text |" table holds exactly the constant's texts, word for word.
+function describeKeyTable<T extends Readonly<Record<string, string>>>(
+  title: string,
+  heading: string,
+  texts: T,
+  keys: Readonly<Record<keyof T, string>>,
+): void {
+  describe(title, () => {
+    const table = keyTexts(tableRows(section(heading), ["Key", "Text"]));
+
+    it.each(keysOf(keys))(`%s matches texts.md`, (key) => {
+      expect(table.get(keys[key])).toBe(texts[key]);
+    });
+
+    it("the table has no keys without a constant", () => {
+      expect([...table.keys()].sort()).toEqual(Object.values(keys).sort());
+    });
+  });
+}
+
+describeKeyTable("top of the page texts", "Demo page: top of the page", TOP_TEXTS, TOP_KEYS);
+describeKeyTable("why texts", "Demo page: why texts", WHY_TEXTS, WHY_KEYS);
+describeKeyTable("handing over texts", "Demo page: handing over", HANDOVER_TEXTS, HANDOVER_KEYS);
+describeKeyTable("check again texts", "Demo page: check again", RECHECK_TEXTS, RECHECK_KEYS);
+
+describe("short reasons", () => {
+  const table = keyTexts(tableRows(section("Demo page: why texts"), ["Question", "Reason"]));
+
+  it.each(QUESTION_IDS)("SHORT_REASONS for %s matches texts.md", (question) => {
+    expect(table.get(question)).toBe(SHORT_REASONS[question]);
+  });
+
+  it("the Reasons table has exactly Q1 to Q6", () => {
+    expect([...table.keys()]).toEqual([...QUESTION_IDS]);
+  });
+});
+
+describe("decorations (Japanese)", () => {
+  const lines = section("Decorations (Japanese)");
+  const decorations = keyTexts(tableRows(lines, ["Key", "Text", "Where"]));
+  const meanings = keyTexts(tableRows(lines, ["Key", "Text"]));
+
+  it("DECORATIONS match the decorations table", () => {
+    expect(decorations.get("title-kanji")).toBe(DECORATIONS.titleKanji);
+    expect(decorations.get("seal")).toBe(DECORATIONS.seal);
+    expect(decorations.get("talisman")).toBe(DECORATIONS.talisman);
+    expect(decorations.get("step-numbers")).toBe(DECORATIONS.stepNumbers.join(" "));
+  });
+
+  it("the decorations table has exactly those four keys", () => {
+    expect([...decorations.keys()].sort()).toEqual(["seal", "step-numbers", "talisman", "title-kanji"]);
+  });
+
+  it("there are 4 step numbers", () => {
+    expect(DECORATIONS.stepNumbers).toHaveLength(4);
+  });
+
+  it("DECORATIONS.titleKanjiGloss matches the English meanings table", () => {
+    expect(meanings.get("title-kanji-gloss")).toBe(DECORATIONS.titleKanjiGloss);
+  });
+
+  it.each(keysOf(ABOUT_KEYS))("ABOUT_TEXTS.%s matches the English meanings table", (key) => {
+    expect(meanings.get(ABOUT_KEYS[key])).toBe(ABOUT_TEXTS[key]);
+  });
+
+  it("the English meanings table has only the gloss and the about texts", () => {
+    expect([...meanings.keys()].sort()).toEqual(["title-kanji-gloss", ...Object.values(ABOUT_KEYS)].sort());
   });
 });
 

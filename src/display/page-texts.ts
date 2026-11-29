@@ -4,6 +4,10 @@ import type { Answer, QuestionId } from "../engine/types.js";
 export const TAGLINE: string =
   "Name the yokai hiding in your AI-built app, and banish only the ones that matter.";
 
+// From docs/en/texts.md, section "Story (opening line for README, description and video)".
+export const STORY: string =
+  "In both Grimm's fairy tales and Japanese folklore, a demon loses its power the moment you speak its true name.";
+
 // From docs/en/texts.md, section "Hook".
 export const HOOK: string =
   "127 review comments are a night parade of yokai. Only 8 of them need to be banished.";
@@ -70,4 +74,70 @@ export const DEMO_TEXTS = {
     "To fix this, give the review request to your AI again and paste only the list it returns. You can also show these messages to your AI and ask it to correct the list.",
   pastedNote: "These cards come from the review you pasted.",
   backToSample: "Back to the sample",
+} as const;
+
+// From docs/en/texts.md, section "Demo page: top of the page".
+export const TOP_TEXTS = {
+  counterTotalCaption: "review comments",
+  counterNowCaption: "to banish now",
+  lanternsCaption: "A lantern lights up for each yokai you need to banish now.",
+  step1Title: "Ask your AI",
+  step1Line: "for a review of your app",
+  step2Title: "Answer 6 questions",
+  step2Line: "about how your app is used",
+  step3Title: "Banish the urgent ones",
+  step3Line: "by handing the requests to your AI",
+  step4Title: "Check again",
+  step4Line: "to see which yokai are gone",
+  stepLabel: "Step {n}",
+  stepLabelTwo: "Steps {a} and {b}",
+  wakesUp: "Wakes up:",
+} as const;
+
+// From docs/en/texts.md, section "Demo page: handing over".
+export const HANDOVER_TEXTS = {
+  showFullRequest: "Show the full request",
+  showLess: "Show less",
+  copyAllButton: "Copy all {count} requests",
+  copyAllCopied: "Copied all {count}! Paste them to the AI that built your app.",
+  copyAllIntro:
+    "Please fix these {count} problems in my app, one at a time, in this order. After each one, explain what you changed in simple words, then go on to the next.",
+  copyAllSeparator: "--- {n} of {count} ---",
+} as const;
+
+// From docs/en/texts.md, section "Demo page: check again".
+export const RECHECK_TEXTS = {
+  sampleButton: "Try a re-check with the sample",
+  heading: "Check again",
+  count: "At Banish now: {before} → {after}",
+  summary: "{banished} of {before} banished. {left} still need banishing.",
+  none: "Nothing needs banishing now in either review.",
+  note: "Compared by yokai, not line by line, because your AI words each review differently.",
+  stampBanished: "BANISHED",
+  stampWeaker: "WEAKER",
+  stampStronger: "STRONGER",
+  stampStillHere: "STILL HERE",
+  stampNew: "NEW",
+} as const;
+
+// From docs/en/texts.md, section "Decorations (Japanese)". Hidden from screen readers.
+// stepNumbers is the step-numbers row split at its spaces.
+export const DECORATIONS = {
+  titleKanji: "真名",
+  titleKanjiGloss: "shinmei · true name",
+  seal: "祓",
+  talisman: "急急如律令",
+  stepNumbers: ["壱", "弐", "参", "肆"],
+} as const;
+
+// From docs/en/texts.md, section "Decorations (Japanese)", table "English meanings": the about- rows.
+// Not decoration: screen readers read these.
+export const ABOUT_TEXTS = {
+  heading: "About the Japanese on this page",
+  shinmei: "真名 (shinmei): \"true name\", the name that gives you power over a demon.",
+  harai: "祓 (harai): purification. It means to banish evil.",
+  talisman:
+    "急急如律令 (kyū kyū nyo ritsuryō): the closing words of an exorcist's charm, \"Begone, as the law commands.\"",
+  numbers: "壱 弐 参 肆 (ichi, ni, san, shi): the numbers 1 to 4, written the old way.",
+  names: "Each yokai's name is also written in Japanese next to its English name.",
 } as const;
