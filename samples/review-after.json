@@ -64,14 +64,6 @@
     "category": "harmless"
   },
   {
-    "id": "R-009",
-    "title": "Payment service secret key is written directly in the code",
-    "detail": "The PayLark secret key (EXAMPLE_KEY_123) is typed into createPayment() on line 8. Anyone who can read the code can use it to take payments or issue refunds.",
-    "file": "src/checkout/payment.ts",
-    "severity": "high",
-    "category": "secret-exposure"
-  },
-  {
     "id": "R-010",
     "title": "Typo in a comment",
     "detail": "The comment above formatPrice() says 'recieve' instead of 'receive'.",
@@ -158,14 +150,6 @@
     "file": "index.html",
     "severity": "low",
     "category": "outdated-code"
-  },
-  {
-    "id": "R-021",
-    "title": "Discount is applied twice when the quantity is changed",
-    "detail": "When a customer changes a quantity in the cart, applyDiscount() runs again on a total that already has the discount. A 10% discount becomes about 19%, so the shop loses money on those orders.",
-    "file": "src/checkout/discount.ts",
-    "severity": "medium",
-    "category": "logic-bug"
   },
   {
     "id": "R-022",
@@ -264,14 +248,6 @@
     "category": "unclear-naming"
   },
   {
-    "id": "R-034",
-    "title": "Anyone can see other customers' names and addresses by changing the order number",
-    "detail": "getOrder() on line 14 returns the order for any id in the web address without checking who is asking. Changing /orders/1042 to /orders/1043 shows another customer's name, email and home address.",
-    "file": "src/orders/lookup.ts",
-    "severity": "high",
-    "category": "vulnerability"
-  },
-  {
     "id": "R-035",
     "title": "Inline style used on one button",
     "detail": "The 'Cart' button on line 29 has a style written inline instead of in the CSS file.",
@@ -366,14 +342,6 @@
     "file": "src/components/ProductCard.tsx",
     "severity": "low",
     "category": "harmless"
-  },
-  {
-    "id": "R-047",
-    "title": "Price fetcher visits the competitor site every few seconds",
-    "detail": "startPriceWatch() on line 44 runs every 5 seconds, all day, and requests every product page each time. The competitor site may block the shop's address.",
-    "file": "src/scraper/prices.ts",
-    "severity": "medium",
-    "category": "excessive-scraping"
   },
   {
     "id": "R-048",
@@ -486,14 +454,6 @@
     "file": "src/checkout/payment.ts",
     "severity": "low",
     "category": "unclear-naming"
-  },
-  {
-    "id": "R-062",
-    "title": "Call to the payment service never gives up",
-    "detail": "createPayment() on line 22 has no time limit. If PayLark does not answer, the customer sees a spinner forever and may pay twice by trying again.",
-    "file": "src/checkout/payment.ts",
-    "severity": "medium",
-    "category": "no-timeout"
   },
   {
     "id": "R-063",
@@ -734,14 +694,6 @@
     "file": "src/utils/format.ts",
     "severity": "low",
     "category": "harmless"
-  },
-  {
-    "id": "R-093",
-    "title": "Delivery service token is in a file sent to every visitor's browser",
-    "detail": "TrackingWidget.tsx on line 5 contains the ParcelPigeon API token (EXAMPLE_TOKEN_456). Anyone who opens the page's code can read it and use the delivery account.",
-    "file": "src/components/TrackingWidget.tsx",
-    "severity": "medium",
-    "category": "secret-exposure"
   },
   {
     "id": "R-094",
