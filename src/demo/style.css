@@ -601,6 +601,23 @@ legend {
   line-height: 1.4;
 }
 
+/*
+  Cards side by side: every question gets room for 3 lines (the most any question takes
+  when 2 or more columns are shown), so the answer buttons in a row line up.
+  Subgrid would be tighter, but browsers do not pass a fieldset's content sizes to a subgrid.
+  2 columns start at 2 × 22rem + 0.9rem gap; with one column nothing changes.
+*/
+#question-list {
+  container-type: inline-size;
+}
+
+@container (min-width: 44.9rem) {
+  #question-list legend {
+    min-height: 4.2em;
+    min-height: 3lh;
+  }
+}
+
 /* One segmented control: three equal parts, same height. */
 .seg {
   display: grid;
