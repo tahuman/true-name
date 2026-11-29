@@ -41,7 +41,7 @@ src/demo/           Browser page code (spec 3):
                       style.css      page style
                       washi.svg      paper grain, used by style.css
                       vite-env.d.ts  Vite client types
-                      tests: samples, privacy and contrast (*.test.ts)
+                      tests: samples, privacy, contrast and motion (*.test.ts)
 src/test-support/   Shared test helpers (num-runs.ts reads PBT_NUM_RUNS)
 samples/            Sample review and answer files (used by the CLI and the demo page);
                     review-after.json is the after-fix sample used by the re-check

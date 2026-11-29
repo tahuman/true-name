@@ -305,8 +305,9 @@ export function createCard(card: Card, arriving: boolean): HTMLElement {
   if (arriving) {
     article.classList.add("arrive");
   }
-  // The style sheet draws the watermark from this attribute.
-  article.dataset.kanji = card.japaneseName;
+  // The yokai's name, huge and faint, behind the card. A real element, hidden from screen readers:
+  // text from CSS `content` would be read out.
+  const watermark = createDecoration(card.japaneseName, "watermark");
 
   const art = createBox("div", "art");
   art.setAttribute("aria-hidden", "true");
@@ -357,6 +358,7 @@ export function createCard(card: Card, arriving: boolean): HTMLElement {
   actions.append(toggle, copy);
 
   article.append(
+    watermark,
     art,
     top,
     createText("p", card.comment.title, "card-title"),

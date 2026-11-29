@@ -68,6 +68,8 @@ interface GroupView {
   readonly heading: HTMLElement;
   /** The card list of Banish now, or the row list of the other groups. */
   readonly list: HTMLElement;
+  /** The `<details>` of Banish soon and Leave it be; null for Banish now, which is always open. */
+  readonly details: HTMLDetailsElement | null;
 }
 
 /** The number of cards per category. */
@@ -111,7 +113,25 @@ function start(): void {
     const meaning = need(`#group-${urgency} .group-meaning`, HTMLElement);
     const list = need(urgency === 1 ? "#group-1 .cards" : `#group-${urgency} .rows`, HTMLElement);
     meaning.textContent = URGENCY_MEANINGS[urgency];
-    groupViews.set(urgency, { heading, list });
+    const details = urgency === 1 ? null : need(`#group-${urgency}`, HTMLDetailsElement);
+    groupViews.set(urgency, { heading, list, details });
+  }
+
+  // Rows of a closed group are built only when the group is opened: each row has a drawing,
+  // and building about 120 of them at every answer change made the redraw slow.
+  // The cards waiting to become rows, per closed group. Empty when the rows on the page are up to date.
+  const pendingRows = new Map<Urgency, readonly Card[]>();
+  const buildRows = (view: GroupView, cards: readonly Card[]): void => {
+    view.list.replaceChildren(...cards.map(createRow));
+  };
+  for (const [urgency, view] of groupViews) {
+    view.details?.addEventListener("toggle", () => {
+      const cards = pendingRows.get(urgency);
+      if (view.details?.open === true && cards !== undefined) {
+        pendingRows.delete(urgency);
+        buildRows(view, cards);
+      }
+    });
   }
 
   // Static texts and parts that are drawn once.
@@ -209,13 +229,20 @@ function start(): void {
     copyAllFallback.textContent = "";
 
     // 5. Rows of Banish soon and Leave it be. The <details> of the groups are not replaced, so they keep their state.
+    // An open group gets its rows now; a closed group gets them when it is opened.
     for (const group of groups) {
       const view = groupViews.get(group.urgency);
-      if (view === undefined || group.urgency === 1) {
+      if (view === undefined || view.details === null) {
         continue;
       }
       const cards = group.urgency === 3 ? orderLeaveItBe(group.cards) : group.cards;
-      view.list.replaceChildren(...cards.map(createRow));
+      if (view.details.open) {
+        pendingRows.delete(group.urgency);
+        buildRows(view, cards);
+      } else {
+        pendingRows.set(group.urgency, cards);
+        view.list.replaceChildren();
+      }
     }
 
     // 6. Questions that raise get the class `awake` (their chips light up).

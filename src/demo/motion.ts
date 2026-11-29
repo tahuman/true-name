@@ -91,40 +91,129 @@ export function startEyeTracking(): void {
   });
 }
 
+/** After this long from the start, the cards are shown even if their first sight never happened, in milliseconds. */
+export const FIRST_SIGHT_LIMIT_MS = 3000;
+
+/** The class list operations the first sight needs (a subset of DOMTokenList). */
+export interface ClassListLike {
+  add(name: string): void;
+  remove(name: string): void;
+  contains(name: string): boolean;
+}
+
+/** One Banish now card, as far as the first sight touches it. */
+export interface FirstSightCard {
+  readonly classList: ClassListLike;
+  readonly style: { animationDelay: string };
+}
+
+/**
+ * What the first sight needs from the page. The browser version is built by `startFirstSight`;
+ * tests pass a fake one, so the rule "the cards are never left hidden" can be checked without a browser.
+ */
+export interface FirstSightPage {
+  /** The class list of the Banish now card list. */
+  readonly listClasses: ClassListLike;
+  /** The cards in the list at the moment of the call (an answer may have redrawn them). */
+  cards(): readonly FirstSightCard[];
+  reducedMotion(): boolean;
+  /**
+   * Calls `onSeen` when the top edge of the card list comes into view.
+   * Returns a function that stops watching, or null when the browser cannot watch.
+   */
+  watch(onSeen: () => void): (() => void) | null;
+  /** Runs `run` after `ms` milliseconds. */
+  later(ms: number, run: () => void): void;
+  /** Starts the one dark pulse over the page. */
+  darken(): void;
+}
+
 /**
  * The first time the Banish now cards come into view, the page darkens once and the cards burst in one by one.
  * Happens once per page load: cards drawn later are never hidden again.
- * Nothing is started, and nothing is hidden, under reduced motion or when IntersectionObserver is missing.
+ * Nothing is hidden under reduced motion or when the page cannot watch the list.
+ * Safety: FIRST_SIGHT_LIMIT_MS after the start the cards are shown in any case, so they can never stay hidden.
  */
-export function startFirstSight(cardList: HTMLElement): void {
-  if (reducedMotion() || typeof IntersectionObserver === "undefined") {
+export function runFirstSight(page: FirstSightPage): void {
+  if (page.reducedMotion()) {
     return;
   }
-  cardList.classList.add(UNSEEN_CLASS);
+  let seen = false;
+  let stopWatching: (() => void) | null = null;
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) {
+  const showCards = (): void => {
+    page.listClasses.remove(UNSEEN_CLASS);
+  };
+
+  stopWatching = page.watch(() => {
+    if (seen) {
+      return;
+    }
+    seen = true;
+    stopWatching?.();
+    if (page.reducedMotion()) {
+      showCards();
+      return;
+    }
+    page.darken();
+    page.later(BURST_DELAY_MS, () => {
+      // The safety rule may have shown the cards already; a burst now would hide them again for a moment.
+      if (!page.listClasses.contains(UNSEEN_CLASS)) {
         return;
       }
-      observer.disconnect();
-      if (reducedMotion()) {
-        cardList.classList.remove(UNSEEN_CLASS);
-        return;
+      page.cards().forEach((card, index) => {
+        card.style.animationDelay = `${index * BURST_STEP_MS}ms`;
+        card.classList.add("burst");
+      });
+      showCards();
+    });
+  });
+  if (stopWatching === null) {
+    // The page cannot watch the list, so nothing is hidden.
+    return;
+  }
+  page.listClasses.add(UNSEEN_CLASS);
+  // The watcher may already have fired while it was being set up.
+  if (seen) {
+    stopWatching();
+  }
+
+  page.later(FIRST_SIGHT_LIMIT_MS, () => {
+    stopWatching?.();
+    showCards();
+  });
+}
+
+/** Starts the first sight for the Banish now card list on the real page. */
+export function startFirstSight(cardList: HTMLElement): void {
+  runFirstSight({
+    listClasses: cardList.classList,
+    cards: () =>
+      [...cardList.children].filter((card): card is HTMLElement => card instanceof HTMLElement),
+    reducedMotion,
+    watch: (onSeen) => {
+      if (typeof IntersectionObserver === "undefined") {
+        return null;
       }
-      document.querySelector(".scare")?.classList.add("go");
-      window.setTimeout(() => {
-        // The cards are read now, because an answer may have redrawn them while the page was darkening.
-        [...cardList.children].forEach((card, index) => {
-          if (card instanceof HTMLElement) {
-            card.style.animationDelay = `${index * BURST_STEP_MS}ms`;
-            card.classList.add("burst");
+      // Threshold 0: the first pixel in view counts. A long list (phones) can never be a set share in view.
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            onSeen();
           }
-        });
-        cardList.classList.remove(UNSEEN_CLASS);
-      }, BURST_DELAY_MS);
+        },
+        { threshold: 0 },
+      );
+      observer.observe(cardList);
+      return () => {
+        observer.disconnect();
+      };
     },
-    { threshold: 0.15 },
-  );
-  observer.observe(cardList);
+    later: (ms, run) => {
+      window.setTimeout(run, ms);
+    },
+    darken: () => {
+      document.querySelector(".scare")?.classList.add("go");
+    },
+  });
 }
