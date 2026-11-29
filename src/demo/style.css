@@ -60,6 +60,10 @@
   /* How much of the yokai colour is mixed into a card body */
   --card-tint: 7%;
 
+  /* Widest the page content gets, and the longest a line of running text gets. */
+  --page-width: 80rem;
+  --measure: 60rem;
+
   --font-display: "Shojumaru", Georgia, serif;
   --font-jp: "Yuji Boku", "Yu Mincho", "Hiragino Mincho ProN", serif;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -131,12 +135,26 @@ body {
   overflow-wrap: break-word;
 }
 
+/*
+  The header, main and footer boxes reach both edges of the screen, so the hero decorations sit at the screen edge.
+  The side padding grows on wide screens so the content stays at most --page-width wide, centred.
+*/
 header,
 main,
 footer {
-  max-width: 62rem;
-  margin-inline: auto;
-  padding-inline: 1rem;
+  padding-inline: max(1rem, calc((100% - var(--page-width)) / 2));
+}
+
+/* Running text keeps a readable line length even when the page is wide. */
+#questions-note,
+#howto > :not(#recheck),
+#recheck-summary,
+#recheck-note,
+.row-title,
+.row-why,
+.row-body,
+footer ul {
+  max-width: var(--measure);
 }
 
 header {
@@ -845,10 +863,17 @@ details[open] > summary::after {
 
 /* ---------- Cards (Banish now) ---------- */
 
+/* Up to 3 columns, each at least 19rem wide (one column on narrow screens); 4 columns from 1440 px. */
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(min(100%, 19rem), calc((100% - 2rem) / 3)), 1fr));
   gap: 1rem;
+}
+
+@media (min-width: 90rem) {
+  .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .card {
@@ -1332,7 +1357,8 @@ button.toggle:hover {
 
 #recheck-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
+  /* At least 17rem per tile, so long yokai names such as Mokumokuren stay on one line on wide pages. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
   gap: 0.75rem;
   margin: 0;
   padding: 0;
