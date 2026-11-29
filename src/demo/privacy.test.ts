@@ -8,6 +8,7 @@ const demoDir = fileURLToPath(new URL(".", import.meta.url));
 const displayDir = fileURLToPath(new URL("../display/", import.meta.url));
 const indexHtmlPath = fileURLToPath(new URL("../../index.html", import.meta.url));
 const styleCssPath = fileURLToPath(new URL("./style.css", import.meta.url));
+const washiSvgPath = fileURLToPath(new URL("./washi.svg", import.meta.url));
 
 interface SourceFile {
   // Shown in failure messages, for example "demo/main.ts".
@@ -67,10 +68,14 @@ function forbiddenWords(source: string): string[] {
 // Text that would load something from another site.
 const OUTSIDE_LOADS: readonly string[] = ["http:", "https:", "@import", "url("];
 
-function outsideLoads(source: string): string[] {
+// style.css may load its own files with a relative url(), so url( is not on this list; "//" is,
+// because it starts an address on another site (for example //fonts.example.com/x.css).
+const STYLE_OUTSIDE_LOADS: readonly string[] = ["http:", "https:", "//", "@import"];
+
+function outsideLoads(source: string, texts: readonly string[] = OUTSIDE_LOADS): string[] {
   const findings: { line: number; text: string }[] = [];
   const lower = source.toLowerCase();
-  for (const text of OUTSIDE_LOADS) {
+  for (const text of texts) {
     let index = lower.indexOf(text);
     while (index !== -1) {
       findings.push({ line: lineOf(source, index), text });
@@ -78,6 +83,19 @@ function outsideLoads(source: string): string[] {
     }
   }
   return findings.sort((a, b) => a.line - b.line).map((f) => `line ${f.line}: ${f.text}`);
+}
+
+// A relative path to a file in the same folder: "./" then a plain file name, with no scheme, no "//" and no "..".
+const RELATIVE_FILE = /^\.\/[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+$/;
+
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+
+// Every url(...) in a style sheet, with its line and the path inside, without quote marks.
+function styleUrls(css: string): { line: number; path: string }[] {
+  return [...css.matchAll(/url\(\s*(["']?)(.*?)\1\s*\)/gi)].map((match) => ({
+    line: lineOf(css, match.index ?? 0),
+    path: match[2] ?? "",
+  }));
 }
 
 describe("page code privacy", () => {
@@ -123,13 +141,76 @@ describe("nothing is loaded from other sites", () => {
     expect(problems, problems.join("\n")).toEqual([]);
   });
 
-  // style.css is created by task 11. Until then this test is skipped; it starts checking once the file exists.
-  const styleExists = existsSync(styleCssPath);
-  it.skipIf(!styleExists)(
-    "src/demo/style.css contains no http:, https:, @import or url( (skipped until style.css exists)",
-    () => {
-      const problems = outsideLoads(readFileSync(styleCssPath, "utf8"));
-      expect(problems, problems.join("\n")).toEqual([]);
-    },
-  );
+  it("13.1, 13.2: src/demo/style.css contains no http:, https:, // or @import", () => {
+    const problems = outsideLoads(readFileSync(styleCssPath, "utf8"), STYLE_OUTSIDE_LOADS);
+    expect(problems, problems.join("\n")).toEqual([]);
+  });
+
+  it("13.1, 13.2: every url( in src/demo/style.css is a relative path to a file next to it", () => {
+    const targets = styleUrls(readFileSync(styleCssPath, "utf8"));
+    expect(targets.map((target) => target.path)).toContain("./washi.svg");
+    for (const { line, path } of targets) {
+      expect(path, `line ${line}: url(${path}) is not a relative path such as ./washi.svg`).toMatch(RELATIVE_FILE);
+      expect(existsSync(join(demoDir, path)), `line ${line}: ${path} does not exist next to style.css`).toBe(true);
+    }
+  });
+
+  it("13.1: src/demo/washi.svg has no <script, no on...= attribute and no http other than the SVG namespace", () => {
+    const svg = readFileSync(washiSvgPath, "utf8");
+    expect(svg.toLowerCase()).not.toContain("<script");
+    expect(svg).not.toMatch(/\son[a-z]+\s*=/i);
+    expect(svg).toContain(`xmlns="${SVG_NAMESPACE}"`);
+    expect(svg.split(SVG_NAMESPACE).join("").toLowerCase()).not.toContain("http");
+  });
+});
+
+// Every non-test TypeScript file under src/, folder by folder (src/ and its subfolders, at any depth).
+const srcDir = fileURLToPath(new URL("../", import.meta.url));
+
+function listAllSources(dir: string, folder: string): SourceFile[] {
+  const here = listSources(dir, folder);
+  const below = readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort()
+    .flatMap((name) => listAllSources(join(dir, name), folder === "" ? name : `${folder}/${name}`));
+  return [...here, ...below];
+}
+
+const allSourceFiles = listAllSources(srcDir, "");
+const drawingLabel = "demo/drawing.ts";
+
+function domParserLines(source: string): number[] {
+  return [...source.matchAll(/\bDOMParser\b/g)].map((match) => lineOf(source, match.index ?? 0));
+}
+
+describe("DOMParser is used in one place only", () => {
+  it("13.3: the scan covers source files from every folder under src/, including demo/drawing.ts", () => {
+    const labels = allSourceFiles.map((file) => file.label);
+    for (const folder of ["cli", "demo", "display", "engine", "input"]) {
+      expect(labels.some((label) => label.startsWith(`${folder}/`)), folder).toBe(true);
+    }
+    expect(labels).toContain(drawingLabel);
+    expect(labels.some((label) => label.endsWith(".test.ts"))).toBe(false);
+  });
+
+  it("13.3: demo/drawing.ts contains DOMParser", () => {
+    const drawing = allSourceFiles.find((file) => file.label === drawingLabel);
+    expect(drawing).toBeDefined();
+    expect(domParserLines(readFileSync(drawing!.path, "utf8")).length).toBeGreaterThan(0);
+  });
+
+  it.each(
+    allSourceFiles
+      .filter((file) => file.label !== drawingLabel)
+      .map((file) => [file.label, file.path] as const),
+  )("13.3, 13.4: %s does not contain DOMParser", (label, path) => {
+    const lines = domParserLines(readFileSync(path, "utf8"));
+    expect(lines, `${label}: DOMParser on line(s) ${lines.join(", ")}`).toEqual([]);
+  });
+
+  it("13.3, 13.4: index.html does not contain DOMParser", () => {
+    const lines = domParserLines(readFileSync(indexHtmlPath, "utf8"));
+    expect(lines, `index.html: DOMParser on line(s) ${lines.join(", ")}`).toEqual([]);
+  });
 });

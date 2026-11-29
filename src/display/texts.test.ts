@@ -30,6 +30,15 @@ function readRepoFile(relativePath: string): string {
 
 const textsLines = readRepoFile("../../docs/en/texts.md").split("\n");
 const indexHtml = readRepoFile("../../index.html");
+const styleCss = readRepoFile("../demo/style.css");
+
+// The value of a custom property in the first :root block of style.css, with CSS comments removed.
+function styleRootProperty(name: string): string | undefined {
+  const root = /:root\s*\{([^}]*)\}/.exec(styleCss.replace(/\/\*[\s\S]*?\*\//g, ""));
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = new RegExp(`(?:^|[;{\\s])${escaped}\\s*:\\s*([^;]*);`).exec(root?.[1] ?? "");
+  return match?.[1]?.trim();
+}
 
 // The lines of a "## " section, from its heading up to the next "## " heading.
 function section(heading: string): readonly string[] {
@@ -171,6 +180,18 @@ describe("yokai texts", () => {
     expect(cells?.[2]).toBe(yokai.japaneseName);
     expect(cells?.[4]).toBe(yokai.whatHappens);
   });
+
+  it.each(CATEGORIES)(
+    "15.3, 11.2: the Colour cell for %s equals --color-yokai-<category> in :root of style.css",
+    (category) => {
+      const cells = rows.find((candidate) => candidate[0] === category);
+      const tableColour = cells?.[3];
+      const cssColour = styleRootProperty(`--color-yokai-${category}`);
+      expect(tableColour, `Colour cell for ${category}`).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(cssColour, `--color-yokai-${category} is missing from :root in style.css`).toBeDefined();
+      expect(cssColour?.toLowerCase()).toBe(tableColour?.toLowerCase());
+    },
+  );
 
   it("all 9 yokai names are different", () => {
     const names = CATEGORIES.map((category) => YOKAI[category].name);

@@ -11,39 +11,53 @@ docs/en/texts.md    User-facing English texts (source of truth)
 src/engine/         Filtering engine (spec 2), pure, imports only from src/engine/:
                       types.ts  shared data types and allowed values, including urgency levels 1 to 3
                       rules.ts  rule tables (severity → starting level, question → categories, category limits)
-                      assess.ts assessComments (level per comment) and groupByUrgency (groups per level)
+                      assess.ts assessComments (level per comment), explainComments (level plus reasons)
+                                and groupByUrgency (groups per level)
+                      explain.test.ts property tests for explainComments
                       purity.test.ts checks engine files for outside imports and impure globals
 src/input/          Pure checkers for the review file and the answers file, problem types, plain-language messages
 src/cli/            CLI: reads files from disk (load-inputs.ts), result text per level (results.ts)
                     and the entry point (main.ts, run with `npm run cli`)
 src/display/        Pure display code, no DOM, shared by the CLI and the demo page, with tests:
                       urgency.ts     urgency labels and meanings
-                      yokai.ts       category → yokai name and description
+                      yokai.ts       category → yokai name, Japanese name and description; lantern order
                       requests.ts    request frame, fix lines and the request builder
                       page-texts.ts  texts of the demo page
                       cards.ts       card groups, summary and group headings
                       paste.ts       check of a pasted review
+                      why.ts         why texts and short reasons (why a comment has its level)
+                      rows.ts        order of the Leave it be rows
+                      copy-all.ts    text for copying all Banish now requests
+                      recheck.ts     comparison for check again
+                      yokai-art.ts   yokai drawings as SVG text
+                      japanese.ts    marks Japanese runs in a text
 src/demo/           Browser page code (spec 3):
-                      samples.ts     loads the files in samples/
+                      samples.ts     loads the files in samples/ (review, after-fix review and answers)
                       copy.ts        copy to clipboard
-                      render.ts      draws questions, groups, cards and problem messages
+                      render.ts      draws counters, lanterns, questions, cards, rows, check again and problem messages
+                      drawing.ts     turns yokai drawings into elements (the only DOMParser use)
+                      motion.ts      motion effects and the reduced motion check
                       main.ts        page entry point
                       style.css      page style
+                      washi.svg      paper grain, used by style.css
                       vite-env.d.ts  Vite client types
                       tests: samples, privacy and contrast (*.test.ts)
 src/test-support/   Shared test helpers (num-runs.ts reads PBT_NUM_RUNS)
-samples/            Sample review and answer files (used by the CLI and the demo page)
+samples/            Sample review and answer files (used by the CLI and the demo page);
+                    review-after.json is the after-fix sample used by the re-check
 index.html          Demo page (Vite entry)
 vite.config.ts      Vite settings (build output in dist/demo)
 .github/workflows/  deploy-demo.yml publishes the demo page to GitHub Pages (manual start)
 tsconfig.json       Compiles src/ to dist/ with strict mode
-package.json        Scripts and dev dependencies
+package.json        Scripts and dev dependencies; the font packages @fontsource/shojumaru and
+                    @fontsource/yuji-boku are bundled with the page (no fonts from other sites)
 .kiro/steering/     These steering files
-.kiro/specs/        Specs (input-and-questions, filtering-engine, demo-page)
+.kiro/specs/        Specs (input-and-questions, filtering-engine, demo-page, demo-redesign)
 ```
 - Tests sit next to the code they test, as `*.test.ts` under `src/`.
 - Dependency direction: `demo → display → engine`, `display → input`, `demo → input`,
-  `cli → display`, `cli → input`, `cli → engine`.
+  `cli → display`, `cli → input`, `cli → engine`,
+  `input → engine` (types only).
   `display/` and `demo/` never import from `cli/`. `engine/` imports nothing outside `src/engine/`.
 - Urgency level labels (Banish now / Banish soon / Leave it be) live on the display side in `src/display/urgency.ts`, not in the engine. `src/cli/results.ts` re-exports them.
 - `node_modules/` and `dist/` are generated and git-ignored.

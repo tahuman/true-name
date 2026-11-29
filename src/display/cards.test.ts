@@ -17,6 +17,8 @@ import { buildCardGroups, describeGroupHeading, describeSummary, type CardGroup 
 import { buildRequest } from "./requests.js";
 import { URGENCY_LABELS, URGENCY_MEANINGS } from "./urgency.js";
 import { YOKAI } from "./yokai.js";
+import { explainComments } from "../engine/assess.js";
+import { describeWhy } from "./why.js";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -327,5 +329,70 @@ describe("describeGroupHeading", () => {
       }),
       pbtParams(),
     );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Property 16 (demo-redesign): new card fields
+// ---------------------------------------------------------------------------
+
+describe("buildCardGroups new fields (demo-redesign)", () => {
+  it("Property 16: every card's why equals describeWhy of its explanation, and japaneseName is its yokai's Japanese name (2.1, 15.6)", () => {
+    fc.assert(
+      fc.property(commentsArb, answersArb, (comments, answers) => {
+        const explained = explainComments(comments, answers);
+        const groups = buildCardGroups(comments, answers);
+        for (const group of groups) {
+          // The cards of a group match, in order, the input positions whose explanation has that level.
+          const positions = explained
+            .map((item, index) => ({ item, index }))
+            .filter(({ item }) => item.urgency === group.urgency);
+          expect(group.cards).toHaveLength(positions.length);
+          group.cards.forEach((card, j) => {
+            const { item, index } = positions[j] as (typeof positions)[number];
+            expect(card.comment).toBe(comments[index]);
+            expect(card.comment).toBe(item.comment);
+            expect(card.why).toEqual(describeWhy(item));
+            expect(card.japaneseName).toBe(YOKAI[card.comment.category].japaneseName);
+          });
+        }
+      }),
+      pbtParams(),
+    );
+  });
+
+  it("Property 16 example: a raised Banish now card and a high harmless Leave it be card (2.1, 15.6)", () => {
+    const raised = freezeComment({
+      id: "R-001",
+      title: "API key is written directly in the code",
+      detail: "The key for the payment service is in src/api.ts line 12.",
+      file: "src/api.ts",
+      severity: "medium",
+      category: "secret-exposure",
+    });
+    const harmless = freezeComment({
+      id: "R-002",
+      title: "Extra blank lines",
+      detail: "There are extra blank lines in src/app.ts.",
+      file: "src/app.ts",
+      severity: "high",
+      category: "harmless",
+    });
+    const answers = freezeAnswers({ Q1: "No", Q2: "Yes", Q3: "No", Q4: "Not sure", Q5: "No", Q6: "No" });
+    const groups = buildCardGroups(freezeList([raised, harmless]), answers);
+    const now = groups[0]?.cards ?? [];
+    const leave = groups[2]?.cards ?? [];
+    expect(now).toHaveLength(1);
+    expect(now[0]?.japaneseName).toBe("目目連");
+    expect(now[0]?.why).toEqual({
+      case: "raised",
+      text: "You said it takes personal details and it connects to other services. That makes this urgent.",
+    });
+    expect(leave).toHaveLength(1);
+    expect(leave[0]?.japaneseName).toBe("座敷わらし");
+    expect(leave[0]?.why).toEqual({
+      case: "harmless-high",
+      text: "The AI rated this high, but it is only about how the code looks. It cannot hurt anyone.",
+    });
   });
 });

@@ -1,28 +1,106 @@
 /*
-  Night theme for the demo page. CSS only: gradients, borders and shadows.
-  Nothing is loaded from other sites, and there are no images or web fonts.
-  Colour pairs used (all listed in design.md, "Look"):
-    text / muted on bg or surface, lantern / moon / mist on surface,
-    button-text on lantern, focus on bg or surface, border on bg or surface.
+  Night-parade look for the demo page. Everything is bundled with the page:
+  the two brush fonts come from the font packages imported in main.ts,
+  and the paper grain is the small file washi.svg next to this style sheet.
+  Nothing is loaded from other sites.
+
+  All colours that carry text, focus or borders are custom properties on :root, so that the contrast
+  test can read them. Text always sits on a solid colour from the table, except on a card body,
+  which is the yokai colour mixed into the card colour by --card-tint (the test computes that mix).
+  Motion (keyframes and animated classes) and the reduced-motion rules are near the end of this file.
 */
 
 :root {
   color-scheme: dark;
 
-  --color-bg: #0e1024;
-  --color-surface: #1a1d3a;
+  /* Surfaces */
+  --color-bg: #06060c;
+  --color-surface: #101120;
+  --color-surface-2: #141528;
+  --color-why-bg: #1c1018;
+  --color-request-bg: #05050a;
+
+  /* Text */
   --color-text: #eeeaf6;
   --color-muted: #bdb8d6;
-  --color-lantern: #f2a65a;
-  --color-moon: #e8d48b;
+  --color-request-text: #d9d4ee;
+
+  /* Urgency colours (judgement) */
+  --color-now: #ff5d4d;
+  --color-soon: #f5b942;
+  --color-leave: #7fa89a;
   --color-mist: #9cc5b8;
+
+  /* Buttons, focus and borders */
+  --color-lantern: #f2a65a;
   --color-button-text: #1a1022;
   --color-focus: #ffd166;
   --color-border: #6c6a9c;
 
-  --font-serif: Georgia, "Hiragino Mincho ProN", "Yu Mincho", "Times New Roman", serif;
+  /* Talisman paper and the count badge on lit lanterns */
+  --color-paper: #f3e6c4;
+  --color-paper-shade: #e6d3a4;
+  --color-paper-ink: #a3221a;
+  --color-badge-ink: #1a0505;
+
+  /* Thin decorative lines. They are not control borders and are not tested. */
+  --color-line: #24253f;
+
+  /* Yokai colours (identity). Each equals the Colour column of the Yokai table in texts.md. */
+  --color-yokai-secret-exposure: #ff6b6b;
+  --color-yokai-vulnerability: #c792ea;
+  --color-yokai-logic-bug: #ff9f43;
+  --color-yokai-no-timeout: #4dd0e1;
+  --color-yokai-excessive-scraping: #a3e635;
+  --color-yokai-performance: #b0a990;
+  --color-yokai-outdated-code: #d4a373;
+  --color-yokai-unclear-naming: #e5e7eb;
+  --color-yokai-harmless: #f9a8d4;
+
+  /* How much of the yokai colour is mixed into a card body */
+  --card-tint: 7%;
+
+  --font-display: "Shojumaru", Georgia, serif;
+  --font-jp: "Yuji Boku", "Yu Mincho", "Hiragino Mincho ProN", serif;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+  --font-mono: ui-monospace, "Cascadia Mono", SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+/* Category to yokai colour. The page puts yokai-<category> on cards, rows, tiles, lanterns and chips. */
+.yokai-secret-exposure {
+  --c: var(--color-yokai-secret-exposure);
+}
+
+.yokai-vulnerability {
+  --c: var(--color-yokai-vulnerability);
+}
+
+.yokai-logic-bug {
+  --c: var(--color-yokai-logic-bug);
+}
+
+.yokai-no-timeout {
+  --c: var(--color-yokai-no-timeout);
+}
+
+.yokai-excessive-scraping {
+  --c: var(--color-yokai-excessive-scraping);
+}
+
+.yokai-performance {
+  --c: var(--color-yokai-performance);
+}
+
+.yokai-outdated-code {
+  --c: var(--color-yokai-outdated-code);
+}
+
+.yokai-unclear-naming {
+  --c: var(--color-yokai-unclear-naming);
+}
+
+.yokai-harmless {
+  --c: var(--color-yokai-harmless);
 }
 
 /* The page hides some elements with the hidden attribute; keep them hidden whatever else sets display. */
@@ -48,34 +126,44 @@ body {
   font-size: 1.0625rem;
   line-height: 1.6;
   color: var(--color-text);
-  background-color: var(--color-bg);
-  /* Night sky: a little lighter at the top, darker further down. */
-  background-image: linear-gradient(180deg, var(--color-surface) 0, var(--color-bg) 32rem);
-  background-repeat: no-repeat;
+  /* A faint paper grain over the page colour. */
+  background: url("./washi.svg"), var(--color-bg);
   overflow-wrap: break-word;
 }
 
 header,
-main {
-  max-width: 60rem;
+main,
+footer {
+  max-width: 62rem;
   margin-inline: auto;
   padding-inline: 1rem;
 }
 
 header {
-  padding-top: 2rem;
+  padding-top: 2.5rem;
   padding-bottom: 0.5rem;
 }
 
 main {
-  padding-bottom: 4rem;
+  padding-bottom: 3rem;
 }
 
 p {
   margin: 0 0 1rem;
 }
 
-/* ---------- Headings ---------- */
+section,
+details.group {
+  margin-block: 2.5rem;
+}
+
+/* ---------- Headings and Japanese lettering ---------- */
+
+.jp {
+  font-family: var(--font-jp);
+  font-weight: 400;
+  font-style: normal;
+}
 
 h1,
 h2,
@@ -88,55 +176,186 @@ legend {
 h1,
 h2,
 h3 {
-  font-family: var(--font-serif);
-  font-weight: 700;
-  margin: 0 0 0.75rem;
-}
-
-h1 {
-  font-size: 2.25rem;
-  letter-spacing: 0.04em;
+  font-family: var(--font-display);
+  font-weight: 400;
+  margin: 0 0 0.5rem;
 }
 
 h2 {
-  font-size: 1.5rem;
+  font-size: clamp(1.35rem, 5vw, 1.9rem);
 }
 
 h3 {
-  font-size: 1.25rem;
+  font-size: 1.35rem;
 }
 
+/* Small caps-style labels above card parts. */
 h4 {
   margin: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--color-muted);
 }
 
-/* The moon: a round glow above the page heading. */
-header::before {
-  content: "";
-  display: block;
-  width: 3rem;
-  height: 3rem;
-  margin-bottom: 1rem;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, var(--color-text), var(--color-moon) 70%);
-  box-shadow: 0 0 1.5rem 0.25rem var(--color-moon);
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero > :not(svg) {
+  position: relative;
+  z-index: 1;
+}
+
+.web,
+.bats {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.web {
+  top: 0;
+  right: 0;
+  width: 7rem;
+  height: 7rem;
+}
+
+.bats {
+  top: 2rem;
+  right: 6rem;
+  width: 7rem;
+  height: auto;
+  opacity: 0.85;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+.title-row h1 {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 8.5vw, 4.5rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 2px 0 #000,
+    0 0 1.75rem color-mix(in srgb, var(--color-now) 25%, transparent);
+}
+
+/* 真名 written vertically in red brush, with the small gloss below it. */
+.title-kanji {
+  display: inline-flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.title-kanji .jp {
+  writing-mode: vertical-rl;
+  font-size: clamp(2.4rem, 8vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: 0.05em;
+  color: var(--color-now);
+  text-shadow: 0 0 1.25rem color-mix(in srgb, var(--color-now) 35%, transparent);
+}
+
+.title-kanji small {
+  max-width: 4.5rem;
+  font-size: 0.62rem;
+  line-height: 1.2;
+  text-align: center;
+  letter-spacing: 0.03em;
+  color: var(--color-muted);
+}
+
+/* The red seal after the heading. */
+.seal {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: clamp(2.6rem, 8vw, 3.9rem);
+  aspect-ratio: 1;
+  border: 3px solid var(--color-now);
+  border-radius: 0.5rem;
+  color: var(--color-now);
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  line-height: 1;
+  rotate: -6deg;
+  box-shadow:
+    inset 0 0 0 2px var(--color-bg),
+    inset 0 0 0 4px color-mix(in srgb, var(--color-now) 35%, transparent);
 }
 
 #tagline {
-  font-family: var(--font-serif);
+  max-width: 40rem;
+  margin-bottom: 0.4rem;
   font-size: 1.25rem;
 }
 
-#hook {
+#story {
+  max-width: 40rem;
+  font-style: italic;
   color: var(--color-muted);
 }
 
+.hero .counter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1.25rem;
+  margin: 1.5rem 0 0.75rem;
+}
+
+.counter-number {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.hero .counter-number {
+  font-size: clamp(3rem, 14vw, 5.5rem);
+}
+
+.counter-part small {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  letter-spacing: 0.03em;
+  color: var(--color-muted);
+}
+
+.counter-part.now .counter-number {
+  color: var(--color-now);
+  text-shadow: 0 0 1.5rem color-mix(in srgb, var(--color-now) 30%, transparent);
+}
+
+.counter-arrow {
+  align-self: center;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 8vw, 3.25rem);
+  line-height: 1;
+  color: var(--color-muted);
+}
+
+/* The line the screen reader announces; it sits under the bare numbers. */
 #summary {
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-border);
+  max-width: 40rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--color-line);
   border-left: 0.35rem solid var(--color-lantern);
   border-radius: 0.5rem;
   background: var(--color-surface);
@@ -147,9 +366,180 @@ header::before {
   display: none;
 }
 
-section,
-details {
-  margin-block: 2rem;
+#hook {
+  max-width: 40rem;
+  color: var(--color-muted);
+}
+
+/* ---------- Lanterns ---------- */
+
+.lantern-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.lantern {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 4.75rem;
+  text-align: center;
+}
+
+.lantern-body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.6rem;
+  height: 5.5rem;
+  border: 1px solid #2a2833;
+  border-radius: 46% / 32%;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 0.55rem, rgb(0 0 0 / 0.4) 0.55rem 0.7rem),
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--c, var(--color-lantern)) 22%, #16141c), #0b0a10 80%);
+}
+
+/* The lantern's top and bottom caps. */
+.lantern-body::before,
+.lantern-body::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  height: 7px;
+  border: 1px solid #33313a;
+  border-radius: 2px;
+  background: #1b1a1f;
+}
+
+.lantern-body::before {
+  top: -5px;
+}
+
+.lantern-body::after {
+  bottom: -5px;
+}
+
+/* Unlit: the Japanese name is dim. It is decoration only. */
+.lantern-kanji {
+  writing-mode: vertical-rl;
+  font-size: 1.3rem;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  color: #5c5866;
+}
+
+.lantern-name {
+  margin-top: 0.5rem;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  color: var(--color-muted);
+}
+
+.lantern.lit .lantern-body {
+  border-color: var(--c, var(--color-lantern));
+  background:
+    repeating-linear-gradient(180deg, transparent 0 0.55rem, rgb(0 0 0 / 0.27) 0.55rem 0.7rem),
+    radial-gradient(
+      circle at 50% 45%,
+      color-mix(in srgb, var(--c, var(--color-lantern)) 85%, #fff 15%),
+      color-mix(in srgb, var(--c, var(--color-lantern)) 45%, #000) 85%
+    );
+  box-shadow: 0 0 1.6rem color-mix(in srgb, var(--c, var(--color-lantern)) 55%, transparent);
+}
+
+.lantern.lit .lantern-kanji {
+  color: var(--color-badge-ink);
+}
+
+.lantern-count {
+  position: absolute;
+  top: -0.5rem;
+  right: 0.1rem;
+  z-index: 1;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding-inline: 0.3rem;
+  border-radius: 0.7rem;
+  background: var(--color-now);
+  color: var(--color-badge-ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.4rem;
+  text-align: center;
+}
+
+.lantern-count:empty {
+  display: none;
+}
+
+#lanterns-caption {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+/* ---------- Steps ---------- */
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+  gap: 0.75rem;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  min-width: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.steps .num {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--color-now);
+}
+
+.steps .step-title {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--color-text);
+}
+
+.step-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.step-label .jp {
+  font-size: 1.4rem;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  color: var(--color-now);
+}
+
+.step-label small {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
 }
 
 /* ---------- Questions ---------- */
@@ -160,47 +550,63 @@ details {
 
 #question-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 0.9rem;
 }
 
 fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
   min-width: 0;
   margin: 0;
-  padding: 0.75rem 1rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.875rem;
   background: var(--color-surface);
 }
 
 legend {
-  max-width: 100%;
-  padding-inline: 0.5rem;
+  float: left;
+  width: 100%;
+  padding: 0;
   font-weight: 600;
+  line-height: 1.4;
 }
 
-fieldset:has(legend) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-/* Radio choices: real inputs, hidden from view, drawn as pill-shaped labels. */
-fieldset label {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0.35rem 1.1rem;
-  border: 2px solid var(--color-border);
+/* One segmented control: three equal parts, same height. */
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  clear: both;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
   border-radius: 999px;
-  background: transparent;
-  color: var(--color-text);
-  cursor: pointer;
-  transition: box-shadow 0.15s ease;
 }
 
-fieldset label input[type="radio"] {
+.seg label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.25rem;
+  font-size: 0.9375rem;
+  text-align: center;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.seg label + label {
+  border-left: 1px solid var(--color-border);
+}
+
+.seg label:hover {
+  color: var(--color-text);
+}
+
+/* The real radio input covers its label but is not drawn. */
+.seg input[type="radio"] {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -208,34 +614,112 @@ fieldset label input[type="radio"] {
   margin: 0;
   opacity: 0;
   cursor: pointer;
-  outline: none;
 }
 
-fieldset label:hover {
-  box-shadow: 0 0 0.6rem 0 var(--color-border);
-}
-
-fieldset label:has(input:checked) {
-  border-color: var(--color-lantern);
-  background: var(--color-lantern);
-  color: var(--color-button-text);
+/* The chosen part: main text colour, bold, a 2 px underline. No large fill. */
+.seg label:has(input:checked) {
+  color: var(--color-text);
   font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--color-text);
 }
 
 /* A check mark, so the chosen answer does not depend on colour alone. */
-fieldset label:has(input:checked) span::before {
+.seg label:has(input:checked) span::before {
   content: "✓ ";
   content: "✓ " / "";
 }
 
-/* ---------- Source note and buttons ---------- */
+.wakes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+  margin: auto 0 0;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.6rem 0.1rem 0.45rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.chip-kanji {
+  font-size: 1rem;
+  color: var(--color-muted);
+}
+
+/* A question answered Yes or Not sure wakes its yokai: the chips take the yokai colour. */
+.question.awake .chip {
+  border-color: var(--c, var(--color-lantern));
+  color: var(--color-text);
+}
+
+.question.awake .chip-kanji {
+  color: var(--c, var(--color-lantern));
+}
+
+/* ---------- Results: counters, source note, groups ---------- */
+
+.counters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.counters .counter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.875rem;
+  background: var(--color-surface-2);
+}
+
+.counters .counter-label {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.counters .counter-number {
+  display: inline;
+  font-size: 2rem;
+}
+
+.counters .level-1 {
+  border-color: color-mix(in srgb, var(--color-now) 55%, transparent);
+}
+
+.counters .level-1 .counter-number {
+  color: var(--color-now);
+}
+
+.counters .level-2 .counter-number {
+  color: var(--color-soon);
+}
+
+.counters .level-3 .counter-number {
+  color: var(--color-leave);
+}
 
 .source {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1rem;
-  margin-top: 2rem;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.5rem;
 }
 
 .source p {
@@ -243,123 +727,157 @@ fieldset label:has(input:checked) span::before {
   color: var(--color-muted);
 }
 
-button {
-  min-height: 2.75rem;
-  padding: 0.5rem 1.25rem;
-  border: 2px solid var(--color-lantern);
-  border-radius: 999px;
-  background: var(--color-lantern);
-  color: var(--color-button-text);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
+.group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 0.75rem;
 }
 
-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 0 0.9rem 0.1rem var(--color-lantern);
+.group-meaning {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-muted);
 }
 
-button:active {
-  transform: translateY(0);
+.copy-all {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
 }
 
-/* ---------- Groups and cards ---------- */
+.copy-all p {
+  margin: 0;
+  color: var(--color-mist);
+}
 
+#copy-all-fallback {
+  margin-bottom: 1rem;
+}
+
+/* A small lamp in the urgency colour before each group heading. */
 #group-1-heading::before,
 #group-2-heading::before,
 #group-3-heading::before {
   content: "";
   display: inline-block;
-  width: 0.9rem;
-  height: 1.25rem;
+  width: 0.8rem;
+  height: 1.15rem;
   margin-right: 0.6rem;
-  border-radius: 0.45rem;
-  vertical-align: -0.15em;
+  border-radius: 0.4rem;
+  vertical-align: -0.1em;
 }
 
 #group-1-heading::before {
-  background: var(--color-lantern);
-  box-shadow: 0 0 0.7rem 0.1rem var(--color-lantern);
+  background: var(--color-now);
+  box-shadow: 0 0 0.7rem 0.1rem color-mix(in srgb, var(--color-now) 60%, transparent);
 }
 
 #group-2-heading::before {
-  background: var(--color-moon);
-  box-shadow: 0 0 0.7rem 0.1rem var(--color-moon);
+  background: var(--color-soon);
+  box-shadow: 0 0 0.7rem 0.1rem color-mix(in srgb, var(--color-soon) 50%, transparent);
 }
 
 #group-3-heading::before {
-  background: var(--color-mist);
-  box-shadow: 0 0 0.7rem 0.1rem var(--color-mist);
+  background: var(--color-leave);
+  box-shadow: 0 0 0.7rem 0.1rem color-mix(in srgb, var(--color-leave) 50%, transparent);
 }
 
-.group-meaning {
-  color: var(--color-muted);
-}
-
-summary {
-  display: list-item;
-  list-style-position: inside;
-  padding: 0.5rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
+/* Banish soon and Leave it be: a closed box that opens to rows. */
+details.group {
+  border: 1px solid var(--color-line);
+  border-radius: 0.875rem;
   background: var(--color-surface);
+}
+
+details.group > summary {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.9rem;
+  padding: 0.9rem 2.75rem 0.9rem 1.1rem;
+  border-radius: 0.875rem;
+  list-style: none;
   cursor: pointer;
-  transition: box-shadow 0.15s ease;
 }
 
-summary:hover {
-  box-shadow: 0 0 0.8rem 0 var(--color-border);
+details.group > summary::-webkit-details-marker,
+.row summary::-webkit-details-marker {
+  display: none;
 }
 
-summary h2 {
-  display: inline;
+details.group > summary h2 {
   margin: 0;
   font-size: 1.35rem;
 }
 
-details[open] > summary {
-  margin-bottom: 1rem;
+details.group > summary:hover,
+.row summary:hover {
+  background: var(--color-surface-2);
 }
+
+/* The open and closed sign at the right edge. Hidden from screen readers by its alternative text. */
+details.group > summary::after,
+.row summary::after {
+  content: "▸";
+  content: "▸" / "";
+  position: absolute;
+  right: 1rem;
+  top: 0.9rem;
+  color: var(--color-muted);
+}
+
+details[open] > summary::after {
+  rotate: 90deg;
+}
+
+/* ---------- Cards (Banish now) ---------- */
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
   gap: 1rem;
 }
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.6rem;
   min-width: 0;
-  padding: 1rem 1rem 1rem 1.1rem;
-  border: 1px solid var(--color-border);
-  border-left: 0.4rem solid var(--color-border);
-  border-radius: 0.75rem;
-  background: var(--color-surface);
+  padding: 1.1rem;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-top: 3px solid var(--c, var(--color-lantern));
+  border-radius: 0.875rem;
+  /* Paper grain over the yokai colour mixed into the card colour. */
+  background:
+    url("./washi.svg"),
+    color-mix(in srgb, var(--c, var(--color-lantern)) var(--card-tint), var(--color-surface-2));
   color: var(--color-text);
   overflow-wrap: anywhere;
-  transition: box-shadow 0.15s ease;
 }
 
-.card:hover {
-  box-shadow: 0 0 1rem 0 var(--color-border);
+/* The yokai's kanji, huge and faint, as a watermark from data-kanji. */
+.card::before {
+  content: attr(data-kanji);
+  position: absolute;
+  right: -0.5rem;
+  bottom: -0.6rem;
+  font-family: var(--font-jp);
+  font-size: 6.75rem;
+  line-height: 1;
+  writing-mode: vertical-rl;
+  color: color-mix(in srgb, var(--c, var(--color-lantern)) 6%, transparent);
+  pointer-events: none;
 }
 
-.card.level-1 {
-  border-left-color: var(--color-lantern);
-}
-
-.card.level-2 {
-  border-left-color: var(--color-moon);
-}
-
-.card.level-3 {
-  border-left-color: var(--color-mist);
+/* Card parts sit above the watermark. */
+.card > * {
+  position: relative;
 }
 
 .card h3,
@@ -367,51 +885,108 @@ details[open] > summary {
   margin: 0;
 }
 
-.card-urgency {
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+.card .art {
+  display: grid;
+  place-items: center;
+  height: 10.625rem;
+  margin: -1.1rem -1.1rem 0.25rem;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-line);
+  background: radial-gradient(circle at 50% 85%, #8a0a1a 0%, #3a0410 35%, #0a0104 70%);
+  box-shadow: inset 0 0 3rem #000;
 }
 
-.level-1 .card-urgency {
-  color: var(--color-lantern);
+.card .art svg {
+  display: block;
+  width: 9.5rem;
+  height: 9.5rem;
+  filter: drop-shadow(0 0 0.75rem rgb(255 18 56 / 0.35)) contrast(1.08);
 }
 
-.level-2 .card-urgency {
-  color: var(--color-moon);
+/* The talisman and the title block do not scroll or wrap into each other. */
+.card > .card-top {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding-right: 3rem;
 }
 
-.level-3 .card-urgency {
-  color: var(--color-mist);
+.card .kanji {
+  font-size: 1.9rem;
+  line-height: 1.1;
+  color: var(--c, var(--color-lantern));
+  text-shadow: 0 0 1.1rem color-mix(in srgb, var(--c, var(--color-lantern)) 40%, transparent);
+}
+
+.card .name {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--color-now) 55%, transparent);
+  border-radius: 3px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-now);
+}
+
+/* The paper talisman at the top right, slightly tilted. */
+.talisman {
+  position: absolute;
+  top: 0;
+  right: 0.9rem;
+  z-index: 1;
+  padding: 0.6rem 0.3rem;
+  border: 1px solid var(--color-now);
+  border-radius: 2px;
+  background:
+    url("./washi.svg"),
+    linear-gradient(var(--color-paper), var(--color-paper-shade));
+  box-shadow: 0 3px 6px rgb(0 0 0 / 0.55);
+  color: var(--color-paper-ink);
+  font-size: 1.05rem;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  writing-mode: vertical-rl;
+  rotate: 3deg;
 }
 
 .card-title {
   font-weight: 600;
 }
 
-.card h4 {
-  margin-top: 0.5rem;
-}
-
-.card button {
-  align-self: flex-start;
-  margin-top: 0.5rem;
-}
-
-.copy-status {
-  color: var(--color-muted);
-}
-
-pre {
-  margin: 0;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-mono);
+.why {
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--color-now);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: var(--color-why-bg);
   font-size: 0.9rem;
-  line-height: 1.5;
+}
+
+.why-heading {
+  color: var(--color-now);
+}
+
+/* Request boxes */
+pre {
+  position: relative;
+  margin: 0;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.6rem;
+  background: var(--color-request-bg);
+  color: var(--color-request-text);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -420,29 +995,253 @@ pre {
   min-width: 0;
 }
 
-/* ---------- Try it with your own app ---------- */
-
-#review-request {
-  background: var(--color-surface);
+/* The short view shows the first lines and fades out. */
+.request.short:not(.open) {
+  max-height: 6.4em;
+  overflow: hidden;
 }
 
-#review-copy-button {
-  margin-top: 1rem;
+.request.short:not(.open)::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2.4em;
+  background: linear-gradient(transparent, var(--color-request-bg));
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-top: auto;
+}
+
+.copy-status {
+  color: var(--color-mist);
+}
+
+/* An empty status line takes no room, but stays in the page so screen readers announce it. */
+.card .copy-status:empty {
+  margin-top: -0.6rem;
+}
+
+/* ---------- Buttons ---------- */
+
+button {
+  min-height: 2.75rem;
+  padding: 0.4rem 1.25rem;
+  border: 2px solid var(--color-lantern);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-lantern);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+/* Outlined; filled only on hover. */
+button:hover {
+  background: var(--color-lantern);
+  color: var(--color-button-text);
+}
+
+/* The show-more button is a quiet text button. */
+button.toggle {
+  padding-inline: 0.25rem;
+  border-color: transparent;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--color-muted);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+button.toggle:hover {
+  background: transparent;
+  color: var(--color-text);
+}
+
+/* ---------- Rows (Banish soon and Leave it be) ---------- */
+
+.rows {
+  display: block;
+  margin: 0;
+  padding: 0 0.5rem 0.5rem;
+  list-style: none;
+}
+
+.row {
+  border-top: 1px solid var(--color-line);
+}
+
+.row details {
+  margin: 0;
+}
+
+.row summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  row-gap: 0.1rem;
+  align-items: start;
+  padding: 0.65rem 2.25rem 0.65rem 0.5rem;
+  border-radius: 0.6rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.row summary::after {
+  top: 1rem;
+  right: 0.75rem;
+}
+
+.row summary > * {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.row summary > .thumb {
+  grid-column: 1;
+  grid-row: 1 / span 4;
+}
+
+.thumb {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c, var(--color-lantern)) 8%, var(--color-surface)), var(--color-bg) 85%);
+}
+
+.level-2 .thumb {
+  background: radial-gradient(circle at 50% 100%, #6a4210, #0a0806 85%);
+}
+
+.thumb svg {
+  display: block;
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.row .kanji {
+  font-size: 1.15rem;
+  line-height: 1.2;
+  color: var(--c, var(--color-lantern));
+}
+
+.row-name {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+}
+
+.row-title {
+  font-weight: 600;
+}
+
+.row-why {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+/* The AI rated it high, but it is safe to leave. */
+.ai-high {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0 0.35rem;
+  border: 1px solid var(--color-mist);
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-mist);
+}
+
+.row-body {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem 1rem;
+}
+
+.row-body h4,
+.row-body p {
+  margin: 0;
+}
+
+.row-body pre {
+  justify-self: stretch;
+}
+
+.row-body .copy-status:empty {
+  margin-top: -0.5rem;
+}
+
+/* Wide screens: the Japanese name and the English name share one line. */
+@media (min-width: 40rem) {
+  .row summary {
+    grid-template-columns: 3.5rem auto minmax(0, 1fr);
+  }
+
+  .row summary > * {
+    grid-column: 2 / -1;
+  }
+
+  .row summary > .thumb {
+    grid-column: 1;
+  }
+
+  .row summary > .kanji {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: baseline;
+  }
+
+  .row summary > .row-name {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: baseline;
+  }
+}
+
+/* ---------- Your own app ---------- */
+
+#howto > h2 {
+  margin-bottom: 0.5rem;
+}
+
+#howto-lead {
+  color: var(--color-muted);
+}
+
+#review-request {
+  margin-bottom: 1rem;
 }
 
 #review-copy-status {
-  margin-top: 0.5rem;
-  color: var(--color-muted);
+  margin: 0.5rem 0 0;
+  color: var(--color-mist);
 }
 
 #paste-label {
   display: block;
-  margin-top: 1.5rem;
+  margin-top: 1.75rem;
   font-weight: 600;
 }
 
 #paste-privacy {
   margin: 0.25rem 0 0.5rem;
+  font-size: 0.9rem;
   color: var(--color-muted);
 }
 
@@ -453,27 +1252,30 @@ pre {
   margin: 0 0 1rem;
   padding: 0.75rem 1rem;
   border: 2px solid var(--color-border);
-  border-radius: 0.5rem;
-  background: var(--color-bg);
+  border-radius: 0.6rem;
+  background: var(--color-request-bg);
   color: var(--color-text);
   font-family: var(--font-mono);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   line-height: 1.5;
   resize: vertical;
 }
 
-/* Problem messages: normal text on the surface colour with a lantern edge, not red text. */
-#paste-problems {
-  margin-top: 1rem;
+.paste-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
+/* Problem messages: normal text on the surface colour with a lantern edge, not red text. */
 #paste-problems:empty {
   display: none;
 }
 
 #paste-problems {
+  margin-top: 1rem;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-line);
   border-left: 0.4rem solid var(--color-lantern);
   border-radius: 0.5rem;
   background: var(--color-surface);
@@ -482,7 +1284,9 @@ pre {
 }
 
 #paste-problems h3 {
-  font-size: 1.1rem;
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 700;
 }
 
 #paste-problems p {
@@ -498,6 +1302,165 @@ pre {
   margin-top: 0.4rem;
 }
 
+/* ---------- Check again ---------- */
+
+#recheck {
+  margin: 2rem 0 0;
+  padding: 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+}
+
+#recheck-summary {
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+#recheck-note {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+#recheck-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  align-content: start;
+  min-width: 0;
+  min-height: 7.5rem;
+  padding: 0.9rem 1rem 3.4rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.875rem;
+  background: var(--color-surface-2);
+}
+
+.tile > * {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.tile .tile-art {
+  display: grid;
+  place-items: center;
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  width: 4rem;
+  height: 4rem;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: radial-gradient(circle, #4a0a16, var(--color-bg) 80%);
+}
+
+.tile:has(.stamp-banished) .tile-art {
+  background: var(--color-bg);
+}
+
+.tile-art svg {
+  display: block;
+  width: 3.75rem;
+  height: 3.75rem;
+}
+
+.tile .kanji {
+  font-size: 1.7rem;
+  line-height: 1.1;
+  color: var(--c, var(--color-lantern));
+}
+
+.tile:has(.stamp-banished) .kanji {
+  opacity: 0.55;
+}
+
+.tile-name {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+}
+
+.tile-count {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+/* The stamp: a tilted frame at the bottom right of the tile. */
+.stamp {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.65rem;
+  grid-column: auto;
+  padding: 0.1rem 0.5rem;
+  border: 3px solid var(--color-now);
+  border-radius: 4px;
+  background: var(--color-bg);
+  color: var(--color-now);
+  font-size: 0.9rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  rotate: -8deg;
+}
+
+.stamp-banished,
+.stamp-stronger {
+  border-color: var(--color-now);
+  color: var(--color-now);
+}
+
+.stamp-still-here,
+.stamp-weaker {
+  border-color: var(--color-soon);
+  color: var(--color-soon);
+}
+
+.stamp-new {
+  border-color: var(--color-mist);
+  color: var(--color-mist);
+}
+
+.stamp-seal {
+  margin-right: 0.15rem;
+  font-size: 1.05em;
+}
+
+/* ---------- Footer ---------- */
+
+footer {
+  padding-top: 1.5rem;
+  padding-bottom: 3rem;
+  color: var(--color-muted);
+}
+
+footer section {
+  margin-block: 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-line);
+}
+
+footer h2 {
+  font-size: 1.15rem;
+  color: var(--color-text);
+}
+
+footer ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.9rem;
+}
+
+footer li + li {
+  margin-top: 0.35rem;
+}
+
 /* ---------- Keyboard focus ---------- */
 
 :focus-visible {
@@ -505,20 +1468,439 @@ pre {
   outline-offset: 3px;
 }
 
-/* Elements the page focuses itself (the source note, the paste problem message). */
+/* Elements the page focuses itself (the source note, the paste problem message, the check again panel). */
 [tabindex="-1"]:focus {
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
 
-/* The radio input is not drawn, so the outline goes on its pill-shaped label. */
-fieldset label:has(input:focus-visible) {
+/* The radio input is not drawn, so the outline goes on its label, inside the rounded control. */
+.seg label:has(input:focus-visible) {
   outline: 3px solid var(--color-focus);
-  outline-offset: 3px;
+  outline-offset: -3px;
+}
+
+.seg input:focus-visible {
+  outline: none;
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 40rem) {
+  header {
+    padding-top: 1.5rem;
+  }
+
+  .web {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .bats {
+    top: 0.75rem;
+    right: 4.5rem;
+    width: 4.5rem;
+  }
+
+  .card .art {
+    height: 9.5rem;
+  }
+
+  #recheck {
+    padding: 1rem;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+/* Every animated part of a drawing turns around its own box, not around the whole drawing. */
+.wisp,
+.pu,
+.yk-body,
+.yk-eye,
+.yk-brow,
+.yk-mouth,
+.yk-tongue,
+.yk-arm-l,
+.yk-arm-r,
+.yk-claw,
+.yk-bolt,
+.yk-crack {
+  transform-box: fill-box;
+}
+
+.yk-body {
+  transform-origin: 50% 100%;
+  animation: sway 2.6s ease-in-out infinite;
+}
+
+.yk-eye {
+  transform-origin: center;
+  animation: blink 3.4s infinite;
+}
+
+.yk-brow {
+  transform-origin: center;
+  animation: twitch 1.8s ease-in-out infinite;
+}
+
+.yk-mouth {
+  transform-origin: 50% 0;
+  animation: chatter 0.45s ease-in-out infinite alternate;
+}
+
+.yk-tongue {
+  transform-origin: 50% 0;
+  animation: wag 0.6s ease-in-out infinite alternate;
+}
+
+.yk-arm-l {
+  transform-origin: 100% 100%;
+  animation: flail 0.5s ease-in-out infinite alternate;
+}
+
+.yk-arm-r {
+  transform-origin: 0 100%;
+  animation: flail 0.5s ease-in-out infinite alternate-reverse;
+}
+
+.yk-claw {
+  transform-origin: 0 0;
+  animation: scratch 0.7s ease-in-out infinite alternate;
+}
+
+.yk-crack {
+  animation: pulse 1.1s ease-in-out infinite;
+}
+
+/* The bolt flickers once every 1.2 seconds, slower than the mock, so nothing flashes more than once a second. */
+.yk-bolt {
+  animation: bolt 1.2s steps(2) infinite;
+}
+
+.wisp {
+  animation: float 3.2s ease-in-out infinite;
+}
+
+/* Wisps around a Banish now yokai float faster. */
+.card .wisp {
+  animation-duration: 1.4s;
+}
+
+/* The pupils follow the pointer (motion.ts sets the transform). */
+.pu {
+  transition: transform 0.12s linear;
+}
+
+/* Banish now pictures: a slow glow, a slight tremble and, every few seconds, a lunge. */
+.card .art {
+  animation: glow 4s ease-in-out infinite;
+}
+
+.card .art svg {
+  animation:
+    tremble 2.2s infinite,
+    lunge 7s infinite;
+}
+
+.card:nth-child(2n) .art svg {
+  animation-delay: 0s, -2.3s;
+}
+
+.card:nth-child(3n) .art svg {
+  animation-delay: 0s, -4.6s;
+}
+
+/* Hovering a card makes its yokai lean in and glow. */
+.card:hover .art svg {
+  scale: 1.08;
+  filter: drop-shadow(0 0 1.1rem rgb(255 18 56 / 0.67)) contrast(1.12);
+}
+
+/* Lit lanterns flicker slightly. */
+.lantern.lit {
+  animation: flicker 3.2s ease-in-out infinite;
+}
+
+/* First sight of Banish now: one dark red pulse over the page. It takes no clicks and is clear again at the end. */
+.scare {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 25%, rgb(58 0 8 / 0.87) 70%, #000 100%);
+  pointer-events: none;
+}
+
+.scare.go {
+  animation: scare 0.9s ease-out;
+}
+
+/* The cards wait, hidden, until they first come into view; motion.ts then adds burst, card by card. */
+.cards.unseen > .card {
+  opacity: 0;
+}
+
+.card.burst {
+  animation: burst 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+/* A card that reaches Banish now because an answer changed: one red glow and a short shake. */
+.card.arrive {
+  animation: arrive 0.8s ease-out;
+}
+
+/* A stamp of the check again panel lands when the panel is newly shown. */
+.stamp.slam {
+  animation: slam 0.35s ease-out both;
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-3deg) translateY(0);
+  }
+
+  50% {
+    transform: rotate(3deg) translateY(-7px);
+  }
+}
+
+@keyframes blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  93% {
+    transform: scaleY(0.08);
+  }
+
+  96% {
+    transform: scaleY(1.1);
+  }
+}
+
+@keyframes twitch {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+
+  75% {
+    transform: translateY(-3px) rotate(-6deg);
+  }
+
+  82% {
+    transform: translateY(1px);
+  }
+}
+
+@keyframes chatter {
+  from {
+    transform: scaleY(0.7);
+  }
+
+  to {
+    transform: scaleY(1.2);
+  }
+}
+
+@keyframes wag {
+  from {
+    transform: rotate(-16deg);
+  }
+
+  to {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes flail {
+  from {
+    transform: rotate(-14deg);
+  }
+
+  to {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes scratch {
+  from {
+    transform: translate(0, -3px) rotate(-4deg);
+  }
+
+  to {
+    transform: translate(3px, 4px) rotate(5deg);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes bolt {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes tremble {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  20% {
+    transform: translate(-1px, 1px);
+  }
+
+  40% {
+    transform: translate(1px, -1px);
+  }
+
+  60% {
+    transform: translate(-1px, 0);
+  }
+}
+
+@keyframes lunge {
+  0%,
+  86%,
+  100% {
+    scale: 1;
+  }
+
+  90% {
+    scale: 1.16;
+    translate: 0 6px;
+  }
+
+  93% {
+    scale: 1.1;
+  }
+}
+
+/* The picture background of a Banish now card: a slow glow between full and 85 percent brightness. */
+@keyframes glow {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+
+  50% {
+    filter: brightness(0.85);
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+
+  45% {
+    filter: brightness(0.92);
+  }
+
+  50% {
+    filter: brightness(1.06);
+  }
+}
+
+/* One pulse: clear, dark red at 30 percent, clear again. */
+@keyframes scare {
+  0% {
+    opacity: 0;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes burst {
+  0% {
+    opacity: 0;
+    transform: translateY(40px) scale(0.8);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.04);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* One red glow and a short shake. */
+@keyframes arrive {
+  0% {
+    transform: scale(0.85);
+    box-shadow: 0 0 0 0 #ff1238;
+  }
+
+  25% {
+    transform: scale(1.05) rotate(-1deg);
+    box-shadow: 0 0 2.5rem 0.5rem rgb(255 18 56 / 0.67);
+  }
+
+  40% {
+    transform: rotate(1.2deg);
+  }
+
+  55% {
+    transform: rotate(-1deg);
+  }
+
+  70% {
+    transform: rotate(0.6deg);
+  }
+
+  100% {
+    transform: none;
+    box-shadow: none;
+  }
+}
+
+@keyframes slam {
+  from {
+    scale: 2.2;
+    opacity: 0;
+  }
+
+  to {
+    scale: 1;
+    opacity: 1;
+  }
 }
 
 /* ---------- Reduced motion ---------- */
 
+/* Everything is shown in its final state: no animation, no transition, no dark pulse, no card burst. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -527,8 +1909,16 @@ fieldset label:has(input:focus-visible) {
     animation: none !important;
   }
 
-  button:hover,
-  button:active {
-    transform: none;
+  html {
+    scroll-behavior: auto;
+  }
+
+  .scare {
+    display: none;
+  }
+
+  /* Cards that wait for their first sight are shown at once. */
+  .cards.unseen > .card {
+    opacity: 1;
   }
 }

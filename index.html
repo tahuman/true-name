@@ -12,38 +12,99 @@
     <script type="module" src="/src/demo/main.ts"></script>
   </head>
   <body>
-    <header>
-      <h1>True Name</h1>
+    <header class="hero">
+      <svg class="web" aria-hidden="true" focusable="false" viewBox="0 0 200 200" width="230" height="230">
+        <g fill="none" stroke="#c9c3dd" stroke-opacity=".22" stroke-width="1">
+          <path d="M200 0 L0 200 M200 0 L60 200 M200 0 L120 200 M200 0 L0 140 M200 0 L0 70 M200 0 L0 10" />
+          <path d="M170 30 Q160 20 175 10" />
+          <path d="M200 50 Q180 40 168 32 Q160 45 150 40 Q140 22 130 18 Q120 10 150 0" />
+          <path d="M200 95 Q170 85 145 62 Q130 82 112 74 Q100 50 86 40 Q70 18 100 0" />
+          <path d="M200 140 Q160 130 120 96 Q100 122 76 110 Q60 82 42 68 Q20 36 50 0" />
+        </g>
+      </svg>
+      <svg class="bats" aria-hidden="true" focusable="false" viewBox="0 0 300 120" width="300" height="120">
+        <g fill="#0d0c14" stroke="#5c5670" stroke-width=".8">
+          <path
+            id="bat"
+            d="M0 10 Q6 0 12 6 Q15 2 18 6 Q24 0 30 10 Q24 8 21 12 Q18 9 15 14 Q12 9 9 12 Q6 8 0 10Z"
+          />
+          <use href="#bat" x="40" y="20" />
+          <use href="#bat" x="150" y="0" transform="scale(.8)" />
+          <use href="#bat" x="230" y="70" transform="scale(.7)" />
+        </g>
+      </svg>
+      <div class="title-row">
+        <span class="title-kanji" aria-hidden="true">
+          <span class="jp" id="title-kanji"></span>
+          <small id="title-kanji-gloss"></small>
+        </span>
+        <h1>True Name</h1>
+        <span class="jp seal" id="seal" aria-hidden="true"></span>
+      </div>
       <p id="tagline"></p>
-      <p id="hook"></p>
+      <p id="story"></p>
+      <div class="counter" aria-hidden="true">
+        <div class="counter-part">
+          <span class="counter-number" id="count-total"></span>
+          <small id="count-total-caption"></small>
+        </div>
+        <span class="counter-arrow">&rarr;</span>
+        <div class="counter-part now">
+          <span class="counter-number" id="count-now"></span>
+          <small id="count-now-caption"></small>
+        </div>
+      </div>
       <p id="summary" aria-live="polite"></p>
+      <p id="hook"></p>
+      <div class="lantern-row" id="lantern-row" aria-hidden="true"></div>
+      <p id="lanterns-caption"></p>
+      <ol class="steps" id="steps"></ol>
     </header>
     <main>
       <section id="questions" aria-labelledby="questions-heading">
+        <div class="step-label" id="step-label-questions" aria-hidden="true"></div>
         <h2 id="questions-heading"></h2>
         <p id="questions-note"></p>
         <div id="question-list"></div>
       </section>
-      <div class="source">
-        <p id="source-note" tabindex="-1"></p>
-        <button id="back-to-sample" type="button" hidden></button>
-      </div>
-      <section id="group-1" aria-labelledby="group-1-heading">
-        <h2 id="group-1-heading"></h2>
-        <p class="group-meaning"></p>
-        <div class="cards"></div>
+      <section id="results">
+        <div class="step-label" id="step-label-results" aria-hidden="true"></div>
+        <ul class="counters" id="counters"></ul>
+        <div class="source">
+          <p id="source-note" tabindex="-1"></p>
+          <button id="back-to-sample" type="button" hidden></button>
+        </div>
+        <section id="group-1" aria-labelledby="group-1-heading">
+          <div class="group-head">
+            <div>
+              <h2 id="group-1-heading"></h2>
+              <p class="group-meaning"></p>
+            </div>
+            <div class="copy-all">
+              <button id="copy-all-button" type="button" hidden></button>
+              <p id="copy-all-status" role="status"></p>
+            </div>
+          </div>
+          <pre id="copy-all-fallback" hidden></pre>
+          <div class="cards"></div>
+        </section>
+        <details id="group-2" class="group">
+          <summary>
+            <h2 id="group-2-heading"></h2>
+            <span class="group-meaning"></span>
+          </summary>
+          <ul class="rows"></ul>
+        </details>
+        <details id="group-3" class="group">
+          <summary>
+            <h2 id="group-3-heading"></h2>
+            <span class="group-meaning"></span>
+          </summary>
+          <ul class="rows"></ul>
+        </details>
       </section>
-      <details id="group-2">
-        <summary><h2 id="group-2-heading"></h2></summary>
-        <p class="group-meaning"></p>
-        <div class="cards"></div>
-      </details>
-      <details id="group-3">
-        <summary><h2 id="group-3-heading"></h2></summary>
-        <p class="group-meaning"></p>
-        <div class="cards"></div>
-      </details>
       <section id="howto" aria-labelledby="howto-heading">
+        <div class="step-label" id="step-label-howto" aria-hidden="true"></div>
         <h2 id="howto-heading"></h2>
         <p id="howto-lead"></p>
         <pre id="review-request"></pre>
@@ -59,9 +120,26 @@
           spellcheck="false"
           autocapitalize="off"
         ></textarea>
-        <button id="paste-button" type="button"></button>
+        <div class="paste-actions">
+          <button id="paste-button" type="button"></button>
+          <button id="recheck-sample-button" type="button"></button>
+        </div>
         <div id="paste-problems"></div>
+        <section id="recheck" tabindex="-1" aria-labelledby="recheck-heading" hidden>
+          <div class="step-label" id="step-label-recheck" aria-hidden="true"></div>
+          <h3 id="recheck-heading"></h3>
+          <p id="recheck-summary"></p>
+          <ul id="recheck-tiles"></ul>
+          <p id="recheck-note"></p>
+        </section>
       </section>
     </main>
+    <footer>
+      <section id="about" aria-labelledby="about-heading">
+        <h2 id="about-heading"></h2>
+        <ul id="about-list"></ul>
+      </section>
+    </footer>
+    <div class="scare" aria-hidden="true"></div>
   </body>
 </html>
