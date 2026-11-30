@@ -683,6 +683,22 @@ legend {
   color: var(--color-muted);
 }
 
+/* What the folder help found for a question. Plain lines, in the mist colour, under the yokai chips. */
+.hints {
+  margin: 0;
+  padding: 0.5rem 0 0;
+  border-top: 1px solid var(--color-line);
+  list-style: none;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--color-mist);
+  overflow-wrap: anywhere;
+}
+
+.hints li + li {
+  margin-top: 0.2rem;
+}
+
 .chip {
   display: inline-flex;
   align-items: center;
@@ -1271,6 +1287,58 @@ button.toggle:hover {
 
 #howto-lead {
   color: var(--color-muted);
+}
+
+/* Your app's folder: a drop place with a dashed edge around the button. */
+#folder {
+  margin: 0 0 1.75rem;
+}
+
+#folder-lead {
+  margin: 0 0 0.25rem;
+}
+
+#folder-needs-ai,
+#folder-privacy,
+#folder-browser-note {
+  margin: 0.25rem 0;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.folder-drop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0;
+  padding: 1rem 1.25rem;
+  border: 2px dashed var(--color-border);
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+}
+
+.folder-drop.dragging {
+  border-color: var(--color-focus);
+}
+
+#folder-drop-text {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+#folder-result:empty {
+  display: none;
+}
+
+#folder-result {
+  margin-top: 0.75rem;
+  color: var(--color-mist);
+}
+
+#folder-result p {
+  margin: 0.2rem 0;
+  overflow-wrap: anywhere;
 }
 
 #review-request {

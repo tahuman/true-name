@@ -6,18 +6,23 @@ import { describeCopyAllButton } from "../display/copy-all.js";
 import {
   DECORATIONS,
   DEMO_TEXTS,
+  FOLDER_TEXTS,
   RECHECK_TEXTS,
   REVIEW_REQUEST,
   STORY,
   TAGLINE,
   TOP_TEXTS,
 } from "../display/page-texts.js";
+import { buildReviewRequest, describeFolderResult, describeHints } from "../display/folder.js";
 import { checkPastedReview } from "../display/paste.js";
 import { compareBanishNow } from "../display/recheck.js";
 import { orderLeaveItBe } from "../display/rows.js";
 import { URGENCY_MEANINGS } from "../display/urgency.js";
 import { ANSWERS, QUESTION_IDS, URGENCIES } from "../engine/types.js";
 import type { Answers, Category, ReviewComment, Urgency } from "../engine/types.js";
+import { scanFolder } from "../input/folder-scan.js";
+import { canChooseFolder, readDroppedFolder, readPickedFolder } from "./folder.js";
+import type { ChosenFolder } from "./folder.js";
 import {
   createCard,
   createRow,
@@ -26,9 +31,11 @@ import {
   renderLanterns,
   renderPasteCheck,
   renderQuestions,
+  renderHints,
   renderRecheck,
   renderStepLabel,
   renderSteps,
+  setAnswers,
   updateAwake,
   updateLanterns,
   wireCopyAll,
@@ -156,14 +163,16 @@ function start(): void {
   need("#howto-heading", HTMLElement).textContent = DEMO_TEXTS.howToHeading;
   need("#howto-lead", HTMLElement).textContent = DEMO_TEXTS.howToLead;
   const reviewRequest = need("#review-request", HTMLElement);
-  reviewRequest.textContent = REVIEW_REQUEST;
+  // The review request as shown; a folder with rule files adds a line to it.
+  let reviewRequestText = REVIEW_REQUEST;
+  reviewRequest.textContent = reviewRequestText;
   const reviewCopyButton = need("#review-copy-button", HTMLButtonElement);
   reviewCopyButton.textContent = DEMO_TEXTS.reviewCopyButton;
   wireCopyButton(
     reviewCopyButton,
     need("#review-copy-status", HTMLElement),
     reviewRequest,
-    REVIEW_REQUEST,
+    () => reviewRequestText,
     DEMO_TEXTS.reviewCopied,
   );
   need("#paste-label", HTMLElement).textContent = DEMO_TEXTS.pasteLabel;
@@ -317,6 +326,109 @@ function start(): void {
     redraw("source");
     sourceNote.focus();
   });
+
+  // Your app's folder: shown only where a folder can be chosen (not on phones and tablets).
+  if (canChooseFolder()) {
+    const folderPart = need("#folder", HTMLElement);
+    const folderButton = need("#folder-button", HTMLButtonElement);
+    const folderInput = need("#folder-input", HTMLInputElement);
+    const folderDrop = need("#folder-drop", HTMLElement);
+    const folderResult = need("#folder-result", HTMLElement);
+    need("#folder-lead", HTMLElement).textContent = FOLDER_TEXTS.lead;
+    need("#folder-needs-ai", HTMLElement).textContent = FOLDER_TEXTS.needsAi;
+    folderButton.textContent = FOLDER_TEXTS.button;
+    need("#folder-drop-text", HTMLElement).textContent = FOLDER_TEXTS.drop;
+    need("#folder-privacy", HTMLElement).textContent = FOLDER_TEXTS.privacy;
+    need("#folder-browser-note", HTMLElement).textContent = FOLDER_TEXTS.browserNote;
+    folderPart.hidden = false;
+
+    // True while a folder is being read: the button is disabled and drops are ignored.
+    let busy = false;
+    let resultLines: readonly string[] = [];
+    const showResult = (lines: readonly string[]): void => {
+      folderResult.replaceChildren(
+        ...lines.map((line) => {
+          const paragraph = document.createElement("p");
+          paragraph.textContent = line;
+          return paragraph;
+        }),
+      );
+    };
+    const setRequest = (text: string): void => {
+      reviewRequestText = text;
+      reviewRequest.textContent = text;
+    };
+
+    // The scan result replaces the earlier one. Only the answers, hints and request are kept, in memory.
+    const useFolder = (chosen: ChosenFolder): void => {
+      const scan = scanFolder(chosen.name, chosen.files);
+      resultLines = describeFolderResult(scan);
+      showResult(resultLines);
+      if (!scan.hasCode) {
+        renderHints(questionList, null);
+        setRequest(buildReviewRequest([]));
+        return;
+      }
+      setRequest(buildReviewRequest(scan.ruleFiles));
+      answers = scan.answers;
+      setAnswers(questionList, answers);
+      renderHints(questionList, describeHints(scan));
+      redraw("answers");
+    };
+
+    const readFolder = async (load: () => Promise<ChosenFolder | null>): Promise<void> => {
+      busy = true;
+      folderButton.disabled = true;
+      showResult([FOLDER_TEXTS.reading]);
+      try {
+        const chosen = await load();
+        if (chosen === null) {
+          resultLines = [FOLDER_TEXTS.notFolder];
+          showResult(resultLines);
+        } else {
+          useFolder(chosen);
+        }
+      } catch {
+        // Nothing changed: show the earlier result again.
+        showResult(resultLines);
+      } finally {
+        busy = false;
+        folderButton.disabled = false;
+      }
+    };
+
+    folderButton.addEventListener("click", () => {
+      folderInput.click();
+    });
+    folderInput.addEventListener("change", () => {
+      const files = Array.from(folderInput.files ?? []);
+      // Cleared so that choosing the same folder again starts a new read.
+      folderInput.value = "";
+      if (files.length > 0 && !busy) {
+        void readFolder(() => readPickedFolder(files));
+      }
+    });
+    folderDrop.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      folderDrop.classList.add("dragging");
+    });
+    folderDrop.addEventListener("dragleave", () => {
+      folderDrop.classList.remove("dragging");
+    });
+    folderDrop.addEventListener("drop", (event) => {
+      event.preventDefault();
+      folderDrop.classList.remove("dragging");
+      if (busy) {
+        return;
+      }
+      // The entries must be taken now: the drop's items are gone after the event.
+      const entries = Array.from(event.dataTransfer?.items ?? []).flatMap((item) => {
+        const entry = item.kind === "file" ? item.webkitGetAsEntry() : null;
+        return entry === null ? [] : [entry];
+      });
+      void readFolder(() => readDroppedFolder(entries));
+    });
+  }
 
   redraw("source");
 

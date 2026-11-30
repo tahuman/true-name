@@ -297,6 +297,55 @@ when both reviews have nothing at Banish now.
 Otherwise `recheck-summary-one` replaces `recheck-summary` when the new review has 1 at Banish now,
 and `recheck-summary-all` replaces it when the new review has nothing at Banish now.
 
+## Demo page: your app's folder
+Shown in Step 1 when the browser can choose a folder, and under the questions after a folder is read.
+Words in braces are filled in by the page:
+- `{count}`: in `folder-done`, the number of files whose contents were looked at; in `folder-unreadable`, the number of files that could not be read
+- `{name}`: the name of the chosen folder
+- `{files}`: the paths of the rule files found, in path order, joined with ", " and with " and " before the last one
+- `{label}`: what was found, from "Demo page: folder labels", or the name of a library as written in the finding rules
+- `{file}`: the path of the file where it was found
+- `{host}`: the address of the other site, as written in the code
+
+| Key | Text |
+|---|---|
+| folder-lead | Choose your app's folder. True Name looks at it inside this page to fill in the questions and to point your AI to your project's rules. |
+| folder-needs-ai | Your AI needs to be able to open the folder too, for example Kiro, Cursor or Claude Code. |
+| folder-button | Choose your app's folder |
+| folder-drop | or drop the folder here |
+| folder-privacy | Your files are read only inside this page. Nothing is sent anywhere or saved. |
+| folder-browser-note | Your browser may ask to "upload" the files. They stay on this page and are not sent anywhere. |
+| folder-reading | Reading your folder… |
+| folder-not-folder | Please drop a folder, not a single file. |
+| folder-done | Looked at {count} files in {name}. |
+| folder-done-one | Looked at 1 file in {name}. |
+| folder-empty | No code files were found in this folder. |
+| folder-unreadable | {count} files could not be read and were left out. |
+| folder-unreadable-one | 1 file could not be read and was left out. |
+| rules-found | Your AI will follow these rules: {files} |
+| rules-none | No project rules found. Your AI will review the whole app. |
+| request-rules | Follow this project's rules in {files}. They decide how far this review goes. |
+| hint-found | Found {label} in {file}. |
+| hint-none | Nothing found in the code. Answer No only if you are sure. |
+| hint-q6 | True Name cannot tell this from the code. Please answer it yourself. |
+
+`folder-done-one` replaces `folder-done` when 1 file was looked at, and `folder-unreadable-one` replaces
+`folder-unreadable` when 1 file could not be read. `folder-browser-note` is shown right after `folder-privacy`.
+When rule files are found, `request-rules` is added on its own line just before the last line of the review request,
+so "Output only the JSON." stays the last line.
+
+## Demo page: folder labels
+The `{label}` of `hint-found`. `{host}` is filled in by the page.
+
+| Key | Text |
+|---|---|
+| label-email-field | an email field |
+| label-phone-field | a phone number field |
+| label-address-field | an address field |
+| label-password | a password check |
+| label-deploy | a setting for putting the app online |
+| label-external-call | a call to {host} |
+
 ## Decorations (Japanese)
 Shown only as decoration and hidden from screen readers.
 

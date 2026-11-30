@@ -19,7 +19,7 @@ import { WHY_TEXTS } from "../display/why.js";
 import { YOKAI, YOKAI_ORDER } from "../display/yokai.js";
 import { ANSWERS_THAT_RAISE, RAISED_BY_QUESTION } from "../engine/rules.js";
 import { ANSWERS, QUESTION_IDS, URGENCIES } from "../engine/types.js";
-import type { Answers, Category, Urgency } from "../engine/types.js";
+import type { Answers, Category, QuestionId, Urgency } from "../engine/types.js";
 import { fill } from "../input/messages.js";
 import { copyText } from "./copy.js";
 import { createDrawing } from "./drawing.js";
@@ -86,7 +86,8 @@ export function selectContents(element: HTMLElement): void {
 }
 
 /**
- * Makes a button copy `text`. The status line gets `copiedText` on success,
+ * Makes a button copy the text that `getText` returns at the moment of the click.
+ * The status line gets `copiedText` on success,
  * or the copy-failed text on failure, in which case `onFailure` runs (if given)
  * and the contents of `source` are selected.
  * A new click clears the old status first, so the same message is announced again.
@@ -95,13 +96,13 @@ export function wireCopyButton(
   button: HTMLButtonElement,
   status: HTMLElement,
   source: HTMLElement,
-  text: string,
+  getText: () => string,
   copiedText: string,
   onFailure?: () => void,
 ): void {
   button.addEventListener("click", () => {
     status.textContent = "";
-    void copyText(text).then((copied) => {
+    void copyText(getText()).then((copied) => {
       if (copied) {
         status.textContent = copiedText;
         return;
@@ -246,10 +247,42 @@ export function renderQuestions(container: HTMLElement, answers: Answers): void 
       createText("span", TOP_TEXTS.wakesUp, "wakes-label"),
       ...RAISED_BY_QUESTION[question].map(createChip),
     ]);
-    fieldset.append(segmented, wakes);
+    // What the folder help found for this question; empty and hidden until a folder is read.
+    const hints = createBox("ul", "hints");
+    hints.id = `hints-${question}`;
+    hints.hidden = true;
+    fieldset.setAttribute("aria-describedby", hints.id);
+    fieldset.append(segmented, wakes, hints);
     return fieldset;
   });
   container.replaceChildren(...fieldsets);
+  updateAwake(container, answers);
+}
+
+/** Fills the hint list under each question, as plain text, or empties and hides them all when `hints` is null. */
+export function renderHints(
+  container: HTMLElement,
+  hints: Readonly<Record<QuestionId, readonly string[]>> | null,
+): void {
+  for (const question of QUESTION_IDS) {
+    const list = container.querySelector(`#hints-${question}`);
+    if (!(list instanceof HTMLElement)) {
+      continue;
+    }
+    const lines = hints?.[question] ?? [];
+    list.replaceChildren(...lines.map((line) => createText("li", line)));
+    list.hidden = lines.length === 0;
+  }
+}
+
+/** Checks the answer buttons that match `answers`, without rebuilding the questions, and updates `awake`. */
+export function setAnswers(container: HTMLElement, answers: Answers): void {
+  for (const input of container.querySelectorAll("input[type=radio]")) {
+    if (input instanceof HTMLInputElement) {
+      const question = QUESTION_IDS.find((id) => id === input.name);
+      input.checked = question !== undefined && answers[question] === input.value;
+    }
+  }
   updateAwake(container, answers);
 }
 
@@ -350,7 +383,7 @@ export function createCard(card: Card, arriving: boolean): HTMLElement {
   const status = createText("p", "", "copy-status");
   status.setAttribute("role", "status");
   // The whole request is copied in both views; on failure the full request is opened before it is selected.
-  wireCopyButton(copy, status, request, card.request, CARD_LABELS.copied, () => {
+  wireCopyButton(copy, status, request, () => card.request, CARD_LABELS.copied, () => {
     setOpen(true);
   });
 
@@ -402,7 +435,7 @@ export function createRow(card: Card): HTMLElement {
   copy.type = "button";
   const status = createText("p", "", "copy-status");
   status.setAttribute("role", "status");
-  wireCopyButton(copy, status, request, card.request, CARD_LABELS.copied);
+  wireCopyButton(copy, status, request, () => card.request, CARD_LABELS.copied);
 
   const body = createBox("div", "row-body");
   body.append(...parts, copy, status);

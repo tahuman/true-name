@@ -8,6 +8,8 @@ import {
   CARD_LABELS,
   DECORATIONS,
   DEMO_TEXTS,
+  EVIDENCE_LABELS,
+  FOLDER_TEXTS,
   HANDOVER_TEXTS,
   HOOK,
   HOOK_TEXTS,
@@ -373,6 +375,38 @@ describeKeyTable("top of the page texts", "Demo page: top of the page", TOP_TEXT
 describeKeyTable("why texts", "Demo page: why texts", WHY_TEXTS, WHY_KEYS);
 describeKeyTable("handing over texts", "Demo page: handing over", HANDOVER_TEXTS, HANDOVER_KEYS);
 describeKeyTable("check again texts", "Demo page: check again", RECHECK_TEXTS, RECHECK_KEYS);
+
+const FOLDER_KEYS: Readonly<Record<keyof typeof FOLDER_TEXTS, string>> = {
+  lead: "folder-lead",
+  needsAi: "folder-needs-ai",
+  button: "folder-button",
+  drop: "folder-drop",
+  privacy: "folder-privacy",
+  browserNote: "folder-browser-note",
+  reading: "folder-reading",
+  notFolder: "folder-not-folder",
+  done: "folder-done",
+  doneOne: "folder-done-one",
+  empty: "folder-empty",
+  unreadable: "folder-unreadable",
+  unreadableOne: "folder-unreadable-one",
+  rulesFound: "rules-found",
+  rulesNone: "rules-none",
+  requestRules: "request-rules",
+  hintFound: "hint-found",
+  hintNone: "hint-none",
+  hintQ6: "hint-q6",
+};
+const LABEL_KEYS: Readonly<Record<keyof typeof EVIDENCE_LABELS, string>> = {
+  emailField: "label-email-field",
+  phoneField: "label-phone-field",
+  addressField: "label-address-field",
+  password: "label-password",
+  deploy: "label-deploy",
+  externalCall: "label-external-call",
+};
+describeKeyTable("folder texts", "Demo page: your app's folder", FOLDER_TEXTS, FOLDER_KEYS);
+describeKeyTable("folder labels", "Demo page: folder labels", EVIDENCE_LABELS, LABEL_KEYS);
 
 describe("short reasons", () => {
   const table = keyTexts(tableRows(section("Demo page: why texts"), ["Question", "Reason"]));

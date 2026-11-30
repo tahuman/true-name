@@ -134,6 +134,39 @@ export const RECHECK_TEXTS = {
   stampNew: "NEW",
 } as const;
 
+// From docs/en/texts.md, section "Demo page: your app's folder".
+export const FOLDER_TEXTS = {
+  lead: "Choose your app's folder. True Name looks at it inside this page to fill in the questions and to point your AI to your project's rules.",
+  needsAi: "Your AI needs to be able to open the folder too, for example Kiro, Cursor or Claude Code.",
+  button: "Choose your app's folder",
+  drop: "or drop the folder here",
+  privacy: "Your files are read only inside this page. Nothing is sent anywhere or saved.",
+  browserNote: "Your browser may ask to \"upload\" the files. They stay on this page and are not sent anywhere.",
+  reading: "Reading your folder…",
+  notFolder: "Please drop a folder, not a single file.",
+  done: "Looked at {count} files in {name}.",
+  doneOne: "Looked at 1 file in {name}.",
+  empty: "No code files were found in this folder.",
+  unreadable: "{count} files could not be read and were left out.",
+  unreadableOne: "1 file could not be read and was left out.",
+  rulesFound: "Your AI will follow these rules: {files}",
+  rulesNone: "No project rules found. Your AI will review the whole app.",
+  requestRules: "Follow this project's rules in {files}. They decide how far this review goes.",
+  hintFound: "Found {label} in {file}.",
+  hintNone: "Nothing found in the code. Answer No only if you are sure.",
+  hintQ6: "True Name cannot tell this from the code. Please answer it yourself.",
+} as const;
+
+// From docs/en/texts.md, section "Demo page: folder labels".
+export const EVIDENCE_LABELS = {
+  emailField: "an email field",
+  phoneField: "a phone number field",
+  addressField: "an address field",
+  password: "a password check",
+  deploy: "a setting for putting the app online",
+  externalCall: "a call to {host}",
+} as const;
+
 // From docs/en/texts.md, section "Decorations (Japanese)". Hidden from screen readers.
 // stepNumbers is the step-numbers row split at its spaces.
 export const DECORATIONS = {

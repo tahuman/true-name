@@ -15,7 +15,11 @@ src/engine/         Filtering engine (spec 2), pure, imports only from src/engin
                                 and groupByUrgency (groups per level)
                       explain.test.ts property tests for explainComments
                       purity.test.ts checks engine files for outside imports and impure globals
-src/input/          Pure checkers for the review file and the answers file, problem types, plain-language messages
+src/input/          Pure checkers for the review file and the answers file, problem types, plain-language messages,
+                    and the folder scanner (spec 6):
+                      folder-rules.ts  finding rules as data (skipped names, extensions, rule files, evidence rows)
+                      folder-scan.ts   which folder files are read, rule files, evidence and answers per question
+                      folder-*.test.ts property tests, rule examples and purity checks
 src/cli/            CLI: reads files from disk (load-inputs.ts), result text per level (results.ts)
                     and the entry point (main.ts, run with `npm run cli`)
 src/display/        Pure display code, no DOM, shared by the CLI and the demo page, with tests:
@@ -31,6 +35,7 @@ src/display/        Pure display code, no DOM, shared by the CLI and the demo pa
                       recheck.ts     comparison for check again
                       yokai-art.ts   yokai drawings as SVG text
                       japanese.ts    marks Japanese runs in a text
+                      folder.ts      review request with project rules, folder result and hints
 src/demo/           Browser page code (spec 3):
                       samples.ts     loads the files in samples/ (review, after-fix review and answers)
                       page-state.ts  pure page state: shown review, what check again compares it with,
@@ -38,12 +43,13 @@ src/demo/           Browser page code (spec 3):
                       copy.ts        copy to clipboard
                       render.ts      draws counters, lanterns, questions, cards, rows, check again and problem messages
                       drawing.ts     turns yokai drawings into elements (the only DOMParser use)
+                      folder.ts      lists a chosen or dropped folder and reads only the files the scanner may read
                       motion.ts      motion effects and the reduced motion check
                       main.ts        page entry point
                       style.css      page style
                       washi.svg      paper grain, used by style.css
                       vite-env.d.ts  Vite client types
-                      tests: samples, page state, privacy, contrast and motion (*.test.ts)
+                      tests: samples, page state, folder reading, privacy, contrast and motion (*.test.ts)
 src/test-support/   Shared test helpers (num-runs.ts reads PBT_NUM_RUNS)
 samples/            Sample review and answer files (used by the CLI and the demo page);
                     review-after.json is the after-fix sample used by the re-check
@@ -54,7 +60,7 @@ tsconfig.json       Compiles src/ to dist/ with strict mode
 package.json        Scripts and dev dependencies; the font packages @fontsource/shojumaru and
                     @fontsource/yuji-boku are bundled with the page (no fonts from other sites)
 .kiro/steering/     These steering files
-.kiro/specs/        Specs (input-and-questions, filtering-engine, demo-page, demo-redesign, own-recheck)
+.kiro/specs/        Specs (input-and-questions, filtering-engine, demo-page, demo-redesign, own-recheck, folder-review)
 ```
 - Tests sit next to the code they test, as `*.test.ts` under `src/`.
 - Dependency direction: `demo → display → engine`, `display → input`, `demo → input`,
