@@ -66,6 +66,14 @@ Sorting comments, yokai cards and the demo page are not part of this plan.
   - Search the new code for the tool name (True Name, true-name, trueName, TrueName, true_name); none found.
   - _Requirements: 7.4_
 
+- [x] 10. Accept numeric ids and a list wrapped in an object with one key
+  - In `src/input/comments.ts`: read a finite-number `id` as text, unwrap an object with exactly one key
+    that holds a list, and export `checkParsedComments`, as in design.md.
+  - Tests in `src/input/comments.test.ts`: correctness properties 10 and 11 in design.md, plus the example tests
+    listed in "Testing strategy".
+  - `cmd /c "npm test"` and `cmd /c "npm run build"` pass. `src/engine/` is not changed.
+  - _Requirements: 1.4, 1.6, 1.7, 2.3, 2.8, 2.9, 2.10, 2.11, 4.13_
+
 ## Task Dependency Graph
 Each task can start when the tasks it depends on are done.
 
@@ -88,6 +96,7 @@ Each task can start when the tasks it depends on are done.
 | 7.4 | 7.1 |
 | 8 | 7.3 |
 | 9 | 5.3, 6.1, 7.4, 8 |
+| 10 | 9 |
 
 The same graph as waves. Tasks in one wave depend only on tasks in earlier waves.
 
@@ -101,7 +110,8 @@ The same graph as waves. Tasks in one wave depend only on tasks in earlier waves
     { "id": 5, "tasks": ["7.2", "7.4"] },
     { "id": 6, "tasks": ["7.3"] },
     { "id": 7, "tasks": ["8"] },
-    { "id": 8, "tasks": ["9"] }
+    { "id": 8, "tasks": ["9"] },
+    { "id": 9, "tasks": ["10"] }
   ]
 }
 ```

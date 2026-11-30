@@ -10,8 +10,9 @@ Checking is split from file reading:
   messages and prints them.
 
 Before checking, the loader quietly fixes a few common slips: code fences and spaces around
-the whole text, and capital letters in `severity`, `category`, answer values and answer keys.
-Everything else must match exactly.
+the whole text, capital letters in `severity`, `category`, answer values and answer keys,
+an `id` written as a finite number (`1` becomes `"1"`), and a review list wrapped in an object
+with one key (`{ "comments": [...] }`). Everything else must match exactly.
 
 Problems are structured data (a `kind` plus details). The wording lives in one place
 (`src/input/messages.ts`), so tests check the kind of problem, not the exact sentence,
@@ -26,7 +27,7 @@ src/input/result.ts          LoadResult type
 src/input/problems.ts        Problem types
 src/input/clean-text.ts      cleanText(text): removes BOM, outer spaces and code fences
 src/input/match.ts           matchIgnoringCase(value, allowed)
-src/input/comments.ts        parseComments(text)
+src/input/comments.ts        parseComments(text), checkParsedComments(value)
 src/input/answers.ts         parseAnswers(text)
 src/input/messages.ts        Problem → plain-language message (texts from texts.md)
 src/input/clean-text.test.ts Tests for cleanText
@@ -179,23 +180,42 @@ No trimming. Used for severity, category, answer values and answer keys.
 ### `parseComments(text: string): LoadResult<ReviewComment[]>`
 1. `cleanText(text)`.
 2. `JSON.parse` inside `try`. On failure → `[comments-not-json]`.
-3. Not an array → `[comments-not-list]`.
-4. For each item, at position `i + 1`:
+3. Pass the parsed value to `checkParsedComments`.
+
+### `checkParsedComments(value: unknown): LoadResult<ReviewComment[]>`
+Exported so that tests can also give values that JSON text cannot hold, such as `NaN`.
+1. Unwrap: if the value is a plain object with exactly one own key (`Object.values` has length 1)
+   and that key's value is an array, use that array. Otherwise keep the value as it is.
+2. Not an array → `[comments-not-list]`.
+3. For each item, at position `i + 1`:
    - Not a plain object (null, array, number, text…) → `comment-not-object`, go to next item.
-   - Build the `CommentRef`: include `id` only if `id` is text and not blank.
+   - Read `id` as text: a string stays as written; a number for which `Number.isFinite` is true becomes
+     `String(value)`; anything else stays as it is and is checked as below.
+   - Build the `CommentRef`: include `id` only if `id`, read as text, is not blank.
    - For each field in the order `id, title, detail, file, severity, category`, report at most one problem:
      - key absent → `field-missing`
-     - value not a string → `field-not-text`
+     - value not a string (for `id`: after reading it as text) → `field-not-text`
      - `value.trim() === ""` → `field-empty`
      - `severity`: `matchIgnoringCase(value, SEVERITIES)` is `undefined` → `severity-invalid`
      - `category`: `matchIgnoringCase(value, CATEGORIES)` is `undefined` → `category-invalid`
-5. Any problems → `{ ok: false, problems }` in item order. Otherwise return new objects with only
-   the six fields, in input order. `severity` and `category` are the canonical values from step 4;
-   `id`, `title`, `detail`, `file` are unchanged (not trimmed).
+4. Any problems → `{ ok: false, problems }` in item order. Otherwise return new objects with only
+   the six fields, in input order. `severity` and `category` are the canonical values from step 3;
+   `id` is the text from step 3; `title`, `detail`, `file` are unchanged (not trimmed).
 
 Notes:
 - Extra fields are dropped from the output and never reported.
 - Duplicate `id`s are accepted. product.md does not ask for unique ids, and the engine does not need them.
+  Ids are compared after reading them as text, so `1` and `"1"` are the same id; both comments are accepted.
+- Why numeric ids are accepted: a real AI review returned the ids as numbers (`"id": 1`).
+- Numeric ids: `String(value)` gives JavaScript's standard form: `1.0` → `"1"`, `1e3` → `"1000"`, `-0` → `"0"`.
+  `NaN`, `Infinity` (`1e999` in JSON), `true`, `false`, `null`, objects and lists stay `field-not-text`.
+  Only `id` is read this way; a number in `title`, `detail` or `file` is still `field-not-text`.
+- Wrapped list: only an object with exactly one key is unwrapped, whatever the key is
+  (`comments`, `issues`, …), and only one level deep. These stay `comments-not-list`:
+  an object with two or more keys (even when one holds an array), an object whose one key does not hold an array,
+  and a list wrapped two levels deep. Requiring exactly one key means a single comment pasted on its own,
+  which can have a list field such as `tags`, is never mistaken for the list.
+  The `comments-not-list` text in texts.md still fits every case that is reported.
 - A field whose value is `undefined` cannot come from JSON, so "absent" means "key not present".
 
 ### `parseAnswers(text: string): LoadResult<Answers>`
@@ -270,8 +290,9 @@ This section gathers the error decisions that are described in the sections abov
   files, so the user sees everything in one run (see "parseComments", "parseAnswers" and "load-inputs.ts").
 - **File read errors.** `ENOENT` becomes `file-not-found`; any other read error becomes `file-unreadable`
   (see "load-inputs.ts").
-- **Small slips are not errors.** Code fences, outer spaces and capital letters are fixed quietly and produce
-  no message (see "cleanText" and "matchIgnoringCase").
+- **Small slips are not errors.** Code fences, outer spaces, capital letters, an `id` written as a finite number
+  and a list wrapped in an object with one key are fixed quietly and produce no message
+  (see "cleanText", "matchIgnoringCase" and "checkParsedComments").
 - **Plain-language messages.** Every problem is turned into a sentence from texts.md by `messages.ts`,
   grouped under a heading per file, with the tip at the end for the review file (see "messages.ts").
 - **Exit codes.** Wrong number of arguments or any problem: messages to stderr, exit code 1.
@@ -299,13 +320,21 @@ Checked with fast-check, in addition to example tests. Each maps to acceptance c
 8. **Text fields are never changed.** For any valid comments, `id`, `title`, `detail` and `file` in the output
    are identical to the input, including spaces and capital letters. _(4.13)_
 9. **Never crashes.** For any string, both parsers return a `LoadResult` and never throw.
+10. **Numeric ids become text.** For any integers used as ids of otherwise valid comments, `parseComments`
+    is ok and each `id` is `String(n)`. An integer id and the same id as text give the same id.
+    A comment with an integer id that has a problem is identified by `String(n)`. _(2.8, 2.9, 2.11)_
+11. **Wrapping in one key does not matter.** For any valid comments and any key,
+    `parseComments(JSON.stringify({ [key]: arr }))` deep-equals `parseComments(JSON.stringify(arr))`. _(1.7)_
 
 ## Testing strategy
 - Example tests (vitest) for every acceptance criterion in Requirements 1 to 4, one problem kind per test, plus:
   several bad comments reported together; a comment with several bad fields; empty array;
   `__proto__` as an answers key; `Q1` and `q1` in the same file; `` ```json `` with `\r\n` line breaks;
   a fence on one side only; ` high` (leading space) still a problem; `logic_bug` and `Q7` still problems;
-  words before the list still `comments-not-json`.
+  words before the list still `comments-not-json`;
+  ids `1.5`, `-0` and `1e3`; ids `NaN`, `Infinity`, `-Infinity`, `true`, an object and a list still `field-not-text`
+  (NaN given to `checkParsedComments` directly); a number in `title` still `field-not-text`;
+  wrapped lists with different keys, empty, and inside a code fence; the objects that stay `comments-not-list`.
 - `clean-text.test.ts`: each step of `cleanText` on its own, and that text between the fences is untouched.
 - Property tests for the properties above, using the shared `PBT_NUM_RUNS` helper (see test-writer agent).
 - `messages.test.ts`: every problem kind produces a non-empty message, and every placeholder is filled

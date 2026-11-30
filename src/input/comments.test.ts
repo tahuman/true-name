@@ -2,7 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, SEVERITIES, type ReviewComment } from "../engine/types.js";
 import { pbtParams } from "../test-support/num-runs.js";
-import { parseComments } from "./comments.js";
+import { checkParsedComments, parseComments } from "./comments.js";
 import type { CommentField, LoadProblem } from "./problems.js";
 import type { LoadResult } from "./result.js";
 
@@ -151,8 +151,14 @@ describe("parseComments: Requirement 2", () => {
     ]);
   });
 
-  it("2.3 reports field-not-text naming id, without an id in the reference", () => {
-    const text = JSON.stringify([raw(1, { id: 1 })]);
+  it.each([
+    ["true", true],
+    ["false", false],
+    ["null", null],
+    ["a list", [1]],
+    ["an object", { a: 1 }],
+  ])("2.3 reports field-not-text naming id, without an id in the reference, when it is %s", (_name, id) => {
+    const text = JSON.stringify([raw(1, { id })]);
     expect(problemsOf(parseComments(text))).toEqual([
       { kind: "field-not-text", comment: { position: 1 }, field: "id" },
     ]);
@@ -217,7 +223,7 @@ describe("parseComments: Requirement 2", () => {
   it("2.7 reports one problem per bad field of one comment, in field order", () => {
     // Keys are written in a different order from the field order on purpose.
     const text =
-      '[{"category": "logic_bug", "severity": "urgent", "file": "src/a.ts", "detail": "   ", "id": 5}]';
+      '[{"category": "logic_bug", "severity": "urgent", "file": "src/a.ts", "detail": "   ", "id": true}]';
     expect(problemsOf(parseComments(text))).toEqual([
       { kind: "field-not-text", comment: { position: 1 }, field: "id" },
       { kind: "field-missing", comment: { position: 1 }, field: "title" },
@@ -245,7 +251,7 @@ describe("parseComments: Requirement 2", () => {
     const text = JSON.stringify([
       without(raw(1, { severity: "none" }), "id"),
       raw(2, { id: "", severity: "none" }),
-      raw(3, { id: 3, severity: "none" }),
+      raw(3, { id: true, severity: "none" }),
     ]);
     expect(problemsOf(parseComments(text))).toEqual([
       { kind: "field-missing", comment: { position: 1 }, field: "id" },
@@ -581,6 +587,145 @@ describe("parseComments: properties", () => {
         } else {
           expect(result.problems.length).toBeGreaterThan(0);
         }
+      }),
+      pbtParams(),
+    );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Numeric ids and lists wrapped in an object (slips AIs often make)
+// ---------------------------------------------------------------------------
+
+/** Any integer: small ones and ones up to the largest exact integer. */
+const anyInteger = fc.oneof(fc.integer(), fc.maxSafeInteger());
+
+describe("parseComments: numeric ids", () => {
+  it("property: an integer id becomes its text form", () => {
+    fc.assert(
+      fc.property(fc.array(anyInteger, { minLength: 1, maxLength: 6 }), (ids) => {
+        const items = ids.map((id, i) => raw(i + 1, { id }));
+        expect(parseComments(JSON.stringify(items))).toEqual({
+          ok: true,
+          value: ids.map((id, i) => ({ ...sample(i + 1), id: String(id) })),
+        });
+      }),
+      pbtParams(),
+    );
+  });
+
+  it("property: a numeric id and the same id as text are the same id", () => {
+    fc.assert(
+      fc.property(anyInteger, fc.boolean(), (n, numberFirst) => {
+        const asNumber = raw(1, { id: n });
+        const asText = raw(2, { id: String(n) });
+        const items = numberFirst ? [asNumber, asText] : [asText, asNumber];
+        const ids = commentsOf(parseComments(JSON.stringify(items))).map((c) => c.id);
+        expect(ids).toEqual([String(n), String(n)]);
+        expect(new Set(ids).size).toBe(1);
+      }),
+      pbtParams(),
+    );
+  });
+
+  it("property: a numeric id is used in problem messages", () => {
+    fc.assert(
+      fc.property(anyInteger, (n) => {
+        const text = JSON.stringify([raw(1, { id: n, severity: "none" })]);
+        expect(problemsOf(parseComments(text))).toEqual([
+          { kind: "severity-invalid", comment: { position: 1, id: String(n) }, value: "none" },
+        ]);
+      }),
+      pbtParams(),
+    );
+  });
+
+  it.each([
+    ["1.5", "1.5"],
+    ["-3", "-3"],
+    ["0", "0"],
+    ["-0", "0"],
+    ["1e3", "1000"],
+  ])("accepts the numeric id %s as %j", (written, expected) => {
+    const text = JSON.stringify([raw(1)]).replace('"R-001"', written);
+    expect(commentsOf(parseComments(text))).toEqual([{ ...sample(1), id: expected }]);
+  });
+
+  it.each([
+    ["Infinity (1e999)", "1e999"],
+    ["-Infinity (-1e999)", "-1e999"],
+    ["true", "true"],
+  ])("still reports field-not-text for the id %s written in the file", (_name, written) => {
+    const text = JSON.stringify([raw(1)]).replace('"R-001"', written);
+    expect(problemsOf(parseComments(text))).toEqual([
+      { kind: "field-not-text", comment: { position: 1 }, field: "id" },
+    ]);
+  });
+
+  it.each([
+    ["NaN", Number.NaN],
+    ["Infinity", Number.POSITIVE_INFINITY],
+    ["-Infinity", Number.NEGATIVE_INFINITY],
+    ["true", true],
+    ["an object", { value: 1 }],
+    ["a list", [1]],
+  ])("still reports field-not-text for the id %s", (_name, id) => {
+    expect(checkParsedComments([raw(1, { id })])).toEqual({
+      ok: false,
+      problems: [{ kind: "field-not-text", comment: { position: 1 }, field: "id" }],
+    });
+  });
+
+  it("does not turn other numeric fields into text", () => {
+    const text = JSON.stringify([raw(1, { id: 1, title: 2 })]);
+    expect(problemsOf(parseComments(text))).toEqual([
+      { kind: "field-not-text", comment: { position: 1, id: "1" }, field: "title" },
+    ]);
+  });
+});
+
+describe("parseComments: list wrapped in an object", () => {
+  const list = [sample(1), sample(2)];
+
+  it.each(["comments", "issues", "Problems", ""])("accepts the list inside { %j: [...] }", (key) => {
+    expect(parseComments(JSON.stringify({ [key]: list }))).toEqual({ ok: true, value: list });
+  });
+
+  it("accepts an empty wrapped list", () => {
+    expect(parseComments('{ "comments": [] }')).toEqual({ ok: true, value: [] });
+  });
+
+  it("accepts a wrapped list inside a ```json fence", () => {
+    const text = `\`\`\`json\n${JSON.stringify({ comments: list }, null, 2)}\n\`\`\``;
+    expect(parseComments(text)).toEqual({ ok: true, value: list });
+  });
+
+  it("checks the comments of a wrapped list like any other list", () => {
+    const text = JSON.stringify({ comments: [raw(1), raw(2, { severity: "none" })] });
+    expect(problemsOf(parseComments(text))).toEqual([
+      { kind: "severity-invalid", comment: { position: 2, id: "R-002" }, value: "none" },
+    ]);
+  });
+
+  it.each([
+    ["no property", {}],
+    ["two properties", { summary: "Two problems", comments: [sample(1)] }],
+    ["one property that is not a list", { comments: sample(1) }],
+    ["a list two levels deep", { review: { comments: [sample(1)] } }],
+    ["one comment with a list field", { ...sample(1), tags: ["a"] }],
+  ])("still reports comments-not-list for an object with %s", (_name, value) => {
+    expect(parseComments(JSON.stringify(value))).toEqual({
+      ok: false,
+      problems: [{ kind: "comments-not-list" }],
+    });
+  });
+
+  it("property: wrapping valid comments in one property does not matter", () => {
+    fc.assert(
+      fc.property(validComments, fc.string(), (comments, key) => {
+        expect(parseComments(JSON.stringify({ [key]: comments }))).toEqual(
+          parseComments(JSON.stringify(comments)),
+        );
       }),
       pbtParams(),
     );

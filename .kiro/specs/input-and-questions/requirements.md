@@ -8,14 +8,19 @@ This is the first of three specs (see structure.md). It covers reading two files
 1. The review file: the JSON array of review comments that the user's AI returned.
 2. The answers file: the user's answers to the 6 questions (Yes / No / Not sure).
 
-The tool quietly fixes a few common slips (code fences around the text, capital letters).
+The tool quietly fixes a few common slips (code fences around the text, capital letters,
+an `id` written as a number, a list wrapped in an object with one key).
 When a file still does not match its format, the tool tells the user why, in plain words.
 
 Out of scope for this spec: sorting comments into urgency levels (spec 2), yokai cards,
 request texts and the demo page (spec 3), and everything under "Out of scope" in product.md.
 
 ## Glossary
-- **Review file**: a JSON file holding an array of review comments in the input format from product.md.
+- **Review file**: a JSON file holding an array of review comments in the input format from product.md,
+  or an object with exactly one key whose value is that array (Requirement 1.7).
+- **Wrapped list**: an object with exactly one key whose value is an array, such as `{ "comments": [...] }`.
+  The key can be any name.
+- **Finite number**: a JSON number other than NaN, Infinity and -Infinity. (`1e999` in a JSON file is read as Infinity.)
 - **Review comment**: one object in the review file, with `id`, `title`, `detail`, `file`, `severity`, `category`.
 - **Answers file**: a JSON file holding the user's answers to Q1 to Q6. Its format is defined in design.md.
 - **Answer**: one of `Yes`, `No`, `Not sure`.
@@ -38,7 +43,8 @@ so that I do not have to retype or reformat them.
 3. WHEN a review comment has fields other than the six listed in product.md, THE loader SHALL ignore those extra fields and SHALL NOT report them as problems.
 4. WHEN two review comments have the same `id`, THE loader SHALL accept both.
 5. IF the review file text, after the clean-up in Requirement 4, is not valid JSON, THEN THE loader SHALL report one problem saying the file could not be read as review comments.
-6. IF the review file holds valid JSON that is not an array, THEN THE loader SHALL report one problem saying the file must be a list of review comments.
+6. IF the review file holds valid JSON that is neither an array nor a wrapped list, THEN THE loader SHALL report one problem saying the file must be a list of review comments. This includes an object with no key, an object with two or more keys (even when one of them holds an array), an object whose one key does not hold an array, and a list wrapped two levels deep (for example `{ "review": { "comments": [...] } }`).
+7. WHEN the review file holds a wrapped list, THE loader SHALL treat the array inside as the list of review comments, whatever the key is, and SHALL check it exactly as in criteria 1 to 6 and Requirement 2.
 
 ### Requirement 2: Check each review comment
 **User Story:** As a non-engineer, I want to know exactly which comment is wrong and how,
@@ -47,12 +53,15 @@ so that I can ask my AI to fix it.
 #### Acceptance Criteria
 1. IF an array item is not an object, THEN THE loader SHALL report a problem for that item.
 2. IF a review comment lacks any of `id`, `title`, `detail`, `file`, `severity`, `category`, THEN THE loader SHALL report a problem naming the missing field.
-3. IF one of those fields is present but not text, THEN THE loader SHALL report a problem naming the field.
+3. IF one of those fields is present but not text, THEN THE loader SHALL report a problem naming the field. The only exception is an `id` that is a finite number (criterion 9).
 4. IF one of those fields is text that is empty or only spaces, THEN THE loader SHALL report a problem naming the field.
 5. IF `severity` is text that is not `high`, `medium` or `low` when capital letters are ignored, THEN THE loader SHALL report a problem showing the value as written and the allowed values.
 6. IF `category` is text that is not one of the 9 categories in texts.md when capital letters are ignored, THEN THE loader SHALL report a problem showing the value as written and the allowed values.
 7. WHEN any review comment has a problem, THE loader SHALL return no comments, and SHALL report the problems of every comment, not only the first.
-8. THE loader SHALL identify each comment in a problem by its position in the list (counting from 1) and, when the comment has a usable `id`, by that `id` too.
+8. THE loader SHALL identify each comment in a problem by its position in the list (counting from 1) and, when the comment has a usable `id` (text that is not blank, or a finite number turned into text as in criterion 9), by that `id` too.
+9. WHEN `id` is a finite number (for example `1` or `42`), THE loader SHALL accept it and return it as text in JavaScript's standard number form (`1` becomes `"1"`, `1.5` becomes `"1.5"`).
+10. IF `id` is NaN, Infinity or -Infinity, `true` or `false`, `null`, an object or a list, THEN THE loader SHALL report the problem in criterion 3.
+11. THE loader SHALL treat an `id` written as a number and the same `id` written as text as the same id (`1` and `"1"` both become `"1"`). As in Requirement 1.4, both comments are accepted.
 
 ### Requirement 3: Load the answers file
 **User Story:** As a non-engineer, I want to write my 6 answers in a simple file,
@@ -94,7 +103,7 @@ Capital letters in values and keys:
 
 Limits of the clean-up:
 12. THE loader SHALL NOT change anything else: no removing spaces inside or around single values (` high` is a problem), no fixing other spellings (`logic_bug`, `Notsure`, `Q 1` are problems), no removing words before or after the list.
-13. THE loader SHALL NOT change `id`, `title`, `detail` or `file` in any way.
+13. THE loader SHALL NOT change `id`, `title`, `detail` or `file` in any way, except that an `id` written as a finite number becomes text (Requirement 2.9).
 14. THE clean-up SHALL NOT produce any message.
 
 ### Requirement 5: Explain problems in plain words

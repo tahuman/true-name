@@ -16,10 +16,40 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Includes `id` only when it is text and not blank. */
+/**
+ * Returns an id as text. Text stays exactly as written; a finite number,
+ * as AIs often write it, becomes its text form (1 → "1").
+ * Anything else (NaN, Infinity, true, objects, lists, null) gives `undefined`.
+ */
+function idAsText(value: unknown): string | undefined {
+  if (typeof value === "string") {
+    return value;
+  }
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return String(value);
+  }
+  return undefined;
+}
+
+/** Includes `id` only when it is usable: text or a finite number, and not blank. */
 function makeRef(position: number, item: Record<string, unknown>): CommentRef {
-  const id = Object.hasOwn(item, "id") ? item["id"] : undefined;
-  return typeof id === "string" && id.trim() !== "" ? { position, id } : { position };
+  const id = Object.hasOwn(item, "id") ? idAsText(item["id"]) : undefined;
+  return id !== undefined && id.trim() !== "" ? { position, id } : { position };
+}
+
+/**
+ * Takes the list out of an object with exactly one property that holds a list,
+ * such as { "comments": [...] }. The property name does not matter.
+ * Any other value is returned unchanged.
+ */
+function unwrapList(value: unknown): unknown {
+  if (isPlainObject(value)) {
+    const values = Object.values(value);
+    if (values.length === 1 && Array.isArray(values[0])) {
+      return values[0];
+    }
+  }
+  return value;
 }
 
 /**
@@ -41,7 +71,8 @@ function checkComment(
       problems.push({ kind: "field-missing", comment, field });
       continue;
     }
-    const value = item[field];
+    const written = item[field];
+    const value = field === "id" ? (idAsText(written) ?? written) : written;
     if (typeof value !== "string") {
       problems.push({ kind: "field-not-text", comment, field });
       continue;
@@ -94,11 +125,22 @@ export function parseComments(text: string): LoadResult<ReviewComment[]> {
   } catch {
     return { ok: false, problems: [{ kind: "comments-not-json" }] };
   }
-  if (!Array.isArray(parsed)) {
+  return checkParsedComments(parsed);
+}
+
+/**
+ * Checks a value already read from JSON: a list of comments, or an object
+ * with one property that holds that list. Exported so tests can also give
+ * values that JSON text cannot hold, such as NaN.
+ * Pure: never throws.
+ */
+export function checkParsedComments(parsed: unknown): LoadResult<ReviewComment[]> {
+  const list = unwrapList(parsed);
+  if (!Array.isArray(list)) {
     return { ok: false, problems: [{ kind: "comments-not-list" }] };
   }
 
-  const items: readonly unknown[] = parsed;
+  const items: readonly unknown[] = list;
   const problems: CommentsProblem[] = [];
   const comments: ReviewComment[] = [];
   items.forEach((item, index) => {
