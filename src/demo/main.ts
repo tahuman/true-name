@@ -1,12 +1,11 @@
 import "@fontsource/shojumaru/400.css";
 import "@fontsource/yuji-boku/400.css";
-import { buildCardGroups, describeGroupHeading, describeSummary } from "../display/cards.js";
+import { buildCardGroups, describeGroupHeading, describeHook, describeSummary } from "../display/cards.js";
 import type { Card } from "../display/cards.js";
 import { describeCopyAllButton } from "../display/copy-all.js";
 import {
   DECORATIONS,
   DEMO_TEXTS,
-  HOOK,
   RECHECK_TEXTS,
   REVIEW_REQUEST,
   STORY,
@@ -37,6 +36,15 @@ import {
 } from "./render.js";
 import type { RecheckView } from "./render.js";
 import { reducedMotion, startEyeTracking, startFirstSight } from "./motion.js";
+import {
+  afterBackToSample,
+  afterPaste,
+  afterSampleRecheck,
+  showsNextHint,
+  sourceNoteText,
+  startState,
+} from "./page-state.js";
+import type { PageState } from "./page-state.js";
 import { loadSamples } from "./samples.js";
 
 /** Finds an element the page needs. Throws a short developer message if it is missing. */
@@ -46,15 +54,6 @@ function need<T extends Element>(selector: string, type: new () => T): T {
     return element;
   }
   throw new Error(`Page element not found: ${selector}`);
-}
-
-/** Where the shown review comes from: the sample, the after-fix sample or the user's pasted review. */
-type Source = "sample" | "after-fix" | "pasted";
-
-/** What is shown. */
-interface Shown {
-  readonly source: Source;
-  readonly comments: readonly ReviewComment[];
 }
 
 /**
@@ -84,10 +83,8 @@ function countByCategory(cards: readonly Card[]): ReadonlyMap<Category, number> 
 function start(): void {
   const sample = loadSamples();
   let answers: Answers = sample.answers;
-  let shown: Shown = { source: "sample", comments: sample.comments };
-  // The review to compare the shown review with, or null while the check again panel is hidden.
-  // Kept in memory only.
-  let earlier: readonly ReviewComment[] | null = null;
+  // The shown review, what the check again panel compares it with, and the last paste. Kept in memory only.
+  let state: PageState = startState(sample.comments);
   // The comments that were at Banish now at the last redraw, by object identity (for the arrival effect).
   let lastBanishNow: ReadonlySet<ReviewComment> = new Set();
   // The requests of the Banish now cards as shown now. The copy-all button reads this at each click.
@@ -101,6 +98,8 @@ function start(): void {
   const pasteBox = need("#paste-box", HTMLTextAreaElement);
   const pasteButton = need("#paste-button", HTMLButtonElement);
   const pasteProblems = need("#paste-problems", HTMLElement);
+  const pasteNextHint = need("#paste-next-hint", HTMLElement);
+  const hook = need("#hook", HTMLElement);
   const totalNumber = need("#count-total", HTMLElement);
   const nowNumber = need("#count-now", HTMLElement);
   const copyAllButton = need("#copy-all-button", HTMLButtonElement);
@@ -142,7 +141,7 @@ function start(): void {
   need("#story", HTMLElement).textContent = STORY;
   need("#count-total-caption", HTMLElement).textContent = TOP_TEXTS.counterTotalCaption;
   need("#count-now-caption", HTMLElement).textContent = TOP_TEXTS.counterNowCaption;
-  need("#hook", HTMLElement).textContent = HOOK;
+  pasteNextHint.textContent = DEMO_TEXTS.pasteNextHint;
   need("#lanterns-caption", HTMLElement).textContent = TOP_TEXTS.lanternsCaption;
   renderSteps(need("#steps", HTMLElement));
   const lanterns = renderLanterns(need("#lantern-row", HTMLElement));
@@ -191,13 +190,14 @@ function start(): void {
   /** Runs the engine on what is shown and redraws the page. The group elements and the questions stay. */
   function redraw(cause: RedrawCause): void {
     // 1. The groups.
-    const groups = buildCardGroups(shown.comments, answers);
+    const groups = buildCardGroups(state.comments, answers);
     const banishNow = groups.find((group) => group.urgency === 1)?.cards ?? [];
 
-    // 2. Counter, summary line, level counters, group headings and lanterns.
-    totalNumber.textContent = String(shown.comments.length);
+    // 2. Counter, summary line, hook, level counters, group headings and lanterns.
+    totalNumber.textContent = String(state.comments.length);
     nowNumber.textContent = String(banishNow.length);
-    summary.textContent = describeSummary(shown.comments.length, banishNow.length);
+    summary.textContent = describeSummary(state.comments.length, banishNow.length);
+    hook.textContent = describeHook(state.comments.length, banishNow.length);
     for (const group of groups) {
       const view = groupViews.get(group.urgency);
       const number = counterNumbers.get(group.urgency);
@@ -250,23 +250,23 @@ function start(): void {
 
     // 7. Check again panel: hidden without an earlier review; otherwise recounted with the current answers.
     // Only a new comparison moves the focus to the panel and slams the stamps; an answer change just recounts.
-    if (earlier === null) {
+    if (state.earlier === null) {
       recheckPanel.hidden = true;
       recheckView.summary.textContent = "";
       recheckView.tiles.replaceChildren();
     } else {
       const newlyShown = cause === "comparison";
-      renderRecheck(recheckView, compareBanishNow(earlier, shown.comments, answers), newlyShown);
+      renderRecheck(recheckView, compareBanishNow(state.earlier, state.comments, answers), newlyShown);
       recheckPanel.hidden = false;
       if (newlyShown) {
         recheckPanel.focus();
       }
     }
 
-    // Both samples show the sample note: the after-fix sample is a sample too.
-    sourceNote.textContent =
-      shown.source === "pasted" ? DEMO_TEXTS.pastedNote : DEMO_TEXTS.sampleNote;
-    backButton.hidden = shown.source === "sample";
+    // 8. Source note, next-paste hint and back button.
+    sourceNote.textContent = sourceNoteText(state);
+    pasteNextHint.hidden = !showsNextHint(state);
+    backButton.hidden = state.source === "sample";
   }
 
   // One listener for all questions: the questions are never redrawn, so the focus stays put.
@@ -287,16 +287,14 @@ function start(): void {
   pasteButton.addEventListener("click", () => {
     const check = checkPastedReview(pasteBox.value);
     if (!check.ok) {
-      // A bad or empty paste changes nothing: not `shown`, not `earlier`, not the panel.
+      // A bad or empty paste changes nothing: not the page state, not the panel.
       renderPasteCheck(pasteProblems, check);
       return;
     }
-    // A paste is compared only with an earlier paste.
-    const compareWith = shown.source === "pasted" ? shown.comments : null;
-    shown = { source: "pasted", comments: check.comments };
-    earlier = compareWith;
+    // A paste is compared with the last paste, if there is one, and becomes the last paste.
+    state = afterPaste(state, check.comments);
     pasteProblems.replaceChildren();
-    if (compareWith === null) {
+    if (state.earlier === null) {
       redraw("source");
       sourceNote.focus();
     } else {
@@ -306,16 +304,15 @@ function start(): void {
   });
 
   recheckButton.addEventListener("click", () => {
-    // The sample compared with the after-fix sample, whatever was shown before.
-    shown = { source: "after-fix", comments: sample.afterFix };
-    earlier = sample.comments;
+    // The sample compared with the after-fix sample, whatever was shown before. The last paste is kept.
+    state = afterSampleRecheck(state, sample.comments, sample.afterFix);
     pasteProblems.replaceChildren();
     redraw("comparison");
   });
 
   backButton.addEventListener("click", () => {
-    shown = { source: "sample", comments: sample.comments };
-    earlier = null;
+    // Forgets the comparison and the last paste.
+    state = afterBackToSample(state, sample.comments);
     pasteProblems.replaceChildren();
     redraw("source");
     sourceNote.focus();

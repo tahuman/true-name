@@ -23,7 +23,7 @@ export const FIX_BY_CATEGORY: Readonly<Record<Category, string>> = {
   "logic-bug":
     "Make the app do what it is supposed to do here. Tell me what it did before and what it does now.",
   "vulnerability":
-    "Make sure people cannot see or change data that is not theirs. Check every place where this can happen, not only this one.",
+    "Close this gap so that no stranger can misuse the app or reach data that is not theirs. If you see the same gap in other places, tell me where, but fix only this one.",
   "no-timeout":
     "Make every request to another service or website give up after a reasonable time (for example, 10 seconds) and show a friendly message instead of freezing.",
   "secret-exposure":

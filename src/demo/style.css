@@ -1293,6 +1293,11 @@ button.toggle:hover {
   font-size: 0.9rem;
   color: var(--color-muted);
 }
+#paste-next-hint {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
 
 #paste-box {
   display: block;

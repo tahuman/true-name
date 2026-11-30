@@ -2,7 +2,7 @@ import { explainComments } from "../engine/assess.js";
 import { URGENCIES } from "../engine/types.js";
 import type { Answers, ReviewComment, Urgency } from "../engine/types.js";
 import { fill } from "../input/messages.js";
-import { DEMO_TEXTS } from "./page-texts.js";
+import { DEMO_TEXTS, HOOK_TEXTS } from "./page-texts.js";
 import { buildRequest } from "./requests.js";
 import { URGENCY_LABELS, URGENCY_MEANINGS } from "./urgency.js";
 import { describeWhy } from "./why.js";
@@ -66,9 +66,27 @@ export function buildCardGroups(
   });
 }
 
-/** The summary line: how many of the comments need to be banished now. */
+/** The summary line: how many of the comments need to be banished now. Uses "needs" for exactly 1. */
 export function describeSummary(total: number, banishNow: number): string {
+  if (banishNow === 1) {
+    return fill(DEMO_TEXTS.summaryOne, { total: String(total) });
+  }
   return fill(DEMO_TEXTS.summary, { total: String(total), count: String(banishNow) });
+}
+
+/**
+ * The hook under the summary line, with the numbers of the shown review:
+ * its own text for 0 and for 1 at Banish now, the general text otherwise.
+ * With 127 and 8 it equals HOOK, the line for the README.
+ */
+export function describeHook(total: number, banishNow: number): string {
+  if (banishNow === 0) {
+    return fill(HOOK_TEXTS.none, { total: String(total) });
+  }
+  if (banishNow === 1) {
+    return fill(HOOK_TEXTS.one, { total: String(total) });
+  }
+  return fill(HOOK_TEXTS.many, { total: String(total), count: String(banishNow) });
 }
 
 /** The heading of one group: its label and how many cards it holds. */

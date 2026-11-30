@@ -13,7 +13,14 @@ import {
   type ReviewComment,
 } from "../engine/types.js";
 import { pbtParams } from "../test-support/num-runs.js";
-import { buildCardGroups, describeGroupHeading, describeSummary, type CardGroup } from "./cards.js";
+import {
+  buildCardGroups,
+  describeGroupHeading,
+  describeHook,
+  describeSummary,
+  type CardGroup,
+} from "./cards.js";
+import { HOOK } from "./page-texts.js";
 import { buildRequest } from "./requests.js";
 import { URGENCY_LABELS, URGENCY_MEANINGS } from "./urgency.js";
 import { YOKAI } from "./yokai.js";
@@ -289,7 +296,16 @@ describe("describeSummary", () => {
     );
   });
 
-  it("leaves no placeholder and contains both numbers", () => {
+  it("4.2: uses summary with 0 and with 2 or more", () => {
+    expect(describeSummary(20, 0)).toBe("With these answers: 0 of 20 review comments need to be banished now.");
+    expect(describeSummary(20, 2)).toBe("With these answers: 2 of 20 review comments need to be banished now.");
+  });
+
+  it("4.1: uses summary-one, with \"needs\", for exactly 1", () => {
+    expect(describeSummary(20, 1)).toBe("With these answers: 1 of 20 review comments needs to be banished now.");
+  });
+
+  it("4.1, 4.2 (property 6): summary-one for 1, summary for every other count, with no placeholder left", () => {
     fc.assert(
       fc.property(fc.nat({ max: 100_000 }), fc.nat({ max: 100_000 }), (total, banishNow) => {
         const text = describeSummary(total, banishNow);
@@ -297,8 +313,58 @@ describe("describeSummary", () => {
           expect(text).not.toContain(placeholder);
         }
         expect(text).toBe(
-          `With these answers: ${banishNow} of ${total} review comments need to be banished now.`,
+          banishNow === 1
+            ? `With these answers: 1 of ${total} review comments needs to be banished now.`
+            : `With these answers: ${banishNow} of ${total} review comments need to be banished now.`,
         );
+      }),
+      pbtParams(),
+    );
+  });
+});
+
+describe("describeHook", () => {
+  it("3.5 (property 5): with 127 and 8 it is the hook line for the README, word for word", () => {
+    expect(describeHook(127, 8)).toBe(HOOK);
+    expect(describeHook(127, 8)).toBe(
+      "127 review comments are a night parade of yokai. Only 8 of them need to be banished.",
+    );
+  });
+
+  it("3.2: uses hook-none for 0", () => {
+    expect(describeHook(15, 0)).toBe(
+      "15 review comments are a night parade of yokai. None of them need to be banished now.",
+    );
+  });
+
+  it("3.3: uses hook-one for 1", () => {
+    expect(describeHook(20, 1)).toBe(
+      "20 review comments are a night parade of yokai. Only 1 of them needs to be banished.",
+    );
+  });
+
+  it("3.4: uses hook-many for 2 or more", () => {
+    expect(describeHook(15, 2)).toBe(
+      "15 review comments are a night parade of yokai. Only 2 of them need to be banished.",
+    );
+  });
+
+  it("3.2, 3.3, 3.4, 3.7 (property 4): picks the text by count and leaves no braces", () => {
+    const pairArb = fc
+      .nat({ max: 100_000 })
+      .chain((total) => fc.tuple(fc.constant(total), fc.nat({ max: total })));
+    fc.assert(
+      fc.property(pairArb, ([total, banishNow]) => {
+        const text = describeHook(total, banishNow);
+        expect(text).not.toMatch(/[{}]/);
+        const start = `${total} review comments are a night parade of yokai. `;
+        if (banishNow === 0) {
+          expect(text).toBe(`${start}None of them need to be banished now.`);
+        } else if (banishNow === 1) {
+          expect(text).toBe(`${start}Only 1 of them needs to be banished.`);
+        } else {
+          expect(text).toBe(`${start}Only ${banishNow} of them need to be banished.`);
+        }
       }),
       pbtParams(),
     );

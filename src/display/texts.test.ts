@@ -10,6 +10,7 @@ import {
   DEMO_TEXTS,
   HANDOVER_TEXTS,
   HOOK,
+  HOOK_TEXTS,
   QUESTION_TEXTS,
   RECHECK_TEXTS,
   REVIEW_REQUEST,
@@ -100,6 +101,7 @@ function tableText(lines: readonly string[], key: string): string | undefined {
 const DEMO_KEYS: Readonly<Record<keyof typeof DEMO_TEXTS, string>> = {
   sampleNote: "sample-note",
   summary: "summary",
+  summaryOne: "summary-one",
   questionsHeading: "questions-heading",
   questionsNote: "questions-note",
   groupHeading: "group-heading",
@@ -117,6 +119,8 @@ const DEMO_KEYS: Readonly<Record<keyof typeof DEMO_TEXTS, string>> = {
   pasteNotList: "paste-not-list",
   pasteTip: "paste-tip",
   pastedNote: "pasted-note",
+  sourceNoteLatest: "source-note-latest",
+  pasteNextHint: "paste-next-hint",
   backToSample: "back-to-sample",
 };
 
@@ -318,6 +322,8 @@ const RECHECK_KEYS: Readonly<Record<keyof typeof RECHECK_TEXTS, string>> = {
   heading: "recheck-heading",
   count: "recheck-count",
   summary: "recheck-summary",
+  summaryOne: "recheck-summary-one",
+  summaryAll: "recheck-summary-all",
   none: "recheck-none",
   note: "recheck-note",
   stampBanished: "stamp-banished",
@@ -356,6 +362,13 @@ function describeKeyTable<T extends Readonly<Record<string, string>>>(
   });
 }
 
+const HOOK_KEYS: Readonly<Record<keyof typeof HOOK_TEXTS, string>> = {
+  many: "hook-many",
+  one: "hook-one",
+  none: "hook-none",
+};
+
+describeKeyTable("hook texts (6.1, 6.2)", "Hook", HOOK_TEXTS, HOOK_KEYS);
 describeKeyTable("top of the page texts", "Demo page: top of the page", TOP_TEXTS, TOP_KEYS);
 describeKeyTable("why texts", "Demo page: why texts", WHY_TEXTS, WHY_KEYS);
 describeKeyTable("handing over texts", "Demo page: handing over", HANDOVER_TEXTS, HANDOVER_KEYS);

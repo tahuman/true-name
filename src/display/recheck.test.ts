@@ -28,7 +28,36 @@ import { YOKAI_ORDER } from "./yokai.js";
 
 const ALL_STAMPS: readonly Stamp[] = ["banished", "new", "weaker", "stronger", "still-here"];
 
-const PLACEHOLDERS = ["{before}", "{after}", "{banished}", "{left}", "{count}"] as const;
+const PLACEHOLDERS = ["{before}", "{after}", "{banished}", "{left}", "{count}", "{total}"] as const;
+
+/** The three summary texts from texts.md, as patterns with any number where a placeholder is. */
+const SUMMARY_PATTERNS = {
+  many: /^\d+ of \d+ banished\. \d+ still need banishing\.$/,
+  one: /^\d+ of \d+ banished\. 1 still needs banishing\.$/,
+  all: /^All \d+ banished\. No yokai left to banish now\.$/,
+} as const;
+
+/** Which of the three summary texts a line is written in. */
+function summaryKinds(text: string): (keyof typeof SUMMARY_PATTERNS)[] {
+  return (Object.keys(SUMMARY_PATTERNS) as (keyof typeof SUMMARY_PATTERNS)[]).filter((kind) =>
+    SUMMARY_PATTERNS[kind].test(text),
+  );
+}
+
+/** The summary text the rules ask for, written out without the code's templates. */
+function expectedSummary(comparison: Comparison): string {
+  const { beforeTotal, afterTotal, banished } = comparison;
+  if (beforeTotal === 0 && afterTotal === 0) {
+    return "Nothing needs banishing now in either review.";
+  }
+  if (afterTotal === 0) {
+    return `All ${beforeTotal} banished. No yokai left to banish now.`;
+  }
+  if (afterTotal === 1) {
+    return `${banished} of ${beforeTotal} banished. 1 still needs banishing.`;
+  }
+  return `${banished} of ${beforeTotal} banished. ${afterTotal} still need banishing.`;
+}
 
 const ALL_NO: Answers = Object.freeze({ Q1: "No", Q2: "No", Q3: "No", Q4: "No", Q5: "No", Q6: "No" });
 
@@ -265,14 +294,74 @@ describe("Property 13: comparison counts (8.3, 8.4, 8.5)", () => {
         const result = compareBanishNow(pair.earlier, pair.shown, answers);
         const bothZero = result.beforeTotal === 0 && result.afterTotal === 0;
         expect(describeRecheckSummary(result) === none).toBe(bothZero);
-        if (!bothZero) {
-          expect(describeRecheckSummary(result)).toBe(
-            `${result.banished} of ${result.beforeTotal} banished. ${result.afterTotal} still need banishing.`,
-          );
-        }
+        expect(describeRecheckSummary(result)).toBe(expectedSummary(result));
       }),
       pbtParams(),
     );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Summary by what is left at Banish now
+// ---------------------------------------------------------------------------
+
+describe("recheck summary by what is left: all, one or many", () => {
+  it("0 left: recheck-summary-all", () => {
+    const comparison: Comparison = { tiles: [], beforeTotal: 4, afterTotal: 0, banished: 4 };
+    expect(describeRecheckSummary(comparison)).toBe("All 4 banished. No yokai left to banish now.");
+  });
+
+  it("1 left: recheck-summary-one", () => {
+    const comparison: Comparison = { tiles: [], beforeTotal: 4, afterTotal: 1, banished: 3 };
+    expect(describeRecheckSummary(comparison)).toBe("3 of 4 banished. 1 still needs banishing.");
+  });
+
+  it("2 or more left: recheck-summary, as before", () => {
+    const comparison: Comparison = { tiles: [], beforeTotal: 8, afterTotal: 2, banished: 6 };
+    expect(describeRecheckSummary(comparison)).toBe("6 of 8 banished. 2 still need banishing.");
+  });
+
+  it("with real comparisons, exactly one of the three texts is chosen, and the right one", () => {
+    fc.assert(
+      fc.property(inputArb, ({ pair, answers }) => {
+        const result = compareBanishNow(pair.earlier, pair.shown, answers);
+        fc.pre(result.beforeTotal > 0 || result.afterTotal > 0);
+        const text = describeRecheckSummary(result);
+        const kinds = summaryKinds(text);
+        expect(kinds).toHaveLength(1);
+        expect(kinds[0]).toBe(result.afterTotal === 0 ? "all" : result.afterTotal === 1 ? "one" : "many");
+        expect(text).toBe(expectedSummary(result));
+      }),
+      pbtParams(),
+    );
+  });
+
+  it("with any counts, exactly one of the three texts is chosen, and the right one", () => {
+    const countArb = fc.nat({ max: 10_000 });
+    fc.assert(
+      fc.property(countArb, countArb, countArb, (beforeTotal, afterTotal, banished) => {
+        fc.pre(beforeTotal > 0 || afterTotal > 0);
+        const comparison: Comparison = { tiles: [], beforeTotal, afterTotal, banished };
+        const text = describeRecheckSummary(comparison);
+        const kinds = summaryKinds(text);
+        expect(kinds).toHaveLength(1);
+        expect(kinds[0]).toBe(afterTotal === 0 ? "all" : afterTotal === 1 ? "one" : "many");
+        expect(text).toBe(expectedSummary(comparison));
+      }),
+      pbtParams(),
+    );
+  });
+
+  it("the generated comparisons reach all three texts", () => {
+    // fc.sample with a fixed seed, so this check does not depend on PBT_NUM_RUNS.
+    const seen = new Set<string>();
+    for (const { pair, answers } of fc.sample(inputArb, { numRuns: 300, seed: 13 })) {
+      const result = compareBanishNow(pair.earlier, pair.shown, answers);
+      if (result.beforeTotal > 0 || result.afterTotal > 0) {
+        seen.add(summaryKinds(describeRecheckSummary(result))[0] ?? "none");
+      }
+    }
+    expect([...seen].sort()).toEqual(["all", "many", "one"]);
   });
 });
 
@@ -384,9 +473,9 @@ describe("Examples: check again texts from texts.md (8.4, 8.5)", () => {
     );
   });
 
-  it("summary is used, not recheck-none, when only the earlier review had Banish now (8.5)", () => {
+  it("recheck-summary-all is used, not recheck-none, when only the earlier review had Banish now (8.5)", () => {
     const result = compareBanishNow([comment("A1", "secret-exposure")], [], ALL_NO);
-    expect(describeRecheckSummary(result)).toBe("1 of 1 banished. 0 still need banishing.");
+    expect(describeRecheckSummary(result)).toBe("All 1 banished. No yokai left to banish now.");
   });
 
   it.each([

@@ -23,7 +23,7 @@ src/display/        Pure display code, no DOM, shared by the CLI and the demo pa
                       yokai.ts       category → yokai name, Japanese name and description; lantern order
                       requests.ts    request frame, fix lines and the request builder
                       page-texts.ts  texts of the demo page
-                      cards.ts       card groups, summary and group headings
+                      cards.ts       card groups, summary, hook and group headings
                       paste.ts       check of a pasted review
                       why.ts         why texts and short reasons (why a comment has its level)
                       rows.ts        order of the Leave it be rows
@@ -33,6 +33,8 @@ src/display/        Pure display code, no DOM, shared by the CLI and the demo pa
                       japanese.ts    marks Japanese runs in a text
 src/demo/           Browser page code (spec 3):
                       samples.ts     loads the files in samples/ (review, after-fix review and answers)
+                      page-state.ts  pure page state: shown review, what check again compares it with,
+                                     and the last paste (memory only)
                       copy.ts        copy to clipboard
                       render.ts      draws counters, lanterns, questions, cards, rows, check again and problem messages
                       drawing.ts     turns yokai drawings into elements (the only DOMParser use)
@@ -41,7 +43,7 @@ src/demo/           Browser page code (spec 3):
                       style.css      page style
                       washi.svg      paper grain, used by style.css
                       vite-env.d.ts  Vite client types
-                      tests: samples, privacy, contrast and motion (*.test.ts)
+                      tests: samples, page state, privacy, contrast and motion (*.test.ts)
 src/test-support/   Shared test helpers (num-runs.ts reads PBT_NUM_RUNS)
 samples/            Sample review and answer files (used by the CLI and the demo page);
                     review-after.json is the after-fix sample used by the re-check
@@ -52,7 +54,7 @@ tsconfig.json       Compiles src/ to dist/ with strict mode
 package.json        Scripts and dev dependencies; the font packages @fontsource/shojumaru and
                     @fontsource/yuji-boku are bundled with the page (no fonts from other sites)
 .kiro/steering/     These steering files
-.kiro/specs/        Specs (input-and-questions, filtering-engine, demo-page, demo-redesign)
+.kiro/specs/        Specs (input-and-questions, filtering-engine, demo-page, demo-redesign, own-recheck)
 ```
 - Tests sit next to the code they test, as `*.test.ts` under `src/`.
 - Dependency direction: `demo → display → engine`, `display → input`, `demo → input`,

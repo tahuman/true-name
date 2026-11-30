@@ -27,6 +27,14 @@ ${FIX_BY_CATEGORY[comment.category]}
 Do not change anything else. When you are done, explain what you changed in simple words.`;
 }
 
+/** The vulnerability fix line from docs/en/texts.md (own-recheck spec), written out. */
+const NEW_VULNERABILITY_FIX =
+  "Close this gap so that no stranger can misuse the app or reach data that is not theirs. If you see the same gap in other places, tell me where, but fix only this one.";
+
+/** The vulnerability fix line before the own-recheck spec. It must not come back. */
+const OLD_VULNERABILITY_FIX =
+  "Make sure people cannot see or change data that is not theirs. Check every place where this can happen, not only this one.";
+
 // ---------------------------------------------------------------------------
 // Generators
 // ---------------------------------------------------------------------------
@@ -121,6 +129,40 @@ describe("buildRequest", () => {
         "No fix is needed. If you want, make a small clean-up, but do not change how the app works.\n" +
         "\n" +
         "Do not change anything else. When you are done, explain what you changed in simple words.",
+    );
+  });
+
+  it("5.1, 5.2: gives the exact request for a vulnerability comment, with the new fix line", () => {
+    const comment = freezeComment({
+      id: "1",
+      title: "One malformed request URL crashes the whole server",
+      detail: "The URL is parsed outside the try block, so one bad request stops the server.",
+      file: "server.js",
+      severity: "high",
+      category: "vulnerability",
+    });
+
+    expect(buildRequest(comment)).toBe(
+      "A code review found this problem in server.js:\n" +
+        "\"One malformed request URL crashes the whole server\"\n" +
+        "The URL is parsed outside the try block, so one bad request stops the server.\n" +
+        "\n" +
+        "Close this gap so that no stranger can misuse the app or reach data that is not theirs. If you see the same gap in other places, tell me where, but fix only this one.\n" +
+        "\n" +
+        "Do not change anything else. When you are done, explain what you changed in simple words.",
+    );
+  });
+
+  it("5.2 (property 7): every vulnerability request has the new fix line and not the old one", () => {
+    const vulnerabilityArb = commentArb.map((comment) => freezeComment({ ...comment, category: "vulnerability" }));
+    fc.assert(
+      fc.property(vulnerabilityArb, (comment) => {
+        const request = buildRequest(comment);
+        expect(request).toContain(NEW_VULNERABILITY_FIX);
+        // The comment text cannot bring the old line in: the generator never writes it.
+        expect(request).not.toContain(OLD_VULNERABILITY_FIX);
+      }),
+      pbtParams(),
     );
   });
 

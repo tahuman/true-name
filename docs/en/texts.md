@@ -12,6 +12,16 @@ In both Grimm's fairy tales and Japanese folklore, a demon loses its power the m
 ## Hook
 127 review comments are a night parade of yokai. Only 8 of them need to be banished.
 
+On the demo page, the hook follows the review shown. Words in braces are filled in by the page:
+- `{total}`: the number of review comments
+- `{count}`: the number of review comments at Banish now
+
+| Key | Text |
+|---|---|
+| hook-many | {total} review comments are a night parade of yokai. Only {count} of them need to be banished. |
+| hook-one | {total} review comments are a night parade of yokai. Only 1 of them needs to be banished. |
+| hook-none | {total} review comments are a night parade of yokai. None of them need to be banished now. |
+
 ## Yokai (one per category)
 The Japanese name is decoration: it is shown next to the English name and hidden from screen readers.
 The colour is the yokai's colour on the demo page.
@@ -56,7 +66,7 @@ Do not change anything else. When you are done, explain what you changed in simp
 | unclear-naming | Rename the unclear names so that anyone can tell what they are for. Update every place that uses them. |
 | outdated-code | Replace the old or unused parts with current, maintained ones, or remove them if nothing uses them. Make sure the app still works the same way. |
 | logic-bug | Make the app do what it is supposed to do here. Tell me what it did before and what it does now. |
-| vulnerability | Make sure people cannot see or change data that is not theirs. Check every place where this can happen, not only this one. |
+| vulnerability | Close this gap so that no stranger can misuse the app or reach data that is not theirs. If you see the same gap in other places, tell me where, but fix only this one. |
 | no-timeout | Make every request to another service or website give up after a reasonable time (for example, 10 seconds) and show a friendly message instead of freezing. |
 | secret-exposure | Move the secret key out of the code into a safe setting that is not shared publicly, and tell me how to set it. Tell me if I should replace the key with a new one. |
 | excessive-scraping | Slow down how often the app collects information from other websites, follow each site's rules, and stop when a site asks it to. |
@@ -167,6 +177,7 @@ Shown on the demo page. Words in braces are filled in by the page:
 | page-heading | True Name |
 | sample-note | This page uses a sample review of an imaginary app. |
 | summary | With these answers: {count} of {total} review comments need to be banished now. |
+| summary-one | With these answers: 1 of {total} review comments needs to be banished now. |
 | questions-heading | Answer 6 questions about your app |
 | questions-note | "Not sure" counts as "Yes". The cards move as soon as you change an answer. |
 | group-heading | {level} ({count}) |
@@ -184,6 +195,8 @@ Shown on the demo page. Words in braces are filled in by the page:
 | paste-not-list | This text should hold a list of review comments that starts with [ and ends with ]. |
 | paste-tip | To fix this, give the review request to your AI again and paste only the list it returns. You can also show these messages to your AI and ask it to correct the list. |
 | pasted-note | These cards come from the review you pasted. |
+| source-note-latest | These cards come from your latest review. Check again compares it with the one you pasted before. |
+| paste-next-hint | After your AI fixes these, ask it for a new review and paste it here. You will see which yokai are gone. To start over, reload the page. |
 | back-to-sample | Back to the sample |
 
 ## Demo page: top of the page
@@ -260,6 +273,7 @@ Words in braces are filled in by the page:
 - `{after}`: the number at Banish now in the new review, for that yokai
 - `{banished}`: how many fewer there are, added up yokai by yokai (a yokai with more counts as 0)
 - `{left}`: the number at Banish now in the new review, for all yokai together
+- `{total}`: the number at Banish now in the review shown before, for all yokai together (the same number as `{before}` in `recheck-summary`)
 
 | Key | Text |
 |---|---|
@@ -267,6 +281,8 @@ Words in braces are filled in by the page:
 | recheck-heading | Check again |
 | recheck-count | At Banish now: {before} → {after} |
 | recheck-summary | {banished} of {before} banished. {left} still need banishing. |
+| recheck-summary-one | {banished} of {total} banished. 1 still needs banishing. |
+| recheck-summary-all | All {total} banished. No yokai left to banish now. |
 | recheck-none | Nothing needs banishing now in either review. |
 | recheck-note | Compared by yokai, not line by line, because your AI words each review differently. |
 | stamp-banished | BANISHED |
@@ -278,6 +294,8 @@ Words in braces are filled in by the page:
 Stamps: BANISHED when the new number is 0, NEW when the number before was 0, WEAKER when it went down,
 STRONGER when it went up, STILL HERE when it stayed the same. `recheck-none` replaces `recheck-summary`
 when both reviews have nothing at Banish now.
+Otherwise `recheck-summary-one` replaces `recheck-summary` when the new review has 1 at Banish now,
+and `recheck-summary-all` replaces it when the new review has nothing at Banish now.
 
 ## Decorations (Japanese)
 Shown only as decoration and hidden from screen readers.

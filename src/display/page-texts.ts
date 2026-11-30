@@ -8,9 +8,16 @@ export const TAGLINE: string =
 export const STORY: string =
   "In both Grimm's fairy tales and Japanese folklore, a demon loses its power the moment you speak its true name.";
 
-// From docs/en/texts.md, section "Hook".
+// From docs/en/texts.md, section "Hook": the line for the README, the description and the video.
 export const HOOK: string =
   "127 review comments are a night parade of yokai. Only 8 of them need to be banished.";
+
+// From docs/en/texts.md, section "Hook": the table for the demo page, where the numbers follow the shown review.
+export const HOOK_TEXTS = {
+  many: "{total} review comments are a night parade of yokai. Only {count} of them need to be banished.",
+  one: "{total} review comments are a night parade of yokai. Only 1 of them needs to be banished.",
+  none: "{total} review comments are a night parade of yokai. None of them need to be banished now.",
+} as const;
 
 // From docs/en/texts.md, section "Questions".
 export const QUESTION_TEXTS: Readonly<Record<QuestionId, string>> = {
@@ -50,6 +57,7 @@ export const REVIEW_REQUEST: string = [
 export const DEMO_TEXTS = {
   sampleNote: "This page uses a sample review of an imaginary app.",
   summary: "With these answers: {count} of {total} review comments need to be banished now.",
+  summaryOne: "With these answers: 1 of {total} review comments needs to be banished now.",
   questionsHeading: "Answer 6 questions about your app",
   questionsNote: "\"Not sure\" counts as \"Yes\". The cards move as soon as you change an answer.",
   groupHeading: "{level} ({count})",
@@ -73,6 +81,10 @@ export const DEMO_TEXTS = {
   pasteTip:
     "To fix this, give the review request to your AI again and paste only the list it returns. You can also show these messages to your AI and ask it to correct the list.",
   pastedNote: "These cards come from the review you pasted.",
+  sourceNoteLatest:
+    "These cards come from your latest review. Check again compares it with the one you pasted before.",
+  pasteNextHint:
+    "After your AI fixes these, ask it for a new review and paste it here. You will see which yokai are gone. To start over, reload the page.",
   backToSample: "Back to the sample",
 } as const;
 
@@ -111,6 +123,8 @@ export const RECHECK_TEXTS = {
   heading: "Check again",
   count: "At Banish now: {before} → {after}",
   summary: "{banished} of {before} banished. {left} still need banishing.",
+  summaryOne: "{banished} of {total} banished. 1 still needs banishing.",
+  summaryAll: "All {total} banished. No yokai left to banish now.",
   none: "Nothing needs banishing now in either review.",
   note: "Compared by yokai, not line by line, because your AI words each review differently.",
   stampBanished: "BANISHED",

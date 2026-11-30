@@ -90,10 +90,23 @@ export function describeTileCount(tile: Tile): string {
   });
 }
 
-/** The summary line, or the "nothing to banish" text when both reviews have nothing at Banish now. */
+/**
+ * The summary line of the panel. recheck-none when both reviews have nothing at Banish now;
+ * otherwise by what is left at Banish now: recheck-summary-all for 0, recheck-summary-one for 1,
+ * recheck-summary for more.
+ */
 export function describeRecheckSummary(comparison: Comparison): string {
   if (comparison.beforeTotal === 0 && comparison.afterTotal === 0) {
     return RECHECK_TEXTS.none;
+  }
+  if (comparison.afterTotal === 0) {
+    return fill(RECHECK_TEXTS.summaryAll, { total: String(comparison.beforeTotal) });
+  }
+  if (comparison.afterTotal === 1) {
+    return fill(RECHECK_TEXTS.summaryOne, {
+      banished: String(comparison.banished),
+      total: String(comparison.beforeTotal),
+    });
   }
   return fill(RECHECK_TEXTS.summary, {
     banished: String(comparison.banished),

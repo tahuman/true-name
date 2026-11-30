@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { assessComments, groupByUrgency } from "../engine/assess.js";
-import { buildCardGroups } from "../display/cards.js";
+import { buildCardGroups, describeHook } from "../display/cards.js";
 import { HOOK } from "../display/page-texts.js";
 import { compareBanishNow, describeRecheckSummary } from "../display/recheck.js";
 import { YOKAI } from "../display/yokai.js";
@@ -58,6 +58,12 @@ describe("HOOK", () => {
     const banishNow = buildCardGroups(comments, answers).find((group) => group.urgency === 1);
     expect(comments.length).toBe(total);
     expect(banishNow?.cards.length).toBe(banish);
+  });
+
+  it("3.5 (property 5): the page's hook for the sample and its answers is HOOK", () => {
+    const { comments, answers } = loadSamples();
+    const banishNow = buildCardGroups(comments, answers).find((group) => group.urgency === 1);
+    expect(describeHook(comments.length, banishNow?.cards.length ?? 0)).toBe(HOOK);
   });
 });
 
