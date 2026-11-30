@@ -21,8 +21,33 @@ export function buildReviewRequest(ruleFiles: readonly string[]): string {
   return [...lines.slice(0, -1), rules, ...lines.slice(-1)].join("\n");
 }
 
+/** The words of folder-answers-filled that link to the questions. */
+export const ANSWERS_FILLED_LINK = "step 2";
+
+/** A text split around one linked part: `before`, then the link text, then `after`. */
+export interface LinkedText {
+  readonly before: string;
+  readonly link: string;
+  readonly after: string;
+}
+
+/** folder-answers-filled split around its first "step 2". */
+export function splitAnswersFilled(): LinkedText {
+  const text: string = FOLDER_TEXTS.answersFilled;
+  const at = text.indexOf(ANSWERS_FILLED_LINK);
+  if (at === -1) {
+    return { before: text, link: "", after: "" };
+  }
+  return {
+    before: text.slice(0, at),
+    link: ANSWERS_FILLED_LINK,
+    after: text.slice(at + ANSWERS_FILLED_LINK.length),
+  };
+}
+
 /**
- * With code: folder-done (or folder-done-one), the unreadable line if any, then rules-found or rules-none.
+ * With code: folder-done (or folder-done-one), folder-answers-filled, the unreadable line if any,
+ * then rules-found or rules-none.
  * Without code: folder-empty, then the unreadable line if any.
  */
 export function describeFolderResult(scan: FolderScan): readonly string[] {
@@ -45,7 +70,7 @@ export function describeFolderResult(scan: FolderScan): readonly string[] {
     scan.ruleFiles.length === 0
       ? FOLDER_TEXTS.rulesNone
       : fill(FOLDER_TEXTS.rulesFound, { files: joinReasons(scan.ruleFiles) });
-  return [done, ...unreadable, rules];
+  return [done, FOLDER_TEXTS.answersFilled, ...unreadable, rules];
 }
 
 /** The label of one piece of evidence: a label- text, label-external-call with {host}, or the library name. */

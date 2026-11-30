@@ -124,6 +124,7 @@ const DEMO_KEYS: Readonly<Record<keyof typeof DEMO_TEXTS, string>> = {
   sourceNoteLatest: "source-note-latest",
   pasteNextHint: "paste-next-hint",
   backToSample: "back-to-sample",
+  group1Empty: "group-1-empty",
 };
 
 // CARD_LABELS keys and the "Part" each one has in the "Card labels" table.
@@ -301,11 +302,15 @@ const TOP_KEYS: Readonly<Record<keyof typeof TOP_TEXTS, string>> = {
 const WHY_KEYS: Readonly<Record<keyof typeof WHY_TEXTS, string>> = {
   heading: "why-heading",
   raised: "why-raised",
+  raisedUnsure: "why-now-unsure",
+  raisedBoth: "why-now-both",
   high: "why-high",
   capped: "why-capped",
   harmlessHigh: "why-harmless-high",
   harmless: "why-harmless",
   movedUp: "why-moved-up",
+  movedUpUnsure: "moved-up-unsure",
+  movedUpBoth: "moved-up-both",
   asRated: "why-as-rated",
   aiHighMark: "ai-high-mark",
 };
@@ -387,6 +392,7 @@ const FOLDER_KEYS: Readonly<Record<keyof typeof FOLDER_TEXTS, string>> = {
   notFolder: "folder-not-folder",
   done: "folder-done",
   doneOne: "folder-done-one",
+  answersFilled: "folder-answers-filled",
   empty: "folder-empty",
   unreadable: "folder-unreadable",
   unreadableOne: "folder-unreadable-one",

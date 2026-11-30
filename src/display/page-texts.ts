@@ -86,6 +86,7 @@ export const DEMO_TEXTS = {
   pasteNextHint:
     "After your AI fixes these, ask it for a new review and paste it here. You will see which yokai are gone. To start over, reload the page.",
   backToSample: "Back to the sample",
+  group1Empty: "Nothing to banish now. When you have time, look at the yokai below.",
 } as const;
 
 // From docs/en/texts.md, section "Demo page: top of the page".
@@ -146,6 +147,7 @@ export const FOLDER_TEXTS = {
   notFolder: "Please drop a folder, not a single file.",
   done: "Looked at {count} files in {name}.",
   doneOne: "Looked at 1 file in {name}.",
+  answersFilled: "Answers were filled in from your code. Check them in step 2.",
   empty: "No code files were found in this folder.",
   unreadable: "{count} files could not be read and were left out.",
   unreadableOne: "1 file could not be read and was left out.",

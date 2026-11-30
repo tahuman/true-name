@@ -213,11 +213,20 @@ describe("buildCardGroups properties", () => {
     );
   });
 
-  it('Property 3: "Not sure" and "Yes" give the same cards.', () => {
+  it('Property 3: "Not sure" and "Yes" give the same cards (only the wording of the why text may differ).', () => {
+    // The why text says "you said" for Yes and "you were not sure whether" for Not sure,
+    // so it is left out here; its case, and everything else on the card, stays the same.
+    const withoutWhyText = (groups: ReturnType<typeof buildCardGroups>) =>
+      groups.map((group) => ({
+        ...group,
+        cards: group.cards.map((card) => ({ ...card, why: { case: card.why.case } })),
+      }));
     fc.assert(
       fc.property(commentsArb, answersArb, questionsArb, (comments, answers, questions) => {
         const swapped = swapYesAndNotSure(answers, questions);
-        expect(buildCardGroups(comments, swapped)).toEqual(buildCardGroups(comments, answers));
+        expect(withoutWhyText(buildCardGroups(comments, swapped))).toEqual(
+          withoutWhyText(buildCardGroups(comments, answers)),
+        );
       }),
       pbtParams(),
     );
@@ -418,7 +427,7 @@ describe("buildCardGroups new fields (demo-redesign)", () => {
             const { item, index } = positions[j] as (typeof positions)[number];
             expect(card.comment).toBe(comments[index]);
             expect(card.comment).toBe(item.comment);
-            expect(card.why).toEqual(describeWhy(item));
+            expect(card.why).toEqual(describeWhy(item, answers));
             expect(card.japaneseName).toBe(YOKAI[card.comment.category].japaneseName);
           });
         }
@@ -452,7 +461,7 @@ describe("buildCardGroups new fields (demo-redesign)", () => {
     expect(now[0]?.japaneseName).toBe("目目連");
     expect(now[0]?.why).toEqual({
       case: "raised",
-      text: "You said it takes personal details and it connects to other services. That makes this urgent.",
+      text: "You said it takes personal details. You were not sure whether it connects to other services. That makes this urgent.",
     });
     expect(leave).toHaveLength(1);
     expect(leave[0]?.japaneseName).toBe("座敷わらし");

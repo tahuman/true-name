@@ -802,14 +802,23 @@ legend {
   color: var(--color-muted);
 }
 
+/* Narrow enough that the copied message wraps under the button instead of running to the page edge. */
 .copy-all {
   display: grid;
   justify-items: start;
   gap: 0.25rem;
+  max-width: min(100%, 20rem);
 }
 
 .copy-all p {
   margin: 0;
+  color: var(--color-mist);
+}
+
+/* Shown under the Banish now heading and its meaning when nothing is at Banish now. */
+#group-1-empty {
+  max-width: var(--measure);
+  margin: 0 0 0.75rem;
   color: var(--color-mist);
 }
 
@@ -1341,8 +1350,20 @@ button.toggle:hover {
   overflow-wrap: anywhere;
 }
 
+/* "step 2" in folder-answers-filled, a link to the questions. */
+#folder-result a {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* The review request keeps its own line breaks and is never broken at a hyphen
+   ("unclear-naming" stays whole). On narrow screens the box scrolls sideways instead. */
 #review-request {
   margin-bottom: 1rem;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
 }
 
 #review-copy-status {

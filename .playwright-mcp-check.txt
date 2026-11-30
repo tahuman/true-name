@@ -1,0 +1,45 @@
+bakery: True
+review: True
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.env.example
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.gitignore
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\README.md
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\server.js
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\start.bat
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\style.css
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\COMMIT_EDITMSG
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\config
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\description
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\HEAD
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\index
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\hooks\applypatch-msg.sample
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\hooks\commit-msg.sample
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\hooks\fsmonitor-watchman.sample
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\hooks\post-update.sample
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\hooks\pre-applypatch.sample
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\hooks\pre-commit.sample
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\hooks\pre-merge-commit.sample
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\hooks\pre-push.sample
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\hooks\pre-rebase.sample
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\hooks\pre-receive.sample
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\hooks\prepare-commit-msg.sample
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\hooks\push-to-checkout.sample
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\hooks\sendemail-validate.sample
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\hooks\update.sample
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\info\exclude
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\logs\HEAD
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\logs\refs\heads\master
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\objects\28\292e07fc92e4bc78871b9586e3796b25ba1f7e
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\objects\2f\9d4f46f9d322089a6b43bfb994e3151493ad6b
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\objects\3e\45cd793f7b602f6477053582615dcefe430e12
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\objects\4d\86fba33d970f7072e2e07e589a9ba0d181f151
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\objects\56\b0038470cab25d99ad0316fc04d7f61f395e49
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\objects\79\9df7e4c1b9780592e11edcb09e542c22163ed7
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\objects\7d\4c626c4b24e3aec4eb805f883cb76a887f946d
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\objects\89\85799ec88303464096a96fd9afe3d5e698c522
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\objects\d1\06d4705d9e683e9dcd4610ae6e941c95bccb17
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\objects\e4\283579adec904bbca1c2e48bcef69193f63eb5
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\objects\eb\5cddd1dcb6eadcae49f97a4bc9de352737277b
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\objects\f6\f300acd7e1a6e1b87d574844902f3618be91d8
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\objects\f7\fd2889a321b04d361dff1c24f883ec0ddd9082
+C:\Users\youta\true-name\.playwright-mcp\moonlight-bakery\.git\refs\heads\master
+ignored: .playwright-mcp

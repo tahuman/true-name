@@ -59,7 +59,7 @@ export function buildCardGroups(
             japaneseName: yokai.japaneseName,
             whatHappens: yokai.whatHappens,
             request: buildRequest(comment),
-            why: describeWhy(item),
+            why: describeWhy(item, answers),
           };
         }),
     };

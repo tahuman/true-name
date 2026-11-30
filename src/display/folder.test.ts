@@ -5,8 +5,14 @@ import type { QuestionId } from "../engine/types.js";
 import { EVIDENCE_RULES } from "../input/folder-rules.js";
 import type { Evidence, FolderScan } from "../input/folder-scan.js";
 import { pbtParams } from "../test-support/num-runs.js";
-import { buildReviewRequest, describeFolderResult, describeHints, describeLabel } from "./folder.js";
-import { REVIEW_REQUEST } from "./page-texts.js";
+import {
+  buildReviewRequest,
+  describeFolderResult,
+  describeHints,
+  describeLabel,
+  splitAnswersFilled,
+} from "./folder.js";
+import { FOLDER_TEXTS, REVIEW_REQUEST } from "./page-texts.js";
 
 // Properties 6, 7 and 10 in design.md, and examples.
 
@@ -175,7 +181,13 @@ describe("property 10: the folder result (6.1, 6.2, 6.3)", () => {
         } else {
           expect(first).toBe(`Looked at ${scan.readCount} files in ${scan.name}.`);
         }
-        const rest = lines.slice(1);
+        // With code, folder-answers-filled comes right after folder-done; without code it is not shown.
+        if (scan.hasCode) {
+          expect(lines[1]).toBe("Answers were filled in from your code. Check them in step 2.");
+        } else {
+          expect(lines).not.toContain("Answers were filled in from your code. Check them in step 2.");
+        }
+        const rest = lines.slice(scan.hasCode ? 2 : 1);
         const unreadable =
           scan.unreadableCount === 0
             ? []
@@ -211,6 +223,20 @@ describe("property 10: the folder result (6.1, 6.2, 6.3)", () => {
         evidence: { Q1: [], Q2: [], Q3: [], Q4: [], Q5: [], Q6: [] },
         answers: { Q1: "Not sure", Q2: "Not sure", Q3: "Not sure", Q4: "Not sure", Q5: "Not sure", Q6: "Not sure" },
       }),
-    ).toEqual(["Looked at 12 files in my-app.", "Your AI will follow these rules: AGENTS.md and CLAUDE.md"]);
+    ).toEqual([
+      "Looked at 12 files in my-app.",
+      "Answers were filled in from your code. Check them in step 2.",
+      "Your AI will follow these rules: AGENTS.md and CLAUDE.md",
+    ]);
+  });
+
+  it("folder-answers-filled splits around one \"step 2\" and joins back to the whole text", () => {
+    const parts = splitAnswersFilled();
+    expect(parts).toEqual({
+      before: "Answers were filled in from your code. Check them in ",
+      link: "step 2",
+      after: ".",
+    });
+    expect(`${parts.before}${parts.link}${parts.after}`).toBe(FOLDER_TEXTS.answersFilled);
   });
 });

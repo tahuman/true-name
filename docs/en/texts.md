@@ -198,6 +198,9 @@ Shown on the demo page. Words in braces are filled in by the page:
 | source-note-latest | These cards come from your latest review. Check again compares it with the one you pasted before. |
 | paste-next-hint | After your AI fixes these, ask it for a new review and paste it here. You will see which yokai are gone. To start over, reload the page. |
 | back-to-sample | Back to the sample |
+| group-1-empty | Nothing to banish now. When you have time, look at the yokai below. |
+
+`group-1-empty` is shown under the Banish now heading and its meaning when nothing is at Banish now.
 
 ## Demo page: top of the page
 Shown at the top of the demo page and next to the section headings. Words in braces are filled in by the page:
@@ -225,16 +228,27 @@ Each comment gets one of these texts, to say why it has its level. Words in brac
 - `{reasons}`: the reasons below for every question answered Yes or Not sure that raises the comment's category,
   in the order Q1 to Q6, joined with ", " and with " and " before the last one
 - `{severity}`: the comment's severity: high, medium or low
+- `{clauses}` and `{unsure-clauses}`: the reasons below for every question answered Not sure that raises the comment's category,
+  in the order Q1 to Q6, joined with ", " and with " or " before the last one
+- `{yes-clauses}`: the same as `{reasons}`, for the questions answered Yes only
+
+`{reasons}` in `why-raised` and `why-moved-up` lists questions answered Yes. When some of the raising questions
+were answered Not sure, `why-now-unsure` or `moved-up-unsure` (all Not sure) or `why-now-both` or `moved-up-both`
+(some Yes, some Not sure) is used instead.
 
 | Key | Text |
 |---|---|
 | why-heading | Why now? |
 | why-raised | You said {reasons}. That makes this urgent. |
+| why-now-unsure | You were not sure whether {clauses}. That makes this urgent. |
+| why-now-both | You said {yes-clauses}. You were not sure whether {unsure-clauses}. That makes this urgent. |
 | why-high | The AI rated it high, and it can hurt your users, your money or your app. |
 | why-capped | The AI rated this high, but it cannot hurt your users or your money, so it can wait. |
 | why-harmless-high | The AI rated this high, but it is only about how the code looks. It cannot hurt anyone. |
 | why-harmless | Only about how the code looks. It cannot hurt anyone. |
 | why-moved-up | Moved up: you said {reasons}. |
+| moved-up-unsure | Moved up: you were not sure whether {clauses}. |
+| moved-up-both | Moved up: you said {yes-clauses}, and you were not sure whether {unsure-clauses}. |
 | why-as-rated | The AI rated it {severity}. None of your answers make it more urgent. |
 | ai-high-mark | AI: HIGH |
 
@@ -319,6 +333,7 @@ Words in braces are filled in by the page:
 | folder-not-folder | Please drop a folder, not a single file. |
 | folder-done | Looked at {count} files in {name}. |
 | folder-done-one | Looked at 1 file in {name}. |
+| folder-answers-filled | Answers were filled in from your code. Check them in step 2. |
 | folder-empty | No code files were found in this folder. |
 | folder-unreadable | {count} files could not be read and were left out. |
 | folder-unreadable-one | 1 file could not be read and was left out. |
@@ -331,6 +346,7 @@ Words in braces are filled in by the page:
 
 `folder-done-one` replaces `folder-done` when 1 file was looked at, and `folder-unreadable-one` replaces
 `folder-unreadable` when 1 file could not be read. `folder-browser-note` is shown right after `folder-privacy`.
+`folder-answers-filled` follows `folder-done` (or `folder-done-one`); its words "step 2" link to the questions.
 When rule files are found, `request-rules` is added on its own line just before the last line of the review request,
 so "Output only the JSON." stays the last line.
 

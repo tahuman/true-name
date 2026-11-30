@@ -13,7 +13,12 @@ import {
   TAGLINE,
   TOP_TEXTS,
 } from "../display/page-texts.js";
-import { buildReviewRequest, describeFolderResult, describeHints } from "../display/folder.js";
+import {
+  buildReviewRequest,
+  describeFolderResult,
+  describeHints,
+  splitAnswersFilled,
+} from "../display/folder.js";
 import { checkPastedReview } from "../display/paste.js";
 import { compareBanishNow } from "../display/recheck.js";
 import { orderLeaveItBe } from "../display/rows.js";
@@ -112,6 +117,23 @@ function start(): void {
   const copyAllButton = need("#copy-all-button", HTMLButtonElement);
   const copyAllStatus = need("#copy-all-status", HTMLElement);
   const copyAllFallback = need("#copy-all-fallback", HTMLElement);
+  const reviewCopyStatus = need("#review-copy-status", HTMLElement);
+  const groupOneEmpty = need("#group-1-empty", HTMLElement);
+  groupOneEmpty.textContent = DEMO_TEXTS.group1Empty;
+
+  /**
+   * Clears every copy message ("Copied!…" and copy-failed) and hides the copy-all fallback text.
+   * Runs when the user does something else: pastes, goes back to the sample, checks again or reads a folder.
+   */
+  const clearCopyStatuses = (): void => {
+    reviewCopyStatus.textContent = "";
+    copyAllStatus.textContent = "";
+    copyAllFallback.hidden = true;
+    copyAllFallback.textContent = "";
+    for (const status of document.querySelectorAll(".copy-status")) {
+      status.textContent = "";
+    }
+  };
 
   const groupViews = new Map<Urgency, GroupView>();
   for (const urgency of URGENCIES) {
@@ -170,7 +192,7 @@ function start(): void {
   reviewCopyButton.textContent = DEMO_TEXTS.reviewCopyButton;
   wireCopyButton(
     reviewCopyButton,
-    need("#review-copy-status", HTMLElement),
+    reviewCopyStatus,
     reviewRequest,
     () => reviewRequestText,
     DEMO_TEXTS.reviewCopied,
@@ -236,6 +258,8 @@ function start(): void {
     copyAllStatus.textContent = "";
     copyAllFallback.hidden = true;
     copyAllFallback.textContent = "";
+    // With nothing at Banish now, a line under the heading and its meaning says so.
+    groupOneEmpty.hidden = banishNow.length > 0;
 
     // 5. Rows of Banish soon and Leave it be. The <details> of the groups are not replaced, so they keep their state.
     // An open group gets its rows now; a closed group gets them when it is opened.
@@ -294,6 +318,7 @@ function start(): void {
   });
 
   pasteButton.addEventListener("click", () => {
+    clearCopyStatuses();
     const check = checkPastedReview(pasteBox.value);
     if (!check.ok) {
       // A bad or empty paste changes nothing: not the page state, not the panel.
@@ -315,13 +340,16 @@ function start(): void {
   recheckButton.addEventListener("click", () => {
     // The sample compared with the after-fix sample, whatever was shown before. The last paste is kept.
     state = afterSampleRecheck(state, sample.comments, sample.afterFix);
+    clearCopyStatuses();
     pasteProblems.replaceChildren();
     redraw("comparison");
   });
 
   backButton.addEventListener("click", () => {
-    // Forgets the comparison and the last paste.
+    // Forgets the comparison and the last paste, and empties the paste box.
     state = afterBackToSample(state, sample.comments);
+    pasteBox.value = "";
+    clearCopyStatuses();
     pasteProblems.replaceChildren();
     redraw("source");
     sourceNote.focus();
@@ -345,14 +373,33 @@ function start(): void {
     // True while a folder is being read: the button is disabled and drops are ignored.
     let busy = false;
     let resultLines: readonly string[] = [];
+    // folder-answers-filled gets its "step 2" as a link to the questions; every other line is plain text.
+    const createResultLine = (line: string): HTMLParagraphElement => {
+      const paragraph = document.createElement("p");
+      if (line !== FOLDER_TEXTS.answersFilled) {
+        paragraph.textContent = line;
+        return paragraph;
+      }
+      const { before, link, after } = splitAnswersFilled();
+      const anchor = document.createElement("a");
+      anchor.href = "#questions";
+      anchor.textContent = link;
+      paragraph.append(before, anchor, after);
+      return paragraph;
+    };
     const showResult = (lines: readonly string[]): void => {
-      folderResult.replaceChildren(
-        ...lines.map((line) => {
-          const paragraph = document.createElement("p");
-          paragraph.textContent = line;
-          return paragraph;
-        }),
-      );
+      folderResult.replaceChildren(...lines.map(createResultLine));
+    };
+    // After a read the button was disabled, so the focus would be lost: it goes to the first result line
+    // (folder-done when code was found), or back to the button when there is no line.
+    const focusResult = (): void => {
+      const first = folderResult.querySelector("p");
+      if (first instanceof HTMLElement) {
+        first.tabIndex = -1;
+        first.focus();
+      } else {
+        folderButton.focus();
+      }
     };
     const setRequest = (text: string): void => {
       reviewRequestText = text;
@@ -379,6 +426,7 @@ function start(): void {
     const readFolder = async (load: () => Promise<ChosenFolder | null>): Promise<void> => {
       busy = true;
       folderButton.disabled = true;
+      clearCopyStatuses();
       showResult([FOLDER_TEXTS.reading]);
       try {
         const chosen = await load();
@@ -394,6 +442,7 @@ function start(): void {
       } finally {
         busy = false;
         folderButton.disabled = false;
+        focusResult();
       }
     };
 
