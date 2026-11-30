@@ -60,9 +60,23 @@
   /* How much of the yokai colour is mixed into a card body */
   --card-tint: 7%;
 
-  /* Widest the page content gets, and the longest a line of running text gets. */
+  /*
+    Widest the page content gets, and the longest a line of running text gets.
+    The page width is in rem, so it grows with the root font size (see html below).
+    The measure is in ch of the element that uses it, so a line holds about the same number of
+    characters at any text size.
+  */
   --page-width: 80rem;
-  --measure: 60rem;
+  --measure: 70ch;
+
+  /*
+    How much taller than 720 px the screen is, from 0 (720 px or lower) to 1rem (about 1000 px or higher).
+    The top of the page uses it to grow smoothly from its tight sizes to its full sizes:
+    calc(tight + d * var(--hero-room)), where d is the number of rem from the tight size to the full size,
+    is the tight size on short screens and the full size on tall ones.
+    So the 4 steps still fit on the first screen of a laptop, without a jump at one screen height.
+  */
+  --hero-room: clamp(0rem, (100vh - 720px) / 17.5, 1rem);
 
   --font-display: "Shojumaru", Georgia, serif;
   --font-jp: "Yuji Boku", "Yu Mincho", "Hiragino Mincho ProN", serif;
@@ -118,7 +132,14 @@
   box-sizing: border-box;
 }
 
+/*
+  The root font size grows smoothly with the screen width, and every size on the page is in rem or em,
+  so text, drawings, lanterns and spacing grow together. Body text is 1.0625rem:
+  about 16.2 px up to 1280 px wide (phones and laptops at 150 %), about 18.4 px at 1920 px,
+  and at most about 20 px (from about 2350 px). The bounds are in rem, so a larger browser font setting still counts.
+*/
 html {
+  font-size: clamp(0.95rem, 0.675rem + 0.34vw, 1.175rem);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -158,7 +179,7 @@ footer ul {
 }
 
 header {
-  padding-top: 2.5rem;
+  padding-top: calc(1rem + 1.5 * var(--hero-room));
   padding-bottom: 0.5rem;
 }
 
@@ -251,11 +272,16 @@ h4 {
   opacity: 0.85;
 }
 
+/*
+  The top of the page, down to the 4 steps, has tight sizes for short screens and full sizes for tall ones,
+  and moves between them with --hero-room (see :root). Sizes that also depend on the width take the smaller
+  of the two, so a narrow screen and a short screen both get the smaller heading.
+*/
 .title-row {
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  margin-bottom: 0.75rem;
+  margin-bottom: calc(0.4rem + 0.35 * var(--hero-room));
 }
 
 .title-row h1 {
@@ -263,7 +289,7 @@ h4 {
   min-width: 0;
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.9rem, 8.5vw, 4.5rem);
+  font-size: clamp(1.9rem, min(8.5vw, 3.25rem + 1.25 * var(--hero-room)), 4.5rem);
   font-weight: 400;
   line-height: 1.05;
   letter-spacing: 0.02em;
@@ -283,7 +309,7 @@ h4 {
 
 .title-kanji .jp {
   writing-mode: vertical-rl;
-  font-size: clamp(2.4rem, 8vw, 3.5rem);
+  font-size: clamp(2rem + 0.4 * var(--hero-room), min(8vw, 2.4rem + 1.1 * var(--hero-room)), 3.5rem);
   line-height: 1;
   letter-spacing: 0.05em;
   color: var(--color-now);
@@ -304,12 +330,12 @@ h4 {
   display: grid;
   flex: none;
   place-items: center;
-  width: clamp(2.6rem, 8vw, 3.9rem);
+  width: clamp(2.4rem + 0.2 * var(--hero-room), min(8vw, 3rem + 0.9 * var(--hero-room)), 3.9rem);
   aspect-ratio: 1;
   border: 3px solid var(--color-now);
   border-radius: 0.5rem;
   color: var(--color-now);
-  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  font-size: clamp(1.4rem + 0.2 * var(--hero-room), min(5vw, 1.8rem + 0.6 * var(--hero-room)), 2.4rem);
   line-height: 1;
   rotate: -6deg;
   box-shadow:
@@ -319,12 +345,13 @@ h4 {
 
 #tagline {
   max-width: 40rem;
-  margin-bottom: 0.4rem;
-  font-size: 1.25rem;
+  margin-bottom: calc(0.2rem + 0.2 * var(--hero-room));
+  font-size: calc(1.1rem + 0.15 * var(--hero-room));
 }
 
 #story {
   max-width: 40rem;
+  margin-bottom: calc(0.5rem + 0.5 * var(--hero-room));
   font-style: italic;
   color: var(--color-muted);
 }
@@ -335,7 +362,7 @@ h4 {
   flex-wrap: nowrap;
   align-items: flex-end;
   gap: 0.75rem clamp(0.5rem, 3vw, 1.25rem);
-  margin: 1.5rem 0 0.75rem;
+  margin: calc(0.5rem + 1 * var(--hero-room)) 0 calc(0.4rem + 0.35 * var(--hero-room));
 }
 
 .hero .counter-part {
@@ -354,12 +381,12 @@ h4 {
 }
 
 .hero .counter-number {
-  font-size: clamp(2.25rem, 12vw, 5.5rem);
+  font-size: clamp(2.25rem, min(12vw, 3.5rem + 2 * var(--hero-room)), 5.5rem);
 }
 
 .counter-part small {
   display: block;
-  margin-top: 0.25rem;
+  margin-top: calc(0.1rem + 0.15 * var(--hero-room));
   font-size: 0.875rem;
   letter-spacing: 0.03em;
   color: var(--color-muted);
@@ -373,7 +400,7 @@ h4 {
 .counter-arrow {
   align-self: center;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 8vw, 3.25rem);
+  font-size: clamp(1.75rem + 0.25 * var(--hero-room), min(8vw, 2.4rem + 0.85 * var(--hero-room)), 3.25rem);
   line-height: 1;
   color: var(--color-muted);
 }
@@ -381,7 +408,8 @@ h4 {
 /* The line the screen reader announces; it sits under the bare numbers. */
 #summary {
   max-width: 40rem;
-  padding: 0.6rem 1rem;
+  margin-bottom: calc(0.5rem + 0.5 * var(--hero-room));
+  padding: calc(0.4rem + 0.2 * var(--hero-room)) 1rem;
   border: 1px solid var(--color-line);
   border-left: 0.35rem solid var(--color-lantern);
   border-radius: 0.5rem;
@@ -395,6 +423,7 @@ h4 {
 
 #hook {
   max-width: 40rem;
+  margin-bottom: var(--hero-room);
   color: var(--color-muted);
 }
 
@@ -403,8 +432,8 @@ h4 {
 .lantern-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem 0.75rem;
-  margin-top: 1.5rem;
+  gap: calc(0.5rem + 0.5 * var(--hero-room)) calc(0.6rem + 0.15 * var(--hero-room));
+  margin-top: calc(0.6rem + 0.9 * var(--hero-room));
 }
 
 .lantern {
@@ -421,8 +450,8 @@ h4 {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 3.6rem;
-  height: 5.5rem;
+  width: calc(2.9rem + 0.7 * var(--hero-room));
+  height: calc(4rem + 1.5 * var(--hero-room));
   border: 1px solid #2a2833;
   border-radius: 46% / 32%;
   background:
@@ -437,31 +466,31 @@ h4 {
   position: absolute;
   left: 18%;
   right: 18%;
-  height: 7px;
+  height: 0.45rem;
   border: 1px solid #33313a;
   border-radius: 2px;
   background: #1b1a1f;
 }
 
 .lantern-body::before {
-  top: -5px;
+  top: -0.3rem;
 }
 
 .lantern-body::after {
-  bottom: -5px;
+  bottom: -0.3rem;
 }
 
 /* Unlit: the Japanese name is dim. It is decoration only. */
 .lantern-kanji {
   writing-mode: vertical-rl;
-  font-size: 1.3rem;
+  font-size: calc(1rem + 0.3 * var(--hero-room));
   line-height: 1;
   letter-spacing: 0.05em;
   color: #5c5866;
 }
 
 .lantern-name {
-  margin-top: 0.5rem;
+  margin-top: calc(0.3rem + 0.2 * var(--hero-room));
   font-size: 0.72rem;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -506,7 +535,7 @@ h4 {
 }
 
 #lanterns-caption {
-  margin: 0.75rem 0 0;
+  margin: calc(0.4rem + 0.35 * var(--hero-room)) 0 0;
   font-size: 0.875rem;
   color: var(--color-muted);
 }
@@ -517,14 +546,14 @@ h4 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
   gap: 0.75rem;
-  margin: 1.75rem 0 0;
+  margin: calc(0.75rem + 1 * var(--hero-room)) 0 0;
   padding: 0;
   list-style: none;
 }
 
 .steps li {
   min-width: 0;
-  padding: 0.75rem 0.9rem;
+  padding: calc(0.5rem + 0.25 * var(--hero-room)) calc(0.8rem + 0.1 * var(--hero-room));
   border: 1px solid var(--color-line);
   border-radius: 0.875rem;
   background: var(--color-surface);
@@ -535,7 +564,7 @@ h4 {
 .steps .num {
   display: block;
   margin-bottom: 0.25rem;
-  font-size: 1.6rem;
+  font-size: calc(1.3rem + 0.3 * var(--hero-room));
   line-height: 1;
   color: var(--color-now);
 }
@@ -1359,6 +1388,13 @@ button.toggle:hover {
 
 /* The review request keeps its own line breaks and is never broken at a hyphen
    ("unclear-naming" stays whole). On narrow screens the box scrolls sideways instead. */
+/* The box is as wide as its longest line, up to the page width, instead of the measure of running text:
+   in the narrow ch of its small type, the measure would make it scroll on wide screens. */
+#howto > #review-request {
+  width: fit-content;
+  max-width: 100%;
+}
+
 #review-request {
   margin-bottom: 1rem;
   white-space: pre;
@@ -1632,7 +1668,7 @@ footer li + li {
 
 @media (max-width: 40rem) {
   header {
-    padding-top: 1.5rem;
+    padding-top: calc(1rem + 0.5 * var(--hero-room));
   }
 
   .web {
@@ -1652,100 +1688,6 @@ footer li + li {
 
   #recheck {
     padding: 1rem;
-  }
-}
-
-/* ---------- Short screens (laptops) ---------- */
-
-/* On screens up to 800 px high, the top of the page is tighter, so the 4 steps fit on the first screen. */
-@media (max-height: 800px) {
-  header {
-    padding-top: 1rem;
-  }
-
-  .title-row {
-    margin-bottom: 0.4rem;
-  }
-
-  .title-row h1 {
-    font-size: clamp(1.9rem, 8.5vw, 3.25rem);
-  }
-
-  .title-kanji .jp {
-    font-size: clamp(2rem, 6vw, 2.4rem);
-  }
-
-  .seal {
-    width: clamp(2.4rem, 6vw, 3rem);
-    font-size: clamp(1.4rem, 4vw, 1.8rem);
-  }
-
-  #tagline {
-    margin-bottom: 0.2rem;
-    font-size: 1.1rem;
-  }
-
-  #story {
-    margin-bottom: 0.5rem;
-  }
-
-  .hero .counter {
-    margin: 0.5rem 0 0.4rem;
-  }
-
-  .hero .counter-number {
-    font-size: clamp(2.25rem, 12vw, 3.5rem);
-  }
-
-  .counter-arrow {
-    font-size: clamp(1.75rem, 6vw, 2.4rem);
-  }
-
-  .counter-part small {
-    margin-top: 0.1rem;
-  }
-
-  #summary {
-    margin-bottom: 0.5rem;
-    padding-block: 0.4rem;
-  }
-
-  #hook {
-    margin-bottom: 0;
-  }
-
-  .lantern-row {
-    gap: 0.5rem 0.6rem;
-    margin-top: 0.6rem;
-  }
-
-  .lantern-body {
-    width: 2.9rem;
-    height: 4rem;
-  }
-
-  .lantern-kanji {
-    font-size: 1rem;
-  }
-
-  .lantern-name {
-    margin-top: 0.3rem;
-  }
-
-  #lanterns-caption {
-    margin-top: 0.4rem;
-  }
-
-  .steps {
-    margin-top: 0.75rem;
-  }
-
-  .steps li {
-    padding: 0.5rem 0.8rem;
-  }
-
-  .steps .num {
-    font-size: 1.3rem;
   }
 }
 
