@@ -192,8 +192,12 @@ header {
   padding-bottom: 0.5rem;
 }
 
+/*
+  No bottom padding: the last part's own block margin (2.5rem) already separates main from the footer.
+  A 3rem padding here doubled the gap above the disclaimer.
+*/
 main {
-  padding-bottom: 3rem;
+  padding-bottom: 0;
 }
 
 p {
@@ -681,9 +685,13 @@ legend {
   color: var(--color-muted);
 }
 
+/* The body font, bold, with figures of one width: the display font's 0 looked like a symbol. */
 .counters .counter-number {
   display: inline;
+  font-family: var(--font-sans);
   font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .counters .level-1 {
@@ -728,6 +736,30 @@ legend {
 }
 
 .source p {
+  margin: 0;
+  color: var(--color-muted);
+}
+/* While the example is shown: where its cards come from, under results-guide. */
+#example-source-note {
+  color: var(--color-muted);
+}
+
+/*
+  Shown under the results heading until a review is shown: the dashed box of the folder drop area
+  (they share one rule, further down), with the sleeping Nurarihyon next to the text.
+*/
+.empty-art {
+  flex: none;
+}
+
+.empty-art svg {
+  display: block;
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+#results-empty-text {
+  flex: 1 1 14rem;
   margin: 0;
   color: var(--color-muted);
 }
@@ -1252,13 +1284,33 @@ button.toggle:hover {
   color: var(--color-muted);
 }
 
+/* The example, right after the folder chooser: a short line and its button side by side, wrapping when narrow. */
+#example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0;
+}
+
 #example-note {
+  margin: 0;
   color: var(--color-muted);
 }
 
 /* ---------- Awake yokai ---------- */
 
 #woke-lead {
+  color: var(--color-muted);
+}
+
+/* Shown alone (with the answers part) until an answer is chosen, or when no yokai is awake. */
+#awake-empty {
+  color: var(--color-muted);
+}
+
+/* The yokai woken only by Not sure answers, named in one line under the entries. */
+#awake-maybe-line {
   color: var(--color-muted);
 }
 
@@ -1310,18 +1362,13 @@ button.toggle:hover {
   height: 7.5rem;
 }
 
-/* A maybe-awake yokai: a fainter drawing. The text keeps its full colour. */
-.awake-entry.maybe .awake-art {
-  opacity: 0.55;
-}
-
 .awake-name {
   font-family: var(--font-display);
   font-size: 1rem;
   color: var(--c, var(--color-text));
 }
 
-/* "More urgent if found": red on an awake yokai, yellow on a maybe-awake yokai. */
+/* "More urgent if found", in red. Only yokai woken by a Yes have an entry. */
 .woke-tag {
   display: inline-block;
   padding: 0.05rem 0.45rem;
@@ -1332,17 +1379,6 @@ button.toggle:hover {
   font-size: 0.78rem;
   font-weight: 700;
   line-height: 1.4;
-}
-
-.awake-entry.maybe .woke-tag {
-  border-color: var(--color-soon);
-  color: var(--color-soon);
-}
-
-.woke-maybe {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--color-soon);
 }
 
 .awake-line {
@@ -1411,7 +1447,8 @@ details#answers {
   color: var(--color-muted);
 }
 
-.folder-drop {
+.folder-drop,
+.empty-box {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1421,6 +1458,11 @@ details#answers {
   border: 2px dashed var(--color-border);
   border-radius: 0.875rem;
   background: var(--color-surface);
+}
+
+/* The empty results box has no bottom margin of its own, so the space to the disclaimer is the page's rhythm. */
+.empty-box {
+  margin-bottom: 0;
 }
 
 .folder-drop.dragging {
@@ -1705,8 +1747,9 @@ details#answers {
 
 /* ---------- Footer ---------- */
 
+/* No top padding: the last part's 2.5rem margin is the space above the disclaimer, as between other parts. */
 footer {
-  padding-top: 1.5rem;
+  padding-top: 0;
   padding-bottom: 3rem;
   color: var(--color-muted);
 }
@@ -1739,6 +1782,81 @@ footer li + li {
   margin-top: 0.35rem;
 }
 
+/* ---------- How it works ---------- */
+
+/* The button in the title row, between the heading and the seal. */
+#how-button {
+  flex: none;
+}
+
+/*
+  The dialog looks like a card. It has no padding: its one inner box fills it, so a click on the dialog itself
+  is a click on the backdrop. The inner box scrolls when the dialog is taller than the screen.
+*/
+#how {
+  width: min(38rem, 100% - 2rem);
+  max-width: none;
+  max-height: calc(100% - 2rem);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-top: 3px solid var(--color-lantern);
+  border-radius: 0.875rem;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+#how[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A literal colour: older browsers do not pass the custom properties of :root to ::backdrop. */
+#how::backdrop {
+  background: rgb(6 6 12 / 0.8);
+}
+
+.how-body {
+  min-height: 0;
+  padding: 1.4rem 1.5rem 1.25rem;
+  overflow-y: auto;
+  overflow-wrap: break-word;
+}
+
+#how-heading {
+  margin: 0 0 1rem;
+  font-family: var(--font-sans);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+/* The heading takes the focus when the dialog opens. Its outline shows for keyboard use, not after a mouse click. */
+#how-steps {
+  margin: 0 0 1rem;
+  padding-left: 1.6rem;
+}
+
+#how-steps li + li {
+  margin-top: 0.6rem;
+}
+
+#how-steps li::marker {
+  color: var(--color-lantern);
+  font-weight: 700;
+}
+
+#how-example {
+  color: var(--color-muted);
+}
+
+.how-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
 /* ---------- Keyboard focus ---------- */
 
 :focus-visible {
@@ -1746,8 +1864,12 @@ footer li + li {
   outline-offset: 3px;
 }
 
-/* Elements the page focuses itself (the source note, the paste problem message, the check again panel). */
-[tabindex="-1"]:focus {
+/*
+  Elements the page focuses itself (the results heading, the paste problem message, the check again panel,
+  the how heading). The focus still moves for screen readers; the outline shows only when the focus is visible,
+  that is after keyboard use and not after a pointer click.
+*/
+[tabindex="-1"]:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
@@ -1799,6 +1921,33 @@ footer li + li {
 
   .mood-line {
     font-size: 0.85rem;
+  }
+  .how-body {
+    padding: 1.1rem 1rem 1rem;
+  }
+}
+
+/*
+  Below about 800 px the how button gets its own row under the title, so the heading keeps the room it had
+  without the button (with the button beside it, the heading broke into one more line up to about 725 px).
+  Only the drawing order changes: in the page (and for Tab) the button still comes after the heading.
+*/
+@media (max-width: 50rem) {
+  .title-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 0.5rem;
+  }
+  .title-row .seal {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  #how-button {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: end;
+    padding-inline: 0.9rem;
+    font-size: 0.9rem;
   }
 }
 
@@ -2181,6 +2330,18 @@ footer li + li {
   to {
     scale: 1;
     opacity: 1;
+  }
+}
+
+/* The how dialog fades in and rises a little when it opens. */
+#how[open] {
+  animation: how-open 0.2s ease-out;
+}
+
+@keyframes how-open {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
   }
 }
 

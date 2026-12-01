@@ -365,6 +365,7 @@ The `{label}` of `hint-found`. `{host}` is filled in by the page.
 ## Demo page: new flow
 Shown on the redesigned demo page. Words in braces are filled in by the page:
 - `{names}`: English names of the yokai that are still asleep, joined with ", " and with " and " before the last one
+  (in awake-maybe-line: the yokai woken only by Not sure answers, written the same way)
 - `{answers}`: the short answers below for every question that wakes this yokai and was answered Yes or Not sure,
   in the order Q1 to Q6, joined with " · ". A Not sure answer is followed by `answer-unsure-mark`.
 
@@ -376,7 +377,12 @@ Shown on the redesigned demo page. Words in braces are filled in by the page:
 | mood-2-line | Fix before more people come |
 | mood-3-line | Safe to leave |
 | nine-heading | Nine yokai hide in AI-built apps |
-| example-note | Example: Moonlight Bakery, a pre-order site an AI built from a non-programmer's request. Choose your own folder to see your app. |
+| example-note | No app at hand? Try Moonlight Bakery, a pre-order site an AI built from a non-programmer's request. |
+| example-button | Try the example: Moonlight Bakery |
+| awake-empty | Choose your app's folder, or try the example, to wake the yokai. |
+| results-empty | Your yokai appear here. Choose your folder, give the review request to your AI, and paste its answer. |
+| results-heading-example | Moonlight Bakery's yokai |
+| example-source-note | These cards come from a review an AI wrote for Moonlight Bakery. |
 | woke-heading | Yokai awake in this app |
 | woke-lead | Awake yokai become more urgent when your AI's review finds them. The review shows which ones are really there. |
 | woke-tag | More urgent if found |
@@ -384,6 +390,7 @@ Shown on the redesigned demo page. Words in braces are filled in by the page:
 | woke-your-answers | Your answers: {answers} |
 | answer-unsure-mark | (not sure) |
 | asleep-line | Still asleep: {names}. |
+| awake-maybe-line | Also awake because an answer is Not sure (Not sure counts as Yes): {names}. |
 | answers-toggle | Check or change the answers (6) |
 | answers-note | Change them if your project's rules call for it. If you change an answer, the decision is yours. |
 | results-heading | Your yokai |
@@ -414,6 +421,21 @@ Shown on the redesigned demo page. Words in braces are filled in by the page:
 | outdated-code | Outdated or forgotten code. |
 | unclear-naming | Names that tell you nothing. |
 | harmless | Harmless. Safe to ignore. |
+
+## Demo page: how it works
+Shown in a window that opens only when the user presses how-button, next to the page heading.
+The steps are shown as a numbered list. Words in quote marks are the page's own button and heading texts.
+
+| Key | Text |
+|---|---|
+| how-button | How it works |
+| how-heading | How to use True Name |
+| how-step-1 | Choose your app's folder. True Name reads it in your browser and wakes the yokai that may hide in your app. Nothing is uploaded. |
+| how-step-2 | Copy the review request and give it to your AI, for example Kiro, Cursor or Claude Code. |
+| how-step-3 | Paste your AI's answer and press "Show my yokai". Fix the Banish now yokai first: copy their requests and give them to the AI that built your app. |
+| how-step-4 | After the fixes, get a new review and paste it under "Check again" to see which yokai are gone. |
+| how-example | No folder at hand? Press "Try the example" to see Moonlight Bakery. |
+| how-close | Close |
 
 ## Decorations (Japanese)
 Shown only as decoration and hidden from screen readers.

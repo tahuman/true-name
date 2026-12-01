@@ -9,6 +9,7 @@ import {
   DEMO_TEXTS,
   FLOW_TEXTS,
   FOLDER_TEXTS,
+  HOW_TEXTS,
   RECHECK_TEXTS,
   REVIEW_REQUEST,
   STORY,
@@ -42,22 +43,28 @@ import {
   renderPasteCheck,
   renderQuestions,
   renderRecheck,
+  renderSleeping,
   setAnswers,
   updateCounters,
   wireCopyAll,
   wireCopyButton,
 } from "./render.js";
 import type { AwakeElements, RecheckView } from "./render.js";
+import { wireHowDialog } from "./how.js";
 import { reducedMotion, startEyeTracking, startFirstSight } from "./motion.js";
 import {
-  afterBackToSample,
+  afterExample,
+  afterFolder,
   afterPaste,
   afterRecheckPaste,
   afterSampleRecheck,
+  describeView,
+  fillUnanswered,
+  hasChosenAnswer,
   sourceNoteText,
   startState,
 } from "./page-state.js";
-import type { PageState } from "./page-state.js";
+import type { ChosenAnswers, PageState } from "./page-state.js";
 import { loadSamples } from "./samples.js";
 
 /** Finds an element the page needs. Throws a short developer message if it is missing. */
@@ -86,9 +93,15 @@ interface GroupView {
 
 function start(): void {
   const sample = loadSamples();
-  let answers: Answers = sample.answers;
+  // The chosen answers. The page opens with none: the example's answers come only with the example button.
+  let chosen: ChosenAnswers = {};
+  // What the engine, the why texts and the awake part get: Not sure for every unanswered question.
+  const answers = (): Answers => fillUnanswered(chosen);
   // The shown review, what the check again panel compares it with, and the last paste. Kept in memory only.
-  let state: PageState = startState(sample.comments);
+  // The page opens empty: nothing from the example is shown until the example button is pressed.
+  let state: PageState = startState();
+  // The first sight of the Banish now cards starts the first time a review is shown.
+  let firstSightStarted = false;
   // The comments that were at Banish now at the last redraw, by object identity (for the arrival effect).
   let lastBanishNow: ReadonlySet<ReviewComment> = new Set();
   // The requests of the Banish now cards as shown now. The copy-all button reads this at each click.
@@ -99,12 +112,19 @@ function start(): void {
   const questionList = need("#question-list", HTMLElement);
   const awakeElements: AwakeElements = {
     list: need("#awake-list", HTMLElement),
+    maybe: need("#awake-maybe-line", HTMLElement),
     asleep: need("#asleep-line", HTMLElement),
   };
+  const awakeView = need("#awake-view", HTMLElement);
+  const awakeEmpty = need("#awake-empty", HTMLElement);
   const resultsHeading = need("#results-heading", HTMLElement);
+  const resultsEmpty = need("#results-empty", HTMLElement);
+  const resultsView = need("#results-view", HTMLElement);
+  const checkAgainPart = need("#check-again", HTMLElement);
   const sourceBox = need("#results .source", HTMLElement);
   const sourceNote = need("#source-note", HTMLElement);
-  const backButton = need("#back-to-sample", HTMLButtonElement);
+  const exampleButton = need("#example-button", HTMLButtonElement);
+  const folderResult = need("#folder-result", HTMLElement);
   const pasteBox = need("#paste-box", HTMLTextAreaElement);
   const pasteButton = need("#paste-button", HTMLButtonElement);
   const pasteProblems = need("#paste-problems", HTMLElement);
@@ -171,6 +191,23 @@ function start(): void {
   need("#title-kanji-gloss", HTMLElement).textContent = DECORATIONS.titleKanjiGloss;
   need("#seal", HTMLElement).textContent = DECORATIONS.seal;
 
+  // How it works: opened only by its button, never at load. Its state is not saved anywhere.
+  const howButton = need("#how-button", HTMLButtonElement);
+  const howHeading = need("#how-heading", HTMLElement);
+  const howClose = need("#how-close", HTMLButtonElement);
+  howButton.textContent = HOW_TEXTS.button;
+  howHeading.textContent = HOW_TEXTS.heading;
+  need("#how-steps", HTMLElement).replaceChildren(
+    ...[HOW_TEXTS.step1, HOW_TEXTS.step2, HOW_TEXTS.step3, HOW_TEXTS.step4].map((step) => {
+      const item = document.createElement("li");
+      item.textContent = step;
+      return item;
+    }),
+  );
+  need("#how-example", HTMLElement).textContent = HOW_TEXTS.example;
+  howClose.textContent = HOW_TEXTS.close;
+  wireHowDialog({ button: howButton, dialog: need("#how", HTMLDialogElement), heading: howHeading, close: howClose });
+
   need("#moods-heading", HTMLElement).textContent = FLOW_TEXTS.moodsHeading;
   need("#moods-lead", HTMLElement).textContent = FLOW_TEXTS.moodsLead;
   renderMoods(need("#mood-list", HTMLElement));
@@ -182,11 +219,13 @@ function start(): void {
   renderNine(need("#nine-list", HTMLElement));
 
   need("#howto-heading", HTMLElement).textContent = DEMO_TEXTS.howToHeading;
-  // The example note describes the example folder, so it is shown in every state.
+  // The example note and button are shown everywhere, also where no folder can be chosen.
   need("#example-note", HTMLElement).textContent = FLOW_TEXTS.exampleNote;
+  exampleButton.textContent = FLOW_TEXTS.exampleButton;
 
   need("#woke-heading", HTMLElement).textContent = FLOW_TEXTS.wokeHeading;
   need("#woke-lead", HTMLElement).textContent = FLOW_TEXTS.wokeLead;
+  awakeEmpty.textContent = FLOW_TEXTS.awakeEmpty;
   answersToggle.textContent = FLOW_TEXTS.answersToggle;
   need("#answers-note", HTMLElement).textContent = FLOW_TEXTS.answersNote;
 
@@ -209,9 +248,13 @@ function start(): void {
   pasteButton.textContent = DEMO_TEXTS.pasteButton;
 
   resultsHeading.textContent = FLOW_TEXTS.resultsHeading;
+  // Until a review is shown: the text in the dashed box, next to the sleeping Nurarihyon (a still decoration).
+  need("#results-empty-text", HTMLElement).textContent = FLOW_TEXTS.resultsEmpty;
+  renderSleeping(need("#results-empty .empty-art", HTMLElement));
   need("#results-guide", HTMLElement).textContent = FLOW_TEXTS.resultsGuide;
+  const exampleSourceNote = need("#example-source-note", HTMLElement);
+  exampleSourceNote.textContent = FLOW_TEXTS.exampleSourceNote;
   const counterNumbers = renderCounters(need("#counters", HTMLElement));
-  backButton.textContent = DEMO_TEXTS.backToSample;
 
   need("#recheck-heading", HTMLElement).textContent = RECHECK_TEXTS.heading;
   need("#recheck-paste-label", HTMLElement).textContent = FLOW_TEXTS.recheckPasteLabel;
@@ -228,20 +271,44 @@ function start(): void {
   need("#disclaimer", HTMLElement).textContent = FLOW_TEXTS.disclaimer;
   renderAbout(need("#about-heading", HTMLElement), need("#about-list", HTMLElement));
 
-  // The questions with the example answers, and the example hints, until a folder with code is read.
-  renderQuestions(questionList, answers);
-  renderHints(questionList, describeHints({ evidence: sample.evidence }));
+  // The questions with no answer checked and no hints, until a folder is read or the example button is pressed.
+  renderQuestions(questionList, chosen);
+  renderHints(questionList, null);
   wireCopyAll(copyAllButton, copyAllStatus, copyAllFallback, () => banishNowRequests);
 
-  /** Redraws the awake entries and the asleep line for the current answers. */
+  /**
+   * The awake part: only awake-empty (and the answers part) while no answer is chosen; otherwise the awake
+   * entries and the asleep line for the chosen answers, with Not sure for every unanswered question.
+   */
   const showAwake = (): void => {
-    renderAwake(awakeElements, describeAwake(answers));
+    // awake-empty while no answer is chosen, and also when the chosen answers wake no yokai at all.
+    const view = hasChosenAnswer(chosen) ? describeAwake(answers()) : null;
+    const any = view !== null && view.awake.length > 0;
+    awakeView.hidden = !any;
+    awakeEmpty.hidden = any;
+    if (any) {
+      renderAwake(awakeElements, view);
+    } else {
+      awakeElements.list.replaceChildren();
+      awakeElements.maybe.textContent = "";
+      awakeElements.asleep.textContent = "";
+    }
   };
 
   /** Runs the engine on what is shown and redraws the results. The group elements and the questions stay. */
   function redraw(cause: RedrawCause): void {
+    // 0. What is shown for this state: the results view or only results-empty, the check again part,
+    // the sample re-check button (only while the example is shown) and the heading.
+    const view = describeView(state);
+    resultsView.hidden = !view.results;
+    resultsEmpty.hidden = view.results;
+    checkAgainPart.hidden = !view.checkAgain;
+    recheckSampleButton.hidden = !view.sampleRecheck;
+    resultsHeading.textContent = view.resultsHeading;
+    exampleSourceNote.hidden = !view.exampleNote;
+
     // 1. The groups.
-    const groups = buildCardGroups(state.comments, answers);
+    const groups = buildCardGroups(state.comments, answers());
     const banishNow = groups.find((group) => group.urgency === 1)?.cards ?? [];
 
     // 2. Level count row (a live region: only changed numbers are written) and group headings.
@@ -298,19 +365,23 @@ function start(): void {
       recheckView.tiles.replaceChildren();
     } else {
       const newlyShown = cause === "comparison";
-      renderRecheck(recheckView, compareBanishNow(state.earlier, state.comments, answers), newlyShown);
+      renderRecheck(recheckView, compareBanishNow(state.earlier, state.comments, answers()), newlyShown);
       recheckPanel.hidden = false;
       if (newlyShown) {
         recheckPanel.focus();
       }
     }
 
-    // 7. Source note and back button; their box is hidden when neither has anything to show.
+    // 7. Source note; its box is hidden when it has nothing to show.
     const note = sourceNoteText(state);
     sourceNote.textContent = note;
-    sourceNote.hidden = note === "";
-    backButton.hidden = state.source === "sample";
-    sourceBox.hidden = sourceNote.hidden && backButton.hidden;
+    sourceBox.hidden = note === "";
+
+    // 8. Motion: the first time a review is shown, the Banish now cards wait for their first sight.
+    if (view.results && !firstSightStarted && nowView !== undefined) {
+      firstSightStarted = true;
+      startFirstSight(nowView.list);
+    }
   }
 
   // One listener for all questions: the questions are never redrawn, so the focus stays put,
@@ -325,7 +396,7 @@ function start(): void {
     if (question === undefined || answer === undefined) {
       return;
     }
-    answers = { ...answers, [question]: answer };
+    chosen = { ...chosen, [question]: answer };
     showAwake();
     redraw("answers");
   });
@@ -376,31 +447,37 @@ function start(): void {
     redraw("comparison");
   });
 
-  backButton.addEventListener("click", () => {
-    // Forgets the comparison and the last paste, and empties both paste boxes.
-    state = afterBackToSample(state, sample.comments);
+  exampleButton.addEventListener("click", () => {
+    // The example's answers, hints and review. The comparison and the last paste are forgotten, both paste boxes
+    // are emptied, and the folder result goes, since the answers no longer come from the user's code.
+    chosen = sample.answers;
+    setAnswers(questionList, chosen);
+    renderHints(questionList, describeHints({ evidence: sample.evidence }));
+    folderResult.replaceChildren();
+    state = afterExample(state, sample.comments);
     pasteBox.value = "";
     recheckBox.value = "";
     clearCopyStatuses();
     clearProblems();
+    showAwake();
     redraw("source");
     resultsHeading.focus();
   });
 
   // Your app's folder: shown only where a folder can be chosen (not on phones and tablets).
+  // The example note and button outside this check stay shown everywhere.
   if (canChooseFolder()) {
-    const folderPart = need("#folder", HTMLElement);
     const folderButton = need("#folder-button", HTMLButtonElement);
     const folderInput = need("#folder-input", HTMLInputElement);
     const folderDrop = need("#folder-drop", HTMLElement);
-    const folderResult = need("#folder-result", HTMLElement);
     need("#folder-lead", HTMLElement).textContent = FOLDER_TEXTS.lead;
     need("#folder-needs-ai", HTMLElement).textContent = FOLDER_TEXTS.needsAi;
     folderButton.textContent = FOLDER_TEXTS.button;
     need("#folder-drop-text", HTMLElement).textContent = FOLDER_TEXTS.drop;
     need("#folder-privacy", HTMLElement).textContent = FOLDER_TEXTS.privacy;
     need("#folder-browser-note", HTMLElement).textContent = FOLDER_TEXTS.browserNote;
-    folderPart.hidden = false;
+    need("#folder-chooser", HTMLElement).hidden = false;
+    need("#folder-notes", HTMLElement).hidden = false;
 
     // True while a folder is being read: the button is disabled and drops are ignored.
     let busy = false;
@@ -445,21 +522,25 @@ function start(): void {
     };
 
     // The scan result replaces the earlier one. Only the answers, hints and request are kept, in memory.
-    const useFolder = (chosen: ChosenFolder): void => {
-      const scan = scanFolder(chosen.name, chosen.files);
+    // Afterwards the example is never left on screen as if it were this app: unless the user's own review is
+    // shown (or remembered), the results part and the check again part go back to empty.
+    const useFolder = (folder: ChosenFolder): void => {
+      const scan = scanFolder(folder.name, folder.files);
       resultLines = describeFolderResult(scan);
       showResult(resultLines);
-      if (!scan.hasCode) {
+      if (scan.hasCode) {
+        setRequest(buildReviewRequest(scan.ruleFiles));
+        chosen = scan.answers;
+        setAnswers(questionList, chosen);
+        renderHints(questionList, describeHints(scan));
+      } else {
         renderHints(questionList, null);
         setRequest(buildReviewRequest([]));
-        return;
       }
-      setRequest(buildReviewRequest(scan.ruleFiles));
-      answers = scan.answers;
-      setAnswers(questionList, answers);
-      renderHints(questionList, describeHints(scan));
+      const before = state;
+      state = afterFolder(state);
       showAwake();
-      redraw("answers");
+      redraw(state.comments === before.comments ? "answers" : "source");
     };
 
     const readFolder = async (load: () => Promise<ChosenFolder | null>): Promise<void> => {
@@ -521,11 +602,7 @@ function start(): void {
   showAwake();
   redraw("source");
 
-  // Motion starts after the first drawing, so the first cards are in the list that waits for its first sight.
-  const nowCards = groupViews.get(1)?.list;
-  if (nowCards !== undefined) {
-    startFirstSight(nowCards);
-  }
+  // The first sight of the Banish now cards starts in redraw, the first time a review is shown.
   startEyeTracking();
 }
 

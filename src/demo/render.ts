@@ -1,3 +1,4 @@
+import { splitAwake } from "../display/awake.js";
 import type { AwakeEntry, AwakeView } from "../display/awake.js";
 import type { Card, CardGroup } from "../display/cards.js";
 import { buildCopyAllText, describeCopyAllCopied } from "../display/copy-all.js";
@@ -196,15 +197,17 @@ export function renderNine(list: HTMLElement): void {
 /** The parts of the awake part that change with the answers. */
 export interface AwakeElements {
   readonly list: HTMLElement;
+  /** The one line naming the yokai woken only by Not sure answers. */
+  readonly maybe: HTMLElement;
   readonly asleep: HTMLElement;
 }
 
-/** Builds one awake entry: level 2 drawing (decoration), name, tag, maybe line, short line and answers line. */
+/**
+ * Builds one awake entry: level 2 drawing (decoration), name, tag, short line and answers line.
+ * Only yokai woken by a Yes get an entry, so there is no maybe styling here.
+ */
 function createAwakeEntry(entry: AwakeEntry): HTMLElement {
   const item = createBox("li", `awake-entry yokai-${entry.category}`);
-  if (entry.maybe) {
-    item.classList.add("maybe");
-  }
   const art = createBox("div", "awake-art");
   art.setAttribute("aria-hidden", "true");
   appendDrawing(art, entry.category, 2);
@@ -212,27 +215,40 @@ function createAwakeEntry(entry: AwakeEntry): HTMLElement {
   const tag = document.createElement("p");
   tag.append(createText("span", FLOW_TEXTS.wokeTag, "woke-tag"));
 
-  item.append(art, createText("p", entry.name, "awake-name"), tag);
-  if (entry.maybe) {
-    item.append(createText("p", FLOW_TEXTS.wokeMaybe, "woke-maybe"));
-  }
   item.append(
+    art,
+    createText("p", entry.name, "awake-name"),
+    tag,
     createText("p", entry.shortLine, "awake-line"),
     createText("p", entry.answersLine, "awake-answers"),
   );
   return item;
 }
 
-/** Redraws the awake entries and the asleep line from a view. The heading, lead and answers part are not touched. */
+/**
+ * Redraws the awake part from a view: entries for the yokai woken by a Yes (the list is hidden when there are none),
+ * the maybe line for the yokai woken only by Not sure (hidden when empty), and the asleep line.
+ * The heading, lead and answers part are not touched.
+ */
 export function renderAwake(elements: AwakeElements, view: AwakeView): void {
-  elements.list.replaceChildren(...view.awake.map(createAwakeEntry));
+  const split = splitAwake(view);
+  elements.list.replaceChildren(...split.entries.map(createAwakeEntry));
+  elements.list.hidden = split.entries.length === 0;
+  elements.maybe.textContent = split.maybeLine;
+  elements.maybe.hidden = split.maybeLine === "";
   elements.asleep.textContent = view.asleepLine;
+}
+
+/** The sleeping Nurarihyon of the empty results box: the level 3 drawing of the moods part, still. */
+export function renderSleeping(container: HTMLElement): void {
+  container.replaceChildren();
+  appendDrawing(container, MOODS_CATEGORY, 3);
 }
 
 // ---------- Questions ----------
 
-/** Draws the six questions into `container`, with the given answers chosen. */
-export function renderQuestions(container: HTMLElement, answers: Answers): void {
+/** Draws the six questions into `container`, with the given answers chosen; an unanswered question has none checked. */
+export function renderQuestions(container: HTMLElement, answers: Readonly<Partial<Answers>>): void {
   const fieldsets = QUESTION_IDS.map((question) => {
     const fieldset = createBox("fieldset", "question");
     fieldset.dataset.question = question;
@@ -277,8 +293,8 @@ export function renderHints(
   }
 }
 
-/** Checks the answer buttons that match `answers`, without rebuilding the questions. */
-export function setAnswers(container: HTMLElement, answers: Answers): void {
+/** Checks the answer buttons that match `answers`, without rebuilding the questions. Unanswered: none checked. */
+export function setAnswers(container: HTMLElement, answers: Readonly<Partial<Answers>>): void {
   for (const input of container.querySelectorAll("input[type=radio]")) {
     if (input instanceof HTMLInputElement) {
       const question = QUESTION_IDS.find((id) => id === input.name);

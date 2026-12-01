@@ -127,22 +127,26 @@ describe("property 2: Yes only with evidence, never No (4.1, 4.2, 4.4, 8.2)", ()
     expect(Object.values(scan([]).answers)).toEqual(Array(6).fill("Not sure"));
   });
 
-  it("the generators reach both Yes and Not sure for every question from Q1 to Q5", () => {
-    const seen = new Set<string>();
-    fc.assert(
-      fc.property(filesArb, (files) => {
-        const result = scan(files);
-        for (const question of QUESTION_IDS) {
-          seen.add(`${question} ${result.answers[question]}`);
-        }
-      }),
-      { ...pbtParams(), numRuns: Math.max(pbtParams().numRuns, 300) },
-    );
-    for (const question of ["Q1", "Q2", "Q3", "Q4", "Q5"]) {
-      expect(seen).toContain(`${question} Yes`);
-      expect(seen).toContain(`${question} Not sure`);
-    }
-  });
+  // Both answers are reached for every question from Q1 to Q5, with fixed files instead of chance.
+  // (This used to count what 300 random cases happened to give. A Q3 Yes needs a payment library in a read code
+  // file, which the generators make in about 1.2 % of cases, so about 3 runs in 100 saw no Q3 Yes and failed,
+  // for example with seed 4; Q5 failed the same way, for example with seed 94. The scanner was right.)
+  const ONE_FILE_PER_QUESTION: readonly (readonly ["Q1" | "Q2" | "Q3" | "Q4" | "Q5", FolderFile])[] = [
+    ["Q1", { path: "src/form.html", size: 30, text: '<input type="password">' }],
+    ["Q2", { path: "src/signup.html", size: 30, text: '<input type="email" name="mail">' }],
+    ["Q3", { path: "src/pay.js", size: 30, text: 'import Stripe from "stripe";' }],
+    ["Q4", { path: "src/call.js", size: 40, text: 'fetch("https://api.example.com/x")' }],
+    ["Q5", { path: "src/collect.js", size: 40, text: "import cheerio from 'cheerio';" }],
+  ];
+
+  it.each(ONE_FILE_PER_QUESTION.map(([question, file]) => [question, file] as const))(
+    "%s: one read code file with its finding gives Yes, and the files of the other questions give Not sure",
+    (question, file) => {
+      expect(scan([file]).answers[question]).toBe("Yes");
+      const others = ONE_FILE_PER_QUESTION.filter(([other]) => other !== question).map(([, otherFile]) => otherFile);
+      expect(scan(others).answers[question]).toBe("Not sure");
+    },
+  );
 });
 
 describe("property 3: Q6 is always Not sure (4.3, 8.3)", () => {

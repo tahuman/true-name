@@ -36,18 +36,23 @@ src/display/        Pure display code, no DOM, shared by the CLI and the demo pa
                       yokai-art.ts   yokai drawings as SVG text
                       japanese.ts    marks Japanese runs in a text
                       folder.ts      review request with project rules, folder result and hints
-                      awake.ts       awake and asleep yokai from the answers, with their answer and asleep lines
+                      awake.ts       awake and asleep yokai from the answers, with their answer and asleep lines,
+                                     and the split for display (Yes yokai as entries, Not sure yokai in one line)
                       awake.test.ts  examples and property tests for awake.ts
 src/demo/           Browser page code (spec 3):
                       samples.ts     loads the bakery example in samples/ (review, after-fix review, answers
                                      and folder evidence)
-                      page-state.ts  pure page state for the two paste boxes (Show my yokai and check again):
-                                     shown review, what check again compares it with, and the last paste (memory only)
+                      page-state.ts  pure page state: the empty state at load, the example button, the two paste
+                                     boxes (Show my yokai and check again) and folder reads; shown review, what check
+                                     again compares it with, the last paste (memory only), which parts are shown,
+                                     and the chosen answers (unanswered counts as Not sure)
                       copy.ts        copy to clipboard
                       render.ts      draws the three moods, the nine yokai, the awake yokai, the answers part,
                                      the count row, cards, rows, check again and problem messages
                       drawing.ts     turns yokai drawings into elements (the only DOMParser use)
                       folder.ts      lists a chosen or dropped folder and reads only the files the scanner may read
+                      how.ts         wires the How it works dialog (open, close, click outside, focus back)
+                      how.test.ts    open, close and focus checks for how.ts with fake elements
                       motion.ts      motion effects and the reduced motion check
                       main.ts        page entry point
                       style.css      page style

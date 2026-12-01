@@ -48,6 +48,7 @@
           <small id="title-kanji-gloss"></small>
         </span>
         <h1>True Name</h1>
+        <button id="how-button" type="button" aria-haspopup="dialog"></button>
         <span class="jp seal" id="seal" aria-hidden="true"></span>
       </div>
     </header>
@@ -67,24 +68,35 @@
       </section>
       <section id="howto" aria-labelledby="howto-heading">
         <h2 id="howto-heading"></h2>
-        <p id="example-note"></p>
-        <div id="folder" hidden>
-          <p id="folder-lead"></p>
-          <p id="folder-needs-ai"></p>
-          <div id="folder-drop" class="folder-drop">
-            <button id="folder-button" type="button"></button>
-            <input id="folder-input" type="file" webkitdirectory multiple hidden />
-            <p id="folder-drop-text"></p>
+        <div id="folder">
+          <div id="folder-chooser" hidden>
+            <p id="folder-lead"></p>
+            <p id="folder-needs-ai"></p>
+            <div id="folder-drop" class="folder-drop">
+              <button id="folder-button" type="button"></button>
+              <input id="folder-input" type="file" webkitdirectory multiple hidden />
+              <p id="folder-drop-text"></p>
+            </div>
           </div>
-          <p id="folder-privacy"></p>
-          <p id="folder-browser-note"></p>
+          <div id="example">
+            <p id="example-note"></p>
+            <button id="example-button" type="button"></button>
+          </div>
+          <div id="folder-notes" hidden>
+            <p id="folder-privacy"></p>
+            <p id="folder-browser-note"></p>
+          </div>
           <div id="folder-result" role="status"></div>
         </div>
         <section id="awake" aria-labelledby="woke-heading">
-          <h3 id="woke-heading"></h3>
-          <p id="woke-lead"></p>
-          <ul id="awake-list"></ul>
-          <p id="asleep-line"></p>
+          <div id="awake-view" hidden>
+            <h3 id="woke-heading"></h3>
+            <p id="woke-lead"></p>
+            <ul id="awake-list"></ul>
+            <p id="awake-maybe-line" hidden></p>
+            <p id="asleep-line"></p>
+          </div>
+          <p id="awake-empty"></p>
           <details id="answers">
             <summary id="answers-toggle"></summary>
             <p id="answers-note"></p>
@@ -115,43 +127,49 @@
       </section>
       <section id="results" aria-labelledby="results-heading">
         <h2 id="results-heading" tabindex="-1"></h2>
-        <p id="results-guide"></p>
-        <ul class="counters" id="counters" aria-live="polite" aria-atomic="true"></ul>
-        <div class="source">
-          <p id="source-note"></p>
-          <button id="back-to-sample" type="button" hidden></button>
+        <div id="results-empty" class="empty-box">
+          <div class="empty-art still" aria-hidden="true"></div>
+          <p id="results-empty-text"></p>
         </div>
-        <section id="group-1" aria-labelledby="group-1-heading">
-          <div class="group-head">
-            <div>
-              <h3 id="group-1-heading"></h3>
-              <p class="group-meaning"></p>
-            </div>
-            <div class="copy-all">
-              <button id="copy-all-button" type="button" hidden></button>
-              <p id="copy-all-status" role="status"></p>
-            </div>
+        <div id="results-view" hidden>
+          <p id="results-guide"></p>
+          <p id="example-source-note" hidden></p>
+          <ul class="counters" id="counters" aria-live="polite" aria-atomic="true"></ul>
+          <div class="source">
+            <p id="source-note"></p>
           </div>
-          <p id="group-1-empty" hidden></p>
-          <pre id="copy-all-fallback" hidden></pre>
-          <div class="cards"></div>
-        </section>
-        <details id="group-2" class="group">
-          <summary>
-            <h3 id="group-2-heading"></h3>
-            <span class="group-meaning"></span>
-          </summary>
-          <ul class="rows"></ul>
-        </details>
-        <details id="group-3" class="group">
-          <summary>
-            <h3 id="group-3-heading"></h3>
-            <span class="group-meaning"></span>
-          </summary>
-          <ul class="rows"></ul>
-        </details>
+          <section id="group-1" aria-labelledby="group-1-heading">
+            <div class="group-head">
+              <div>
+                <h3 id="group-1-heading"></h3>
+                <p class="group-meaning"></p>
+              </div>
+              <div class="copy-all">
+                <button id="copy-all-button" type="button" hidden></button>
+                <p id="copy-all-status" role="status"></p>
+              </div>
+            </div>
+            <p id="group-1-empty" hidden></p>
+            <pre id="copy-all-fallback" hidden></pre>
+            <div class="cards"></div>
+          </section>
+          <details id="group-2" class="group">
+            <summary>
+              <h3 id="group-2-heading"></h3>
+              <span class="group-meaning"></span>
+            </summary>
+            <ul class="rows"></ul>
+          </details>
+          <details id="group-3" class="group">
+            <summary>
+              <h3 id="group-3-heading"></h3>
+              <span class="group-meaning"></span>
+            </summary>
+            <ul class="rows"></ul>
+          </details>
+        </div>
       </section>
-      <section id="check-again" aria-labelledby="recheck-heading">
+      <section id="check-again" aria-labelledby="recheck-heading" hidden>
         <h2 id="recheck-heading"></h2>
         <label id="recheck-paste-label" class="paste-label" for="recheck-box"></label>
         <p id="recheck-privacy" class="paste-privacy"></p>
@@ -183,6 +201,16 @@
         <ul id="about-list"></ul>
       </section>
     </footer>
+    <dialog id="how" aria-labelledby="how-heading">
+      <div class="how-body">
+        <h2 id="how-heading" tabindex="-1"></h2>
+        <ol id="how-steps"></ol>
+        <p id="how-example"></p>
+        <div class="how-actions">
+          <button id="how-close" type="button"></button>
+        </div>
+      </div>
+    </dialog>
     <div class="scare" aria-hidden="true"></div>
   </body>
 </html>

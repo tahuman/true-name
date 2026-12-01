@@ -75,6 +75,100 @@ Made in this design:
 - **The "Check or change them" link does not change the address.** Its click handler prevents the default jump, opens the answers
   part and moves the focus to its summary, so the page never writes `#answers` into the address bar.
 
+### Change: the example only when asked (Requirements 18 and 19)
+This change replaces the earlier decisions that the page opens on the example and that "Back to the sample" exists.
+- **Four sources.** `Source` gets `"none"`: the empty state. The page opens in it. `afterExample` replaces
+  `afterBackToSample` (same rule: show the example, forget the earlier review and the last paste). `afterFolder` is new.
+- **Folder read.** With the user's own review shown (`pasted`) the state stays as it is. Otherwise the last paste is
+  shown when there is one (no comparison), and the empty state when there is none. In the page the last paste is always
+  null while the example is shown, because the example button forgets it; the rule only matters for the model.
+- **Visibility is a pure function of the state.** `describeView(state)` in `page-state.ts` says whether the results
+  view, the check again part and the sample re-check button are shown, and which results heading is used. The page
+  only applies it, so the tests can check each state without a DOM.
+- **Chosen answers can be incomplete.** The page keeps `ChosenAnswers` (`Partial<Answers>`). The engine, the why texts
+  and the awake part get `fillUnanswered(chosen)`, which uses `Not sure` for every unanswered question. This follows
+  product.md ("Not sure" counts as "Yes") and hint-none ("Answer No only if you are sure"): a review pasted without
+  answers is sorted as if every answer were Not sure, never less urgent. The radio buttons stay unchecked for
+  unanswered questions; nothing is filled in on screen.
+- **Awake part.** While no answer is chosen it shows only awake-empty and the closed answers part (the heading, lead,
+  list and asleep line are in `#awake-view`, hidden). Once any answer is chosen, it shows `describeAwake` of the filled
+  answers.
+- **Example button place.** In the folder part, right after the folder chooser (`#folder-drop`): `#example` holds
+  example-note and the button. The folder chooser and its notes are wrapped in `#folder-chooser` and
+  `#folder-notes`, which stay hidden where no folder can be chosen; `#folder` and `#example` are always shown, so
+  phones can still open the example.
+- **What the example button also clears.** Both paste boxes and problem areas (as "Back to the sample" did), and the
+  folder result, whose "Answers were filled in from your code" would no longer be true. The review request keeps the
+  line added from the user's rule files, since it is still the user's request.
+- **First sight.** `startFirstSight` starts the first time a review is shown, not at load, so the Banish now cards
+  still burst in the first time they appear.
+
+### Change: screen fixes (Requirements 20 and 21)
+- **The gap under the empty results part.** Measured at 1280×800 on the built page: 106 px from the end of
+  results-empty to the disclaimer, made of the paragraph margin of results-empty (1rem), the block margin of
+  `#results` (2.5rem, from `section { margin-block }`), the bottom padding of `main` (3rem) and the top padding of
+  `footer` (1.5rem). There is no min-height; the hidden check again part is `display: none` and adds nothing. The gap
+  between two parts elsewhere is 2.5rem (38 px), so `main`'s 3rem padding plus the footer's 1.5rem doubled it.
+  Fix: `main` gets no bottom padding and `footer` no top padding (the last section's 2.5rem margin already separates
+  them), and the empty box has no bottom margin of its own. The gap becomes 2.5rem (38 px at 1280 wide), the same as
+  between other parts; with a review shown, the check again part's own margin gives the same 2.5rem.
+- **The empty box.** `#results-empty` becomes `div.empty-box`: the dashed border, corners and surface of
+  `.folder-drop` (the two share one rule), with `div.empty-art.still[aria-hidden]` holding the level 3 drawing of
+  `vulnerability` (4.5rem wide) and `p#results-empty-text`. `renderSleeping(container)` in `render.ts` draws it with
+  the same `appendDrawing` the moods part uses. `.still` already stops every animation; the eye-tracking selector does
+  not include it.
+- **Focus outline.** `[tabindex="-1"]:focus` becomes `[tabindex="-1"]:focus-visible`. Browsers give a focus moved by
+  script the visible state only when the last input was the keyboard, so after a pointer click the heading takes the
+  focus with no outline, and after Enter or Space it shows the outline as before. The separate
+  `#how-heading:focus:not(:focus-visible)` rule is no longer needed and is removed.
+- **Count numbers.** `.counters .counter-number` gets `font-family: var(--font-sans)`, `font-weight: 700` and
+  `font-variant-numeric: tabular-nums`; colour and size stay. `.counter-number` elsewhere is unchanged.
+- **Awake split, display only.** `splitAwake(view)` in `src/display/awake.ts` returns `entries` (awake, not maybe),
+  `maybe` (awake and maybe) and `maybeLine` (awake-maybe-line with `{names}` from `joinReasons` of the English names,
+  "" when there are none). `describeAwake` and the engine do not change. The page shows awake-empty when no answer is
+  chosen or `view.awake` is empty; otherwise the entries (the list is hidden when there are none), the maybe line
+  (`p#awake-maybe-line`, hidden when ""), and the asleep line. Since entries are never maybe-awake now, the yellow
+  tag, woke-maybe and the faded drawing are removed from `render.ts` and `style.css`; woke-maybe stays in texts.md.
+- **Example source note.** `p#example-source-note` right after `#results-guide`, shown when `describeView(state)`
+  has `exampleNote: true` (the example or the after-fix example).
+- **The flaky folder test.** The test "the generators reach both Yes and Not sure for every question from Q1 to Q5"
+  asserts that 300 random cases happen to include a Yes for each question. Run over seeds 1 to 2000 with the test's own
+  generators, 65 seeds failed (3.3 %), e.g. seed 4 (no Q3 Yes) and seed 94 (no Q5 Yes). A Yes for Q3 needs a
+  payment library in a read code file, which the generators make in about 1.2 % of cases, so 300 cases miss it about
+  2.9 % of the time; Q5 about 0.4 %. The smallest failing input is no input at all: the test fails on the absence of
+  a lucky case, not on any case. The scanner is right; the test is wrong to rely on chance. Fix: keep the random runs
+  for the "Yes only with evidence" property, and check coverage with fixed files written in the test: for each of Q1
+  to Q5, one read code file whose text holds a snippet of that question gives Yes, and a folder without it gives Not
+  sure.
+
+### Addition: How it works (Requirements 16 and 17)
+- **Native modal dialog.** `button#how-button` sits in the title row between the `h1` and the seal. It opens
+  `dialog#how` with `showModal()`, so the browser makes the rest of the page inert, keeps Tab inside the dialog and
+  closes it on Esc. The dialog is placed after the footer; as a modal it is drawn in the top layer, so its place in
+  the markup does not change where it appears.
+- **Never opened by itself, nothing saved.** No code opens it at load, `index.html` has no `open` attribute on it,
+  and its state lives only in the element (no storage, no address change).
+- **Focus.** After `showModal()` the page focuses `h2#how-heading` (`tabindex="-1"`), so a screen reader starts at the
+  top of the explanation; the next Tab reaches Close. On the dialog's `close` event (Esc, Close or a click outside)
+  the focus goes back to the how button.
+- **Click outside.** The dialog has no padding; its content is one inner box (`.how-body`) that fills it and scrolls
+  when needed. A click whose target is the dialog itself is therefore on the backdrop. The dialog closes only when the
+  pointer was also pressed on the backdrop, so selecting text inside the box and releasing outside does not close it.
+  There is no `<form method="dialog">`: the page has no form (privacy test).
+- **Wiring in its own module.** `src/demo/how.ts` holds the listeners and takes its elements through small
+  structural types, so the tests run it with plain fake elements in the node environment (no DOM library is added).
+- **Look.** Like a card: `--color-surface-2`, a 1px `--color-line` border, a 3px `--color-lantern` top border and
+  0.875rem corners; a dark backdrop. All text uses `--font-sans` (also the heading, which is bold), not Shojumaru or
+  Yuji Boku. Width `min(38rem, 100% - 2rem)`, height at most the viewport minus 2rem, with the inner box scrolling.
+- **Motion.** The dialog fades in and rises 0.5rem in 0.2 s when it opens. The reduced-motion block already turns off
+  every animation, so with reduced motion it appears at once.
+- **Narrow screens.** With the button beside it, the page heading broke into one more line up to about 725 px.
+  So at `max-width: 50rem` the title row becomes a grid and the how button moves to its own row under the title,
+  on the right, with smaller padding and text. Only the drawing order changes; in the markup and for Tab the button
+  still follows the heading. The heading is then as tall as it was without the button at every width.
+- **Heading outline.** how-heading shows the focus outline of `[tabindex="-1"]:focus` when the dialog is opened from
+  the keyboard, and none after a mouse click (`#how-heading:focus:not(:focus-visible)`).
+
 ## Architecture
 ```mermaid
 flowchart LR
@@ -122,30 +216,38 @@ Dependency direction stays `demo → display → engine`, `display → input`, `
 
 ### Page order (index.html)
 ```
-header.hero        bats, web, title row (真名 + gloss, h1, 祓)                      unchanged
+header.hero        bats, web, title row (真名 + gloss, h1, button#how-button, 祓)    how button added
 main
   section#moods    h2 moods-heading, p moods-lead, ul#mood-list (3 items)          new
   section#intro    p#tagline, p#story (centred)                                      moved from header
   section#nine     h2 nine-heading, ul#nine-list (9 items)                           new
-  section#howto    h2 howto-heading, p#example-note, div#folder (spec 6, hidden
-                   where no folder can be chosen), section#awake, div#request
-    section#awake  h3 woke-heading, p#woke-lead, ul#awake-list, p#asleep-line,
+  section#howto    h2 howto-heading, div#folder, section#awake, div#request
+    div#folder     div#folder-chooser (hidden where no folder can be chosen: folder-lead,
+                   folder-needs-ai, div#folder-drop), div#example (p#example-note,
+                   button#example-button; always shown), div#folder-notes (hidden
+                   where no folder can be chosen: folder-privacy, folder-browser-note),
+                   div#folder-result                                                 changed (18.2)
+    section#awake  div#awake-view (h3 woke-heading, p#woke-lead, ul#awake-list,
+                   p#asleep-line; hidden while no answer is chosen), p#awake-empty,
                    details#answers > summary#answers-toggle, p#answers-note,
-                   div#question-list                                                 new
+                   div#question-list                                                 changed (18.1)
     div#request    p#howto-lead, pre#review-request, button#review-copy-button,
                    p#review-copy-status, label#paste-label, p#paste-privacy,
                    textarea#paste-box, button#paste-button, div#paste-problems      moved, sample button removed
-  section#results  h2#results-heading (tabindex -1), p#results-guide, ul#counters
-                   (aria-live polite, aria-atomic true), div.source (p#source-note,
-                   button#back-to-sample), section#group-1 (h3), details#group-2
-                   (h3), details#group-3 (h3)                                        changed
-  section#check-again  h2#recheck-heading, label#recheck-paste-label,
+  section#results  h2#results-heading (tabindex -1), p#results-empty, div#results-view
+                   (hidden in the empty state: p#results-guide, ul#counters
+                   (aria-live polite, aria-atomic true), div.source (p#source-note),
+                   section#group-1 (h3), details#group-2 (h3), details#group-3 (h3))  changed (18.1)
+  section#check-again  (hidden in the empty state) h2#recheck-heading, label#recheck-paste-label,
                    p#recheck-privacy, textarea#recheck-box, div.paste-actions
                    (button#recheck-button, button#recheck-sample-button),
                    div#recheck-problems, div#recheck (tabindex -1, hidden,
                    role group, aria-labelledby recheck-summary: p#recheck-summary,
                    ul#recheck-tiles, p#recheck-note)                                 new part, panel moved
 footer             p#disclaimer, section#about (unchanged)
+dialog#how         aria-labelledby how-heading: div.how-body > h2#how-heading (tabindex -1),
+                   ol#how-steps (4 li), p#how-example, div.how-actions >
+                   button#how-close                                                  new, closed
 div.scare          unchanged
 ```
 
@@ -241,6 +343,46 @@ Transitions (all return a new frozen state and keep comment lists by identity):
 `sourceNoteText(s)`: "" unless `source` is pasted; pasted-note when `earlierSource` is not `"pasted"`;
 source-note-latest when `earlierSource` is `"pasted"`.
 
+**Changed by Requirement 18.** `Source` is `"none" | "sample" | "after-fix" | "pasted"`, and the table becomes
+(`EMPTY` is one frozen empty list):
+
+| Action | source | comments | earlier | earlierSource | lastPaste |
+|---|---|---|---|---|---|
+| `startState()` | none | EMPTY | null | null | null |
+| `afterExample(s, example)` (example button) | sample | example | null | null | null |
+| `afterPaste(s, pasted)` (Show my yokai) | pasted | pasted | null | null | pasted |
+| `afterRecheckPaste(s, pasted)` with `s.lastPaste` | pasted | pasted | `s.lastPaste` | pasted | pasted |
+| `afterRecheckPaste(s, pasted)` without it, `s.source` not none | pasted | pasted | `s.comments` | `s.source` | pasted |
+| `afterRecheckPaste(s, pasted)` without it, `s.source` none | pasted | pasted | null | null | pasted |
+| `afterSampleRecheck(s, example, afterFix)` | after-fix | afterFix | example | sample | `s.lastPaste` |
+| `afterFolder(s)`, `s.source` pasted | (all fields of `s`, in a new frozen object) | | | | |
+| `afterFolder(s)`, otherwise, with `s.lastPaste` | pasted | `s.lastPaste` | null | null | `s.lastPaste` |
+| `afterFolder(s)`, otherwise, without it | none | EMPTY | null | null | null |
+
+The third `afterRecheckPaste` row cannot happen on the page (the check again part is hidden in the empty state); it
+keeps the function total without comparing with an empty list.
+
+```ts
+export interface PageView {
+  /** The results view (guide, count row, source note, groups); false shows only the heading and results-empty. */
+  readonly results: boolean;
+  /** The whole check again part. */
+  readonly checkAgain: boolean;
+  /** The sample re-check button: only while the example (or the after-fix example) is shown. */
+  readonly sampleRecheck: boolean;
+  /** results-heading-example while the example is shown, results-heading otherwise. */
+  readonly resultsHeading: string;
+}
+export function describeView(state: PageState): PageView;
+
+/** The chosen answers; a question with no key is unanswered. */
+export type ChosenAnswers = Readonly<Partial<Answers>>;
+/** Not sure for every unanswered question. */
+export function fillUnanswered(chosen: ChosenAnswers): Answers;
+/** True when at least one question has a chosen answer. */
+export function hasChosenAnswer(chosen: ChosenAnswers): boolean;
+```
+
 ### New texts (`src/display/page-texts.ts`)
 From the new section "Demo page: new flow" of docs/en/texts.md, word for word:
 ```ts
@@ -329,6 +471,80 @@ file name or folder name (tech.md).
 Removed from `page-texts.ts`: `HOOK`, `HOOK_TEXTS`, `TOP_TEXTS`, `DECORATIONS.stepNumbers`, and from `DEMO_TEXTS`
 the entries `sampleNote`, `summary`, `summaryOne`, `questionsHeading`, `questionsNote` and `pasteNextHint`.
 Their rows stay in docs/en/texts.md unchanged (1.4).
+
+### Texts added and changed by Requirement 18
+`FLOW_TEXTS` gets `exampleButton`, `awakeEmpty`, `resultsEmpty` and `resultsHeadingExample`, and `exampleNote` gets
+the new text; `FLOW_KEYS` maps them to example-button, awake-empty, results-empty and results-heading-example (25 keys).
+`HOW_TEXTS.example` gets the new how-example text. `DEMO_TEXTS.backToSample` is removed; back-to-sample stays in the
+"Demo page" table of texts.md and joins the removed texts of the texts test. Rows changed or added in texts.md, given
+by the user:
+
+| Key | Text |
+|---|---|
+| example-note | No app at hand? Try Moonlight Bakery, a pre-order site an AI built from a non-programmer's request. |
+| example-button | Try the example: Moonlight Bakery |
+| awake-empty | Choose your app's folder, or try the example, to wake the yokai. |
+| results-empty | Your yokai appear here. Choose your folder, give the review request to your AI, and paste its answer. |
+| results-heading-example | Moonlight Bakery's yokai |
+| how-example | No folder at hand? Press "Try the example" to see Moonlight Bakery. |
+
+how-example's "Try the example" is the start of example-button; the texts test checks that.
+
+### Texts added by Requirement 20
+`FLOW_TEXTS` gets `awakeMaybeLine` and `exampleSourceNote` (27 keys in `FLOW_KEYS`). Rows added to the table of
+"Demo page: new flow", given by the user, after asleep-line and after results-heading-example:
+
+| Key | Text |
+|---|---|
+| awake-maybe-line | Also awake because an answer is Not sure (Not sure counts as Yes): {names}. |
+| example-source-note | These cards come from a review an AI wrote for Moonlight Bakery. |
+
+The placeholder note of the section gets one line for `{names}` in awake-maybe-line (written like the asleep line).
+
+```ts
+/** The awake part split for display (Requirement 20.4). */
+export interface AwakeSplit {
+  /** Awake yokai with at least one waking question answered Yes, in yokai order: shown as entries. */
+  readonly entries: readonly AwakeEntry[];
+  /** Awake yokai whose waking questions are all Not sure, in yokai order. */
+  readonly maybe: readonly AwakeEntry[];
+  /** awake-maybe-line with {names}; "" when `maybe` is empty. */
+  readonly maybeLine: string;
+}
+export function splitAwake(view: AwakeView): AwakeSplit;
+```
+`PageView` gets `exampleNote: boolean` (true for the example and the after-fix example).
+
+### How texts (`src/display/page-texts.ts`)
+```ts
+// From docs/en/texts.md, section "Demo page: how it works".
+export const HOW_TEXTS = {
+  button, heading, step1, step2, step3, step4, example, close,
+} as const;
+```
+`HOW_KEYS` in `src/display/texts.test.ts` maps them to how-button, how-heading, how-step-1 to how-step-4,
+how-example and how-close.
+
+### Section added to docs/en/texts.md for How it works
+The texts were given by the user; the two lines under the heading only say where they are shown. The section goes
+after "Demo page: new flow" and before "Decorations (Japanese)":
+````markdown
+## Demo page: how it works
+Shown in a window that opens only when the user presses how-button, next to the page heading.
+The steps are shown as a numbered list. Words in quote marks are the page's own button and heading texts.
+
+| Key | Text |
+|---|---|
+| how-button | How it works |
+| how-heading | How to use True Name |
+| how-step-1 | Choose your app's folder. True Name reads it in your browser and wakes the yokai that may hide in your app. Nothing is uploaded. |
+| how-step-2 | Copy the review request and give it to your AI, for example Kiro, Cursor or Claude Code. |
+| how-step-3 | Paste your AI's answer and press "Show my yokai". Fix the Banish now yokai first: copy their requests and give them to the AI that built your app. |
+| how-step-4 | After the fixes, get a new review and paste it under "Check again" to see which yokai are gone. |
+| how-example | No folder at hand? The page starts with an example app, Moonlight Bakery. |
+| how-close | Close |
+````
+how-heading and how-step-1 contain the tool name; like the disclaimer they are screen texts, never identifiers.
 
 ## Components and Interfaces
 
@@ -459,6 +675,54 @@ Wiring only; the logic lives in the pure modules.
 - Every copy status is cleared on these actions, as today.
 - `startFirstSight(groupViews.get(1).list)` and `startEyeTracking()` after the first drawing, as today.
 
+### `src/demo/how.ts` (new)
+```ts
+/** What the wiring needs from an element: listeners whose event has a target. */
+export interface Listens {
+  addEventListener(type: string, listener: (event: { readonly target: unknown }) => void): void;
+}
+export interface Focusable {
+  focus(): void;
+}
+export interface DialogLike extends Listens {
+  readonly open: boolean;
+  showModal(): void;
+  close(): void;
+}
+export interface HowParts {
+  readonly button: Listens & Focusable;
+  readonly dialog: DialogLike;
+  readonly heading: Focusable;
+  readonly close: Listens;
+}
+
+/** Wires the how dialog: the button opens it and focuses the heading; Close and a click outside close it;
+ *  on every close (also Esc) the focus goes back to the button. Saves nothing. */
+export function wireHowDialog(parts: HowParts): void;
+```
+Listeners: button `click` → `if (!dialog.open) { dialog.showModal(); heading.focus(); }`; close `click` →
+`dialog.close()`; dialog `pointerdown` → remember whether its target is the dialog; dialog `click` → close when the
+target is the dialog and the press was on the dialog too; dialog `close` → `button.focus()`. The browser's own Esc
+handling fires `close`, so Esc needs no listener.
+
+### `src/demo/main.ts` (changed by Requirement 18)
+- Start: `chosen = {}`, `state = startState()`, `renderQuestions` with nothing checked, `renderHints(null)`, the folder
+  chooser and notes shown only where a folder can be chosen, `#example` always.
+- `answers()` is `fillUnanswered(chosen)`; it feeds `buildCardGroups`, `compareBanishNow` and `describeAwake`.
+- `showAwake()`: `#awake-view` and `#awake-empty` follow `hasChosenAnswer(chosen)`.
+- `redraw` applies `describeView(state)`: `#results-view.hidden`, `#results-empty.hidden`, `#check-again.hidden`,
+  `#recheck-sample-button.hidden` and the heading text. The first time `results` is true, `startFirstSight` runs.
+- Example button: `chosen = sample.answers`, `setAnswers`, the example hints, empty folder result, `showAwake()`,
+  `state = afterExample(...)`, both paste boxes and problem areas emptied, copy statuses cleared, `redraw("source")`,
+  focus on `#results-heading`.
+- Folder read (with or without code): `state = afterFolder(state)` after the answers and hints of spec 6, then
+  `showAwake()` and `redraw("source")`.
+- The back-to-sample button and its handler are removed.
+
+### `src/demo/main.ts` (how dialog)
+Sets the how texts with `textContent` (the four steps as `li` items in `#how-steps`) and calls `wireHowDialog` with
+`#how-button`, `#how`, `#how-heading` and `#how-close`.
+
 ### `index.html` (changed)
 As in "Page order". Both textareas have `autocomplete="off"`, `spellcheck="false"`, `autocapitalize="off"`, and
 `aria-describedby` pointing at their privacy line (`#paste-privacy`, `#recheck-privacy`). `<h1>`, `<title>` and the
@@ -483,6 +747,14 @@ New or changed rules (existing colour properties only):
 | Footer | `#disclaimer`: `--color-muted` on `--color-bg`, max-width as footer text |
 | Motion | `.card .art, .mood-1 .mood-art { animation: glow ... }`; `.card .art svg, .mood-1 .mood-art svg { animation: tremble ..., lunge ... }`; `.card .wisp, .mood-1 .wisp { animation-duration: 1.4s }`; `.still svg, .still svg * { animation: none; }`; `.awake-art svg *:not(.wisp) { animation: none; }` |
 
+How dialog rules: `#how-button` (`flex: none`; at `max-width: 50rem` the title row is a grid and the button takes a
+second row, with smaller padding and font size); `#how-heading:focus:not(:focus-visible)` (no outline); `#how` (no
+padding, `--color-surface-2`, `--color-text`, `--font-sans`, borders and corners as in "Addition: How it works",
+width `min(38rem, 100% - 2rem)`, `max-height: calc(100% - 2rem)`, `overflow: hidden`); `#how[open]` (flex column,
+animation `how-open` 0.2 s); `#how::backdrop` (a dark literal colour, since older browsers do not pass custom
+properties to `::backdrop`); `.how-body` (padding, `overflow-y: auto`); `#how-heading` (`--font-sans`, bold);
+`#how-steps li::marker` (`--color-lantern`, bold); `#how-example` (`--color-muted`); `.how-actions` (Close on the right).
+
 The reduced-motion block stays and still turns off every animation and transition. Nothing new flashes: the only
 flickering element (`.yk-bolt`, one change per 1.2 s) is unchanged.
 
@@ -506,6 +778,8 @@ See Testing strategy (texts) and the task list. docs/en/texts.md gets the sectio
 - Drawings: a drawing that cannot be parsed leaves its place empty (`createDrawing` returns null), as today; the
   names and lines are still shown.
 - Copying: unchanged (copy-failed and selection).
+- How dialog: a missing element throws the developer message of `need()`, as for every other part. Pressing the how
+  button while the dialog is open does nothing (it cannot be pressed then, since the page behind is inert).
 
 ## Correctness properties
 *A property is a characteristic or behavior that should hold true across all valid executions of a system-essentially,
@@ -514,7 +788,8 @@ specifications and machine-verifiable correctness guarantees.*
 
 Property-based tests fit the pure parts of this spec: `src/display/awake.ts`, the page state in
 `src/demo/page-state.ts` and the example evidence reader in `src/demo/samples.ts`. The page layout, motion and focus
-are checked with examples and the Playwright check. Redundant candidates were merged: the always-asleep categories
+are checked with examples and the Playwright check; so is the how dialog, whose few states (closed, open) have no
+input space worth generating. Redundant candidates were merged: the always-asleep categories
 follow from property 2's model but are kept as their own property because 15.3 asks for it; purity (5.7) is part of
 property 6.
 
@@ -571,6 +846,15 @@ In every state, the source note is "" unless the shown review is a paste, source
 was a paste, and pasted-note otherwise. Every state is a new frozen object and no input list is changed.
 
 **Validates: Requirements 7.3, 8.4, 9.2, 9.4**
+
+*Changed by Requirement 18:* the sequence starts from the empty state and its actions are the example button, Show my
+yokai, check again, sample re-check and folder read. After the example button the state is the example with nothing
+remembered; after a folder read the state is unchanged when the shown review is a paste, otherwise the last paste is
+shown with no comparison, or the empty state when there is none. In every state `describeView` shows the results view
+and the check again part exactly when the source is not none, the sample re-check button exactly when the example or
+the after-fix example is shown, and results-heading-example exactly then.
+
+**Validates: Requirements 18.3, 18.4, 18.5, 18.8, 19.2**
 
 ### Property 8: Example evidence round trip and rejection
 For any evidence record with keys Q1 to Q5 and lists of items with a known kind and text `name` and `file`,
@@ -654,6 +938,23 @@ Tools: vitest and fast-check, with `pbtParams()` from `src/test-support/num-runs
     and a `<label for="recheck-box">` (13.4); `#folder-result`, `#review-copy-status` and `#copy-all-status` keep
     `role="status"` (13.3);
   - style.css has the `.still` and `.awake-art` motion rules and the nine part media queries at 40rem and 21rem (3.3, 12.2, 12.3).
+- How it works (Requirement 17):
+  - `src/display/texts.test.ts`: `describeKeyTable("how it works texts", "Demo page: how it works", HOW_TEXTS, HOW_KEYS)`;
+    the section comes right after "Demo page: new flow" and right before "Decorations (Japanese)" (the new flow
+    check then expects "Demo page: how it works" after it); how-step-3 contains `"Show my yokai"` (from
+    `DEMO_TEXTS.pasteButton`) and the level 1 urgency label, and how-step-4 contains `"Check again"` (from
+    `RECHECK_TEXTS.heading`, equal to `FLOW_TEXTS.recheckButton`) (16.7).
+  - `src/demo/layout.test.ts`: `#how-button` is a `button` inside the title row, after the `h1` and before the seal;
+    `#how` is a `dialog` without `open`, with `aria-labelledby="how-heading"`; `#how-heading` is an `h2` with
+    `tabindex="-1"`; `#how-steps` is an `ol`; `#how-close` is a `button`; the dialog follows the footer.
+  - `src/demo/how.test.ts` (new): fake elements that record listeners and focus; the dialog starts closed and
+    `wireHowDialog` does not open it; a click on the button opens it once (`showModal` called) and focuses the
+    heading; Close closes it; a press and click on the dialog itself closes it; a press inside then a click on the
+    dialog does not; a click inside the box does not; every close (also the browser's Esc close, simulated by
+    `close()`) focuses the button; a second open works the same way.
+  - `src/demo/contrast.test.ts`: block "how dialog" with the pairs text on surface-2 (heading, steps), lantern on
+    surface-2 (step numbers, Close), muted on surface-2 (how-example), lantern on bg (how button), each at 4.5:1.
+  - `src/demo/privacy.test.ts`: unchanged; it scans `how.ts` too.
 - `src/demo/privacy.test.ts`: unchanged; it lists `src/demo/` and `src/display/` and so scans `awake.ts`; its textarea
   check covers both boxes (14.5).
 - `src/demo/motion.test.ts`, `src/demo/folder.test.ts`, `src/display/folder.test.ts` and all engine, input and CLI
@@ -689,3 +990,73 @@ true_name finds the name only in the allowed places (14.7).
 9. Check with the network list that no request was made after loading, and that the console is empty (14.5).
 10. Save all screenshots outside the repository (for example `~\new-flow-shots\`), then stop the
     preview server.
+
+### Tests for the example only when asked (Requirement 19)
+- `src/demo/page-state.test.ts` (rewritten): examples for each state of 19.1 with `describeView` (opened: no
+  results, no check again, heading results-heading; example: all shown with the sample re-check button and
+  results-heading-example; folder read without a paste: empty again, also from the example and from the after-fix
+  example; paste: results-heading, check again, no sample re-check button; check again: comparison with the paste),
+  `fillUnanswered` and `hasChosenAnswer`; property 7 rewritten with the actions example, paste, check again, sample
+  re-check and folder, against a model with the empty state; the start state is the empty state.
+- `src/demo/samples.test.ts`: the example counts stay 15 comments, 4, 8 and 3 (8.5) and are now named as what the
+  example button shows.
+- `src/display/texts.test.ts`: the 25 keys of the new flow table; how-example contains `"Try the example"`, the start of
+  example-button; back-to-sample is in the removed texts and not in `DEMO_TEXTS`.
+- `src/demo/layout.test.ts`: the new order (`#folder` before `#example-note`, `#example-note` and `#example-button`
+  right after `#folder-drop` inside `#folder`); `#awake-empty`, `#awake-view`, `#results-empty`, `#results-view`;
+  `#check-again`, `#awake-view` and `#results-view` hold `hidden` in index.html so nothing flashes before the script
+  runs; no `back-to-sample`; `#answers` closed and no radio is `checked` in index.html.
+- `src/demo/contrast.test.ts`: example-note moves to the chain `#example-note`, `#example`, `#folder`, `#howto`
+  (muted on bg); new rows for awake-empty and results-empty (muted on bg).
+- `src/demo/privacy.test.ts`: unchanged; passes over every page file.
+
+### Tests for the screen fixes (Requirement 21)
+- `src/display/awake.test.ts`: property 9 (below) and examples: the example answers give entries Mokumokuren,
+  Nurarihyon, Amanojaku and Rokurokubi and the maybe line "Also awake because an answer is Not sure (Not sure counts as
+  Yes): Gaki and Nurikabe."; all Not sure gives no entries and all six wakeable names in the line; all No gives no
+  awake yokai.
+- `src/demo/page-state.test.ts`: `exampleNote` in every expected view.
+- `src/display/texts.test.ts`: the two new keys.
+- `src/demo/layout.test.ts`: `#results-empty` is a `div` with class `empty-box` holding `.empty-art.still` with
+  `aria-hidden="true"` and `#results-empty-text`; `#awake-maybe-line` between `#awake-list` and `#asleep-line`;
+  `#example-source-note` right after `#results-guide`, hidden in the markup; style.css: `.empty-box` shares the rule
+  of `.folder-drop` (dashed border); no `[tabindex="-1"]:focus` rule without `-visible`; `.counters .counter-number`
+  uses `--font-sans`, bold, `tabular-nums`; `main` has no bottom padding; no rule for `.awake-entry.maybe` or
+  `.woke-maybe`.
+- `src/demo/contrast.test.ts`: results-empty text (muted on surface), the maybe line and example-source-note (muted on
+  bg); the count numbers keep now, soon and leave on surface-2 (the existing rows); the rows of the yellow tag and
+  woke-maybe and the "faded part" test are removed.
+- `src/input/folder-scan.test.ts`: the coverage test is replaced by fixed examples (one per question) as in
+  "Change: screen fixes".
+
+### Property 9: The awake split shows Yes yokai as entries and Not sure yokai in one line
+For any answers, with `view = describeAwake(answers)` and `split = splitAwake(view)`: `split.entries` holds exactly the
+awake entries with `maybe` false and `split.maybe` exactly those with `maybe` true, both in yokai order; together they
+are `view.awake`; `split.maybeLine` is "" exactly when `split.maybe` is empty, and otherwise equals awake-maybe-line
+with `{names}` replaced by `joinReasons` of the names in `split.maybe`, with no `{` or `}` left.
+
+**Validates: Requirements 20.4, 20.5, 21.1**
+
+### Final check for the screen fixes (Playwright MCP, built page)
+The steps of "Final check for the example only when asked" at 1280×800 with the screenshots flow-1 to flow-6, plus:
+the gap between the empty results part and the disclaimer; after a pointer click on the example button, the results
+heading has the focus and its outline style is `none`; after Tab to the example button and Enter, the outline is drawn.
+
+### Final check for the example only when asked (Playwright MCP, built page)
+Build, preview in the background, then: open the page; press the example button; set a small folder of the user's own
+(not moonlight-bakery) on `#folder-input`; paste a review into the Step 1 box and press Show my yokai; paste another
+into the check again box and press Check again; press the example button. Save a screenshot of each step outside the
+repository, report what is shown and hidden at each step, check that no request was made after loading and that
+storage is empty, then stop the preview server.
+
+### Final check for How it works (Playwright MCP, built page)
+1. Build, start the preview in the background, open http://localhost:4173/.
+2. Check the dialog is closed after loading.
+3. With the keyboard only: press Tab until the how button has the focus, press Enter; report the focused element
+   (how-heading); press Tab (Close); press Esc; report the focus (the how button). Open again with Enter, Tab to
+   Close, press Enter; report the focus again.
+4. Click outside the box and check the dialog closes.
+5. At 1920×1200, 1280×800 and 390×844, open the dialog and save a screenshot; at 390 and 320 wide check
+   `document.documentElement.scrollWidth <= window.innerWidth` with the dialog open and closed.
+6. With reduced motion emulated, check the dialog's computed `animation-name` is `none`.
+7. Save the screenshots outside the repository (for example `~\how-shots\`), then stop the preview server.

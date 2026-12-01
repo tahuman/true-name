@@ -62,9 +62,24 @@ function ruleBodies(source: string, selector: string): string[] {
 }
 
 describe("index.html: order of the parts (1.1)", () => {
-  // From the top: title row, moods, introduction, nine yokai, Step 1 (example note, folder, awake yokai, request),
-  // results, check again, footer.
-  const order = ["moods", "intro", "nine", "howto", "example-note", "folder", "awake", "request", "results", "check-again"];
+  // From the top: title row, moods, introduction, nine yokai, Step 1 (folder with the example right after the
+  // folder chooser, awake yokai, request), results, check again, footer.
+  const order = [
+    "moods",
+    "intro",
+    "nine",
+    "howto",
+    "folder",
+    "folder-drop",
+    "example-note",
+    "example-button",
+    "folder-privacy",
+    "folder-result",
+    "awake",
+    "request",
+    "results",
+    "check-again",
+  ];
 
   it("has the title row with the page heading before every part", () => {
     const titleRow = html.indexOf('class="title-row"');
@@ -85,8 +100,8 @@ describe("index.html: order of the parts (1.1)", () => {
     expect(positionOf("about")).toBeGreaterThan(positionOf("disclaimer"));
   });
 
-  it("keeps #example-note, #folder, #awake and #request inside #howto, before #results", () => {
-    for (const id of ["example-note", "folder", "awake", "request"]) {
+  it("keeps #folder (with #example-note), #awake and #request inside #howto, before #results", () => {
+    for (const id of ["folder", "example-note", "awake", "request"]) {
       expect(positionOf(id), id).toBeGreaterThan(positionOf("howto"));
       expect(positionOf(id), id).toBeLessThan(positionOf("results"));
     }
@@ -102,6 +117,120 @@ describe("index.html: order of the parts (1.1)", () => {
   it("has every id only once", () => {
     const repeated = allIds.filter((id, index) => allIds.indexOf(id) !== index);
     expect(repeated).toEqual([]);
+  });
+});
+
+describe("index.html: the example only when asked (18.1, 18.2, 18.6, 19.1, 19.4)", () => {
+  /** The markup from the opening tag of the element with this id up to the next opening tag of `nextId`. */
+  const between = (id: string, nextId: string): string => html.slice(positionOf(id), positionOf(nextId));
+
+  it("18.2: #example holds #example-note and then #example-button, right after the folder chooser", () => {
+    expect(tagName("example")).toBe("div");
+    expect(tagName("example-button")).toBe("button");
+    expect(openingTag("example-button")).toMatch(/\stype="button"/);
+    expect(positionOf("example")).toBeGreaterThan(html.indexOf("</div>", positionOf("folder-drop")));
+    expect(between("example", "folder-notes")).toContain('id="example-note"');
+    expect(between("example", "folder-notes")).toContain('id="example-button"');
+    expect(positionOf("example-button")).toBeGreaterThan(positionOf("example-note"));
+  });
+
+  it("4.2: the folder chooser and its notes can be hidden apart from the example, which is never hidden", () => {
+    expect(openingTag("folder")).not.toMatch(/\shidden\b/);
+    expect(openingTag("example")).not.toMatch(/\shidden\b/);
+    expect(openingTag("folder-chooser")).toMatch(/\shidden\b/);
+    expect(openingTag("folder-notes")).toMatch(/\shidden\b/);
+    expect(between("folder-chooser", "example")).toContain('id="folder-drop"');
+    expect(between("folder-chooser", "example")).toContain('id="folder-button"');
+    expect(between("folder-notes", "folder-result")).toContain('id="folder-privacy"');
+  });
+
+  it("18.1: the awake view, the results view and the check again part start hidden, so nothing of the example shows", () => {
+    for (const id of ["awake-view", "results-view", "check-again"]) {
+      expect(openingTag(id), id).toMatch(/\shidden\b/);
+    }
+    expect(openingTag("awake-empty")).not.toMatch(/\shidden\b/);
+    expect(openingTag("results-empty")).not.toMatch(/\shidden\b/);
+  });
+
+  it("18.1: the awake view holds the heading, lead, list and asleep line; awake-empty and the answers part follow it", () => {
+    const inside = between("awake-view", "awake-empty");
+    for (const id of ["woke-heading", "woke-lead", "awake-list", "asleep-line"]) {
+      expect(inside, id).toContain(`id="${id}"`);
+    }
+    expect(positionOf("answers")).toBeGreaterThan(positionOf("awake-empty"));
+  });
+
+  it("18.1: results-empty comes right after the results heading, and the results view holds everything else", () => {
+    expect(positionOf("results-empty")).toBeGreaterThan(positionOf("results-heading"));
+    expect(positionOf("results-view")).toBeGreaterThan(positionOf("results-empty"));
+    const inside = between("results-view", "check-again");
+    for (const id of ["results-guide", "counters", "source-note", "group-1", "group-2", "group-3"]) {
+      expect(inside, id).toContain(`id="${id}"`);
+    }
+  });
+
+  it("18.6: there is no back-to-sample button", () => {
+    expect(allIds).not.toContain("back-to-sample");
+  });
+
+  it("18.1: no answer is checked in the markup", () => {
+    expect(html).not.toMatch(/\schecked\b/);
+  });
+});
+
+describe("screen fixes (20.1, 20.2, 20.3, 20.4, 20.6, 20.7, 21.2)", () => {
+  it("20.2: #results-empty is the dashed box with a still, hidden-from-readers drawing and the text", () => {
+    const tag = openingTag("results-empty");
+    expect(tagName("results-empty")).toBe("div");
+    expect(tag).toMatch(/\sclass="empty-box"/);
+    const inside = html.slice(positionOf("results-empty"), positionOf("results-view"));
+    expect(inside).toMatch(/<div class="empty-art still" aria-hidden="true"><\/div>/);
+    expect(inside).toContain('id="results-empty-text"');
+  });
+
+  it("20.2: the empty box shares the dashed rule of the folder drop area", () => {
+    const shared = ruleBodies(css, ".folder-drop, .empty-box").join("");
+    expect(shared).toMatch(/border:\s*2px dashed var\(--color-border\)/);
+    expect(shared).toMatch(/background:\s*var\(--color-surface\)/);
+    expect(ruleBodies(css, ".empty-box").join("")).toMatch(/margin-bottom:\s*0/);
+  });
+
+  it("20.1: main has no bottom padding and the footer no top padding, so the last part's margin alone separates them", () => {
+    expect(ruleBodies(css, "main").join("")).toMatch(/padding-bottom:\s*0\s*;/);
+    expect(ruleBodies(css, "footer").join("")).toMatch(/padding-top:\s*0\s*;/);
+  });
+
+  it("20.3: the outline of elements the page focuses itself is drawn only for a visible focus", () => {
+    expect(ruleBodies(css, '[tabindex="-1"]:focus-visible').join("")).toMatch(/outline:\s*3px solid var\(--color-focus\)/);
+    expect(ruleBodies(css, '[tabindex="-1"]:focus')).toEqual([]);
+    expect(css).not.toContain("#how-heading:focus:not(:focus-visible)");
+  });
+
+  it("20.6: the count numbers use the body font, bold, with tabular figures", () => {
+    const body = ruleBodies(css, ".counters .counter-number").join("");
+    expect(body).toMatch(/font-family:\s*var\(--font-sans\)/);
+    expect(body).toMatch(/font-weight:\s*700/);
+    expect(body).toMatch(/font-variant-numeric:\s*tabular-nums/);
+    expect(body).toMatch(/font-size:\s*2rem/);
+  });
+
+  it("20.4: the maybe line sits between the entries and the asleep line, hidden in the markup", () => {
+    expect(tagName("awake-maybe-line")).toBe("p");
+    expect(openingTag("awake-maybe-line")).toMatch(/\shidden\b/);
+    expect(positionOf("awake-maybe-line")).toBeGreaterThan(positionOf("awake-list"));
+    expect(positionOf("asleep-line")).toBeGreaterThan(positionOf("awake-maybe-line"));
+  });
+
+  it("20.4: no style is left for maybe-awake entries", () => {
+    expect(css).not.toContain(".awake-entry.maybe");
+    expect(css).not.toContain(".woke-maybe");
+  });
+
+  it("20.7: example-source-note comes right after results-guide, hidden in the markup", () => {
+    expect(tagName("example-source-note")).toBe("p");
+    expect(openingTag("example-source-note")).toMatch(/\shidden\b/);
+    const guideEnd = html.indexOf("</p>", positionOf("results-guide")) + "</p>".length;
+    expect(html.slice(guideEnd, positionOf("example-source-note")).trim()).toBe("");
   });
 });
 
@@ -198,6 +327,61 @@ describe("index.html: screen reader announcements (13.2, 13.3, 13.4)", () => {
     expect(html).toMatch(/<label\b[^>]*\sfor="recheck-box"[^>]*>/);
     expect(openingTag("recheck-paste-label")).toMatch(/\sfor="recheck-box"/);
     expect(positionOf("recheck-privacy")).toBeGreaterThan(-1);
+  });
+});
+
+describe("index.html: how it works (16.1, 16.3, 16.5, 16.6, 17.2)", () => {
+  it("#how-button is a button in the title row, after the h1 and before the seal", () => {
+    const titleRow = html.indexOf('class="title-row"');
+    const rowEnd = html.indexOf("</div>", titleRow);
+    expect(tagName("how-button")).toBe("button");
+    expect(openingTag("how-button")).toMatch(/\stype="button"/);
+    expect(positionOf("how-button")).toBeGreaterThan(html.indexOf("<h1"));
+    expect(positionOf("how-button")).toBeLessThan(positionOf("seal"));
+    expect(positionOf("seal")).toBeLessThan(rowEnd);
+  });
+
+  it("#how is a dialog, closed when the page opens, named by #how-heading, after the footer", () => {
+    const tag = openingTag("how");
+    expect(tagName("how")).toBe("dialog");
+    expect(tag).not.toMatch(/\sopen\b/);
+    expect(tag).toMatch(/\saria-labelledby="how-heading"/);
+    expect(positionOf("how")).toBeGreaterThan(html.indexOf("</footer>"));
+  });
+
+  it("holds an h2 heading that takes the focus, a numbered list, the example line and a Close button, in that order", () => {
+    const end = html.indexOf("</dialog>", positionOf("how"));
+    const ids = ["how-heading", "how-steps", "how-example", "how-close"];
+    for (const id of ids) {
+      expect(positionOf(id), id).toBeGreaterThan(positionOf("how"));
+      expect(positionOf(id), id).toBeLessThan(end);
+    }
+    ids.slice(1).forEach((id, index) => {
+      expect(positionOf(id), id).toBeGreaterThan(positionOf(ids[index]!));
+    });
+    expect(tagName("how-heading")).toBe("h2");
+    expect(openingTag("how-heading")).toMatch(/\stabindex="-1"/);
+    expect(tagName("how-steps")).toBe("ol");
+    expect(tagName("how-close")).toBe("button");
+    expect(openingTag("how-close")).toMatch(/\stype="button"/);
+  });
+
+  it("is the only dialog, and nothing on the page has autofocus", () => {
+    expect(html.match(/<dialog\b/g)).toHaveLength(1);
+    expect(html).not.toMatch(/\sautofocus\b/);
+  });
+});
+
+describe("style.css: how it works (16.12, 16.13)", () => {
+  it("uses the body font in the dialog and its heading", () => {
+    expect(ruleBodies(css, "#how").join("")).toMatch(/font-family:\s*var\(--font-sans\)/);
+    expect(ruleBodies(css, "#how-heading").join("")).toMatch(/font-family:\s*var\(--font-sans\)/);
+  });
+
+  it("animates the open dialog, and the reduced-motion block turns every animation off", () => {
+    expect(ruleBodies(css, "#how[open]").join("")).toMatch(/animation:\s*how-open\b/);
+    const reduced = blocksAfter(css, "@media (prefers-reduced-motion: reduce)").join("");
+    expect(reduced).toMatch(/animation:\s*none !important/);
   });
 });
 

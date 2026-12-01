@@ -9,6 +9,7 @@ import type { Answers, QuestionId } from "../engine/types.js";
 import { scanFolder } from "../input/folder-scan.js";
 import type { EvidenceKind } from "../input/folder-scan.js";
 import { pbtParams } from "../test-support/num-runs.js";
+import { afterExample, fillUnanswered, startState } from "./page-state.js";
 import { loadSamples, parseExampleEvidence } from "./samples.js";
 
 // Example tests for the Moonlight Bakery example (new-flow spec, Requirements 6.3, 8.5, 9.7, 10.2, 10.4, 10.5).
@@ -95,6 +96,25 @@ describe("example hints", () => {
       expect(scan.evidence[question]).toEqual(evidence[question]);
     }
     expect(scan.answers).toEqual(answers);
+  });
+});
+
+describe("what the example button shows (18.3, 18.10, 19.3)", () => {
+  it("the page opens with no review and no answers, so no card at any level", () => {
+    const opened = startState();
+    const groups = buildCardGroups(opened.comments, fillUnanswered({}));
+    expect(groups.map((group) => group.cards.length)).toEqual([0, 0, 0]);
+  });
+
+  it("the example button shows 15 comments: 4 at Banish now, 8 at Banish soon, 3 at Leave it be", () => {
+    const { comments, answers } = loadSamples();
+    const shown = afterExample(startState(), comments);
+    // The page passes the example answers through fillUnanswered; they answer every question, so nothing changes.
+    const filled = fillUnanswered(answers);
+    expect(filled).toEqual(answers);
+    const groups = buildCardGroups(shown.comments, filled);
+    expect(shown.comments).toHaveLength(15);
+    expect(groups.map((group) => group.cards.length)).toEqual([4, 8, 3]);
   });
 });
 

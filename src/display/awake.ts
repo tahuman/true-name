@@ -88,3 +88,27 @@ export function describeAwake(answers: Answers): AwakeView {
     asleepLine: describeAsleepLine(asleep),
   });
 }
+
+/** The awake part split for display: yokai woken by a Yes as entries, the others in one line. */
+export interface AwakeSplit {
+  /** Awake yokai with at least one waking question answered Yes, in yokai order: shown as entries. */
+  readonly entries: readonly AwakeEntry[];
+  /** Awake yokai whose waking questions are all Not sure, in yokai order. */
+  readonly maybe: readonly AwakeEntry[];
+  /** awake-maybe-line with {names} (written like the asleep line); "" when `maybe` is empty. */
+  readonly maybeLine: string;
+}
+
+/** Splits the awake yokai for display only; which yokai are awake, and the engine, do not change. */
+export function splitAwake(view: AwakeView): AwakeSplit {
+  const entries = view.awake.filter((entry) => !entry.maybe);
+  const maybe = view.awake.filter((entry) => entry.maybe);
+  return Object.freeze({
+    entries: Object.freeze(entries),
+    maybe: Object.freeze(maybe),
+    maybeLine:
+      maybe.length === 0
+        ? ""
+        : fill(FLOW_TEXTS.awakeMaybeLine, { names: joinReasons(maybe.map((entry) => entry.name)) }),
+  });
+}

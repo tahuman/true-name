@@ -12,6 +12,7 @@ import {
   FLOW_TEXTS,
   FOLDER_TEXTS,
   HANDOVER_TEXTS,
+  HOW_TEXTS,
   QUESTION_TEXTS,
   RECHECK_TEXTS,
   REVIEW_REQUEST,
@@ -117,7 +118,6 @@ const DEMO_KEYS: Readonly<Record<keyof typeof DEMO_TEXTS, string>> = {
   pasteTip: "paste-tip",
   pastedNote: "pasted-note",
   sourceNoteLatest: "source-note-latest",
-  backToSample: "back-to-sample",
   group1Empty: "group-1-empty",
 };
 
@@ -303,6 +303,7 @@ const REMOVED_TEXT_LINES: readonly (readonly [string, string])[] = [
       "After your AI fixes these, ask it for a new review and paste it here. You will see which yokai are gone. To start over, reload the page.",
     ),
   ],
+  ["Demo page", row("back-to-sample", "Back to the sample")],
 ];
 
 // The Demo page keys the page no longer shows (written out in REMOVED_TEXT_LINES).
@@ -313,6 +314,7 @@ const REMOVED_DEMO_KEYS: readonly string[] = [
   "questions-heading",
   "questions-note",
   "paste-next-hint",
+  "back-to-sample",
 ];
 
 describe("removed texts stay in texts.md (1.4)", () => {
@@ -436,6 +438,12 @@ const FLOW_KEYS: Readonly<Record<keyof typeof FLOW_TEXTS, string>> = {
   mood3Line: "mood-3-line",
   nineHeading: "nine-heading",
   exampleNote: "example-note",
+  exampleButton: "example-button",
+  awakeEmpty: "awake-empty",
+  resultsEmpty: "results-empty",
+  resultsHeadingExample: "results-heading-example",
+  awakeMaybeLine: "awake-maybe-line",
+  exampleSourceNote: "example-source-note",
   wokeHeading: "woke-heading",
   wokeLead: "woke-lead",
   wokeTag: "woke-tag",
@@ -489,12 +497,50 @@ describe("new flow tables (14.1, 14.2)", () => {
     expect(Object.keys(SHORT_YOKAI_LINES).sort()).toEqual([...CATEGORIES].sort());
   });
 
-  it('the section comes right after "Demo page: folder labels" and right before "Decorations (Japanese)"', () => {
+  it('the section comes right after "Demo page: folder labels" and right before "Demo page: how it works"', () => {
     const headings = textsLines.filter((line) => line.startsWith("## "));
     const at = headings.indexOf("## Demo page: new flow");
     expect(at).toBeGreaterThan(0);
     expect(headings[at - 1]).toBe("## Demo page: folder labels");
+    expect(headings[at + 1]).toBe("## Demo page: how it works");
+  });
+});
+
+const HOW_KEYS: Readonly<Record<keyof typeof HOW_TEXTS, string>> = {
+  button: "how-button",
+  heading: "how-heading",
+  step1: "how-step-1",
+  step2: "how-step-2",
+  step3: "how-step-3",
+  step4: "how-step-4",
+  example: "how-example",
+  close: "how-close",
+};
+describeKeyTable("how it works texts", "Demo page: how it works", HOW_TEXTS, HOW_KEYS);
+
+describe("how it works section (17.1, 17.4)", () => {
+  it('comes right after "Demo page: new flow" and right before "Decorations (Japanese)"', () => {
+    const headings = textsLines.filter((line) => line.startsWith("## "));
+    const at = headings.indexOf("## Demo page: how it works");
+    expect(at).toBeGreaterThan(0);
+    expect(headings[at - 1]).toBe("## Demo page: new flow");
     expect(headings[at + 1]).toBe("## Decorations (Japanese)");
+  });
+
+  it("16.7: how-step-3 names the show button and the Banish now level with the page's own texts", () => {
+    expect(HOW_TEXTS.step3).toContain(`press "${DEMO_TEXTS.pasteButton}".`);
+    expect(HOW_TEXTS.step3).toContain(`Fix the ${URGENCY_LABELS[1]} yokai first`);
+  });
+
+  it('18.11: how-example names the example button by its first words, "Try the example"', () => {
+    const quoted = /"([^"]+)"/.exec(HOW_TEXTS.example)?.[1];
+    expect(quoted).toBe("Try the example");
+    expect(FLOW_TEXTS.exampleButton.startsWith(`${quoted ?? "-"}:`)).toBe(true);
+  });
+
+  it("16.7: how-step-4 names the check again part with the page's own text", () => {
+    expect(RECHECK_TEXTS.heading).toBe(FLOW_TEXTS.recheckButton);
+    expect(HOW_TEXTS.step4).toContain(`under "${RECHECK_TEXTS.heading}"`);
   });
 });
 

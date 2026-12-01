@@ -10,7 +10,9 @@ Every task ends with `cmd /c "npm test"` passing (the save hook's output is not 
 is the end of the task: a sub-task may leave a test red until the next sub-task of the same task rewrites it.
 
 `src/engine/`, `src/input/` and the non-test files of `src/cli/` do not change in any task. Nothing under `docs/`
-changes except the one section added to `docs/en/texts.md` in task 1.1. `samples/bakery-review-1.json` and
+changes except the two sections added to `docs/en/texts.md` in tasks 1.1 and 12.1 and the rows changed or added in
+tasks 13.1 and 14.1.
+Task 12 (How it works) was added after tasks 1 to 11 were done, and task 13 (the example only when asked) after task 12. `samples/bakery-review-1.json` and
 `samples/bakery-review-2.json` are the user's files and are not changed.
 
 ## Tasks
@@ -225,6 +227,108 @@ changes except the one section added to `docs/en/texts.md` in task 1.1. `samples
     preview server.
   - _Requirements: 2.3, 3.3, 4.3, 4.4, 5.9, 8.5, 9.5, 9.7, 10.6, 12.4, 13.7, 14.5, 15.7, 15.8, 15.9, 15.10_
 
+- [x] 12. How it works
+  - [x] 12.1 Add the how texts to texts.md and page-texts.ts
+    - `docs/en/texts.md`: the section "Demo page: how it works", word for word as in design.md ("Section added to
+      docs/en/texts.md for How it works"), after "Demo page: new flow" and before "Decorations (Japanese)".
+    - `src/display/page-texts.ts`: `HOW_TEXTS` with the 8 texts.
+    - _Requirements: 16.5, 16.7, 17.1_
+  - [x] 12.2 Check the how texts
+    - `src/display/texts.test.ts`: `HOW_KEYS` with `describeKeyTable`; the section order (new flow, how it works,
+      Decorations); how-step-3 and how-step-4 contain the page's texts of 16.7.
+    - _Requirements: 16.7, 17.1, 17.4_
+  - [x] 12.3 Write how.ts
+    - `src/demo/how.ts` (new): `Listens`, `Focusable`, `DialogLike`, `HowParts` and `wireHowDialog` as in design.md.
+    - _Requirements: 16.2, 16.3, 16.4, 16.8, 16.9, 16.10_
+  - [x] 12.4 Write the how dialog tests
+    - `src/demo/how.test.ts` (new): the examples in design.md with fake elements.
+    - _Requirements: 17.3_
+  - [x] 12.5 Add the button and the dialog to the page
+    - `index.html`: `button#how-button` between the `h1` and the seal; `dialog#how` after the footer, as in
+      "Page order", without `open`.
+    - `src/demo/main.ts`: set the how texts and call `wireHowDialog`.
+    - `src/demo/style.css`: the how dialog rules in design.md.
+    - _Requirements: 16.1, 16.3, 16.5, 16.6, 16.12, 16.13, 16.14_
+  - [x] 12.6 Layout and contrast tests for the how dialog
+    - `src/demo/layout.test.ts`: the checks in design.md (button place, closed dialog, heading, list, Close).
+    - `src/demo/contrast.test.ts`: the block "how dialog".
+    - _Requirements: 13.1, 16.1, 16.3, 16.5, 16.6, 16.11, 17.2_
+  - [x] 12.7 Update the steering layout
+    - `.kiro/steering/structure.md`: add `src/demo/how.ts` and `src/demo/how.test.ts`.
+    - _Requirements: 14.8_
+  - [x] 12.8 Tests, build and final check with Playwright MCP
+    - `cmd /c "npm test"` and `cmd /c "npm run build"` pass.
+    - The steps of design.md ("Final check for How it works"): keyboard-only open and close with the focus reported,
+      click outside, screenshots with the dialog open at 1920×1200, 1280×800 and 390×844 saved outside the
+      repository, no sideways scrolling at 390 and 320, no animation with reduced motion. Stop the preview server.
+    - _Requirements: 16.8, 16.9, 16.10, 16.12, 16.14, 17.5, 17.6, 17.7_
+
+- [x] 13. The example only when asked
+  - [x] 13.1 Texts
+    - `docs/en/texts.md`: in "Demo page: new flow", replace example-note and add example-button, awake-empty,
+      results-empty and results-heading-example after it; in "Demo page: how it works", replace how-example. All word
+      for word as in design.md ("Texts added and changed by Requirement 18"). Nothing else in docs/ changes.
+    - `src/display/page-texts.ts`: the four new `FLOW_TEXTS` entries, the new `exampleNote` and `HOW_TEXTS.example`;
+      remove `DEMO_TEXTS.backToSample`.
+    - `src/display/texts.test.ts`: `FLOW_KEYS` with 25 keys; back-to-sample in the removed texts; how-example holds
+      the start of example-button.
+    - _Requirements: 18.6, 18.11, 19.4_
+  - [x] 13.2 Page state
+    - `src/demo/page-state.ts`: `Source` with `"none"`, `startState()`, `afterExample`, `afterRecheckPaste` for the
+      none source, `afterFolder`, `describeView`, `ChosenAnswers`, `fillUnanswered`, `hasChosenAnswer`; remove
+      `afterBackToSample`.
+    - _Requirements: 18.1, 18.3, 18.4, 18.5, 18.7, 18.8, 18.9_
+  - [x] 13.3 Page state tests
+    - `src/demo/page-state.test.ts`: the examples of design.md ("Tests for the example only when asked") and
+      property 7 rewritten.
+    - _Requirements: 19.1, 19.2_
+  - [x] 13.4 Page markup, style and wiring
+    - `index.html`: the parts of "Page order" changed by Requirement 18; no back-to-sample button.
+    - `src/demo/render.ts`: `renderQuestions` and `setAnswers` take `ChosenAnswers`.
+    - `src/demo/main.ts`: as in design.md ("`src/demo/main.ts` (changed by Requirement 18)").
+    - `src/demo/style.css`: `#example`, `#awake-empty` and `#results-empty`; remove the back-to-sample rules.
+    - _Requirements: 4.1, 4.2, 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 18.8, 18.12_
+  - [x] 13.5 Layout, contrast and sample tests
+    - `src/demo/layout.test.ts`, `src/demo/contrast.test.ts` and `src/demo/samples.test.ts` as in design.md.
+    - _Requirements: 18.10, 19.1, 19.3, 19.4_
+  - [x] 13.6 Steering layout
+    - `.kiro/steering/structure.md`: the jobs of `page-state.ts` (empty state, example, folder read, what is shown).
+    - _Requirements: 14.8_
+  - [x] 13.7 Tests, build and final check with Playwright MCP
+    - `cmd /c "npm test"` and `cmd /c "npm run build"` pass; the steps of design.md ("Final check for the example only
+      when asked"), with the screenshots saved outside the repository.
+    - _Requirements: 19.5, 19.6_
+
+- [x] 14. Screen fixes
+  - [x] 14.1 Texts
+    - `docs/en/texts.md`: awake-maybe-line and example-source-note in "Demo page: new flow", word for word, and the
+      `{names}` note for awake-maybe-line. `src/display/page-texts.ts`: `awakeMaybeLine`, `exampleSourceNote`.
+      `src/display/texts.test.ts`: the two keys.
+    - _Requirements: 20.8_
+  - [x] 14.2 Awake split
+    - `src/display/awake.ts`: `AwakeSplit` and `splitAwake`. `src/display/awake.test.ts`: property 9 and the examples.
+    - _Requirements: 20.4, 20.5, 21.1_
+  - [x] 14.3 Page state
+    - `src/demo/page-state.ts`: `exampleNote` in `PageView`. `src/demo/page-state.test.ts`: the expected views.
+    - _Requirements: 20.7_
+  - [x] 14.4 Markup, render, wiring and style
+    - `index.html`: the empty box, `#awake-maybe-line`, `#example-source-note`.
+    - `src/demo/render.ts`: `renderSleeping`; awake entries without the maybe parts.
+    - `src/demo/main.ts`: the split, the maybe line, the example source note and the sleeping drawing.
+    - `src/demo/style.css`: the gap, the empty box, the focus outline, the count numbers; remove the maybe rules.
+    - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.6, 20.7_
+  - [x] 14.5 Layout and contrast tests
+    - `src/demo/layout.test.ts` and `src/demo/contrast.test.ts` as in design.md.
+    - _Requirements: 21.2_
+  - [x] 14.6 The flaky folder test
+    - `src/input/folder-scan.test.ts`: replace the coverage test by fixed examples, as in design.md. The scanner does
+      not change.
+    - _Requirements: 21.3_
+  - [x] 14.7 Tests three times, build and final check
+    - `cmd /c "npm test"` three times in a row, `cmd /c "npm run build"`, and the steps of design.md ("Final check for
+      the screen fixes"), with the screenshots outside the repository.
+    - _Requirements: 21.4, 21.5_
+
 ## Task Dependency Graph
 | Task | Depends on |
 |---|---|
@@ -261,6 +365,28 @@ changes except the one section added to `docs/en/texts.md` in task 1.1. `samples
 | 9 | 8.1, 8.2, 8.3 |
 | 10 | 9 |
 | 11 | 10 |
+| 12.1 | 11 |
+| 12.2 | 12.1 |
+| 12.3 | 11 |
+| 12.4 | 12.3 |
+| 12.5 | 12.1, 12.3 |
+| 12.6 | 12.5 |
+| 12.7 | 12.5 |
+| 12.8 | 12.2, 12.4, 12.6, 12.7 |
+| 13.1 | 12.8 |
+| 13.2 | 12.8 |
+| 13.3 | 13.2 |
+| 13.4 | 13.1, 13.2 |
+| 13.5 | 13.4 |
+| 13.6 | 13.4 |
+| 13.7 | 13.3, 13.5, 13.6 |
+| 14.1 | 13.7 |
+| 14.2 | 14.1 |
+| 14.3 | 13.7 |
+| 14.4 | 14.2, 14.3 |
+| 14.5 | 14.4 |
+| 14.6 | 13.7 |
+| 14.7 | 14.5, 14.6 |
 
 The awake tests (3.2 to 3.8), the sample tests (2.4, 2.5) and the page state tests (4.2, 4.3) each write one file,
 so they run one after another.
@@ -285,7 +411,20 @@ so they run one after another.
     { "id": 15, "tasks": ["8.1", "8.2", "8.3"] },
     { "id": 16, "tasks": ["9"] },
     { "id": 17, "tasks": ["10"] },
-    { "id": 18, "tasks": ["11"] }
+    { "id": 18, "tasks": ["11"] },
+    { "id": 19, "tasks": ["12.1", "12.3"] },
+    { "id": 20, "tasks": ["12.2", "12.4", "12.5"] },
+    { "id": 21, "tasks": ["12.6", "12.7"] },
+    { "id": 22, "tasks": ["12.8"] },
+    { "id": 23, "tasks": ["13.1", "13.2"] },
+    { "id": 24, "tasks": ["13.3", "13.4"] },
+    { "id": 25, "tasks": ["13.5", "13.6"] },
+    { "id": 26, "tasks": ["13.7"] },
+    { "id": 27, "tasks": ["14.1", "14.3", "14.6"] },
+    { "id": 28, "tasks": ["14.2"] },
+    { "id": 29, "tasks": ["14.4"] },
+    { "id": 30, "tasks": ["14.5"] },
+    { "id": 31, "tasks": ["14.7"] }
   ]
 }
 ```

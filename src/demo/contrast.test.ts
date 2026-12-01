@@ -486,7 +486,6 @@ const MOOD_BOX = [".mood", "#mood-list", "#moods", ...MAIN];
 const NINE_BOX = [".nine-entry", "#nine-list", "#nine", ...MAIN];
 const AWAKE_PART = ["#awake", "#howto", ...MAIN];
 const AWAKE_BOX = [".awake-entry", "#awake-list", ...AWAKE_PART];
-const MAYBE_BOX = [".awake-entry.maybe", ...AWAKE_BOX];
 const ANSWERS_BOX = ["details#answers", ...AWAKE_PART];
 const GROUP_BOX = ["details.group > summary", "details.group", "#results", ...MAIN];
 
@@ -498,7 +497,24 @@ function flow(name: string, ...chain: string[]): FlowPair {
 const FLOW_PAIRS: readonly FlowPair[] = [
   // muted on bg
   flow("moods-lead", "#moods-lead", "#moods", ...MAIN),
-  flow("example-note", "#example-note", "#howto", ...MAIN),
+  flow("example-note", "#example-note", "#example", "#folder", "#howto", ...MAIN),
+  flow("awake-empty", "#awake-empty", ...AWAKE_PART),
+  flow("example-source-note", "#example-source-note", "#results-view", "#results", ...MAIN),
+  flow("awake maybe line", "#awake-maybe-line", "#awake-view", ...AWAKE_PART),
+  // 20.6: the count numbers, now in the body font, on their count boxes.
+  ...([1, 2, 3] as const).map((level) =>
+    flow(
+      `count number, level ${level}`,
+      `.counters .level-${level} .counter-number`,
+      ".counters .counter",
+      "#counters",
+      "#results-view",
+      "#results",
+      ...MAIN,
+    ),
+  ),
+  // results-empty sits in the dashed box, on the surface colour of the folder drop area.
+  flow("results-empty", "#results-empty-text", ".empty-box", "#results", ...MAIN),
   flow("results-guide", "#results-guide", "#results", ...MAIN),
   flow("disclaimer", "#disclaimer", "footer", "body"),
   flow("asleep line", "#asleep-line", ...AWAKE_PART),
@@ -515,8 +531,7 @@ const FLOW_PAIRS: readonly FlowPair[] = [
   ...YOKAI_CATEGORIES.map((category) => ({ ...flow(`awake name, ${category}`, ".awake-name", ...AWAKE_BOX), category })),
   // red and yellow on surface-2
   flow("woke-tag on an awake yokai (red)", ".woke-tag", ...AWAKE_BOX),
-  flow("woke-tag on a maybe-awake yokai (yellow)", ".awake-entry.maybe .woke-tag", ".woke-tag", ...MAYBE_BOX),
-  flow("woke-maybe", ".woke-maybe", ...MAYBE_BOX),
+
   // muted on surface-2
   flow("short line in an awake entry", ".awake-line", ...AWAKE_BOX),
   flow("answers line in an awake entry", ".awake-answers", ...AWAKE_BOX),
@@ -555,6 +570,13 @@ describe("new flow parts: text contrast read from the style rules is at least 4.
     const expectations: readonly (readonly [string, ColourName, ColourName])[] = [
       ["moods-lead", "muted", "bg"],
       ["example-note", "muted", "bg"],
+      ["awake-empty", "muted", "bg"],
+      ["results-empty", "muted", "surface"],
+      ["count number, level 1", "now", "surface-2"],
+      ["count number, level 2", "soon", "surface-2"],
+      ["count number, level 3", "leave", "surface-2"],
+      ["example-source-note", "muted", "bg"],
+      ["awake maybe line", "muted", "bg"],
       ["results-guide", "muted", "bg"],
       ["disclaimer", "muted", "bg"],
       ["asleep line", "muted", "bg"],
@@ -565,8 +587,7 @@ describe("new flow parts: text contrast read from the style rules is at least 4.
       ["nine short line", "muted", "surface"],
       ["answers-note", "muted", "surface"],
       ["woke-tag on an awake yokai (red)", "now", "surface-2"],
-      ["woke-tag on a maybe-awake yokai (yellow)", "soon", "surface-2"],
-      ["woke-maybe", "soon", "surface-2"],
+
       ["short line in an awake entry", "muted", "surface-2"],
       ["answers line in an awake entry", "muted", "surface-2"],
       ["h2 headings on the page (moods, nine, results, check again)", "text", "bg"],
@@ -600,13 +621,47 @@ describe("new flow parts: text contrast read from the style rules is at least 4.
     expect(declaredValues(".woke-tag", ["background", "background-color"])).toEqual(["transparent"]);
   });
 
-  it("5.4, 13.5: the faded part of a maybe-awake entry is only the drawing, never its text", () => {
+  it("20.4: nothing in the awake part is faded any more (only yokai woken by a Yes have an entry)", () => {
     const faded = cssRules
       .filter((rule) => rule.declarations.some(([property]) => property === "opacity"))
       .flatMap((rule) => rule.selectors)
       .filter((selector) => selector.includes("awake") || selector.includes("woke"));
-    expect(faded).toEqual([".awake-entry.maybe .awake-art"]);
+    expect(faded).toEqual([]);
   });
+
+  it("20.6: the count numbers keep their level colours on the count boxes", () => {
+    for (const [level, name] of [[1, "now"], [2, "soon"], [3, "leave"]] as const) {
+      expect(declaredValues(`.counters .level-${level} .counter-number`, ["color"])).toEqual([`var(--color-${name})`]);
+    }
+  });
+});
+
+// ---------- How it works: pairs read from the rules in style.css ----------
+
+const HOW_BOX = [".how-body", "#how"];
+const HOW_PAIRS: readonly (readonly [FlowPair, ColourName, ColourName])[] = [
+  [flow("how-heading", "#how-heading", ...HOW_BOX), "text", "surface-2"],
+  [flow("how steps", "#how-steps", ...HOW_BOX), "text", "surface-2"],
+  [flow("how step numbers", "#how-steps li::marker", ...HOW_BOX), "lantern", "surface-2"],
+  [flow("how-example", "#how-example", ...HOW_BOX), "muted", "surface-2"],
+  [flow("how-close", "button", ".how-actions", ...HOW_BOX), "lantern", "surface-2"],
+  [flow("how-close under the pointer", "button:hover", ".how-actions", ...HOW_BOX), "button-text", "lantern"],
+  [flow("how button in the title row", "#how-button", "button", ".title-row", "header", "body"), "lantern", "bg"],
+  [flow("how button under the pointer", "button:hover", ".title-row", "header", "body"), "button-text", "lantern"],
+];
+
+describe("how dialog: text contrast read from the style rules is at least 4.5:1", () => {
+  it.each(HOW_PAIRS.map(([pair, text, background]) => [pair.name, pair, text, background] as const))(
+    "16.11: %s",
+    (_name, pair, text, background) => {
+      const texts = textColours(pair.chain, pair.category);
+      const backgrounds = backgroundColours(pair.chain, pair.category);
+      expect(texts, pair.name).toEqual([colour(text)]);
+      expect(backgrounds, pair.name).toEqual([colour(background)]);
+      const ratio = contrastRatio(colour(text), colour(background));
+      expect(ratio, `${pair.name}: ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(TEXT_MINIMUM);
+    },
+  );
 });
 
 describe("focus outline and border contrast is at least 3:1", () => {

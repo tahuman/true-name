@@ -43,7 +43,8 @@ export const REVIEW_REQUEST: string = [
 ].join("\n");
 
 // From docs/en/texts.md, section "Demo page". The page heading is not here: it lives only in index.html.
-// sample-note, summary, summary-one, questions-heading, questions-note and paste-next-hint are not shown on the page.
+// sample-note, summary, summary-one, questions-heading, questions-note, paste-next-hint and back-to-sample are not
+// shown on the page.
 export const DEMO_TEXTS = {
   groupHeading: "{level} ({count})",
   copyFailed:
@@ -68,7 +69,6 @@ export const DEMO_TEXTS = {
   pastedNote: "These cards come from the review you pasted.",
   sourceNoteLatest:
     "These cards come from your latest review. Check again compares it with the one you pasted before.",
-  backToSample: "Back to the sample",
   group1Empty: "Nothing to banish now. When you have time, look at the yokai below.",
 } as const;
 
@@ -144,7 +144,13 @@ export const FLOW_TEXTS = {
   mood3Line: "Safe to leave",
   nineHeading: "Nine yokai hide in AI-built apps",
   exampleNote:
-    "Example: Moonlight Bakery, a pre-order site an AI built from a non-programmer's request. Choose your own folder to see your app.",
+    "No app at hand? Try Moonlight Bakery, a pre-order site an AI built from a non-programmer's request.",
+  exampleButton: "Try the example: Moonlight Bakery",
+  awakeEmpty: "Choose your app's folder, or try the example, to wake the yokai.",
+  resultsEmpty:
+    "Your yokai appear here. Choose your folder, give the review request to your AI, and paste its answer.",
+  resultsHeadingExample: "Moonlight Bakery's yokai",
+  exampleSourceNote: "These cards come from a review an AI wrote for Moonlight Bakery.",
   wokeHeading: "Yokai awake in this app",
   wokeLead:
     "Awake yokai become more urgent when your AI's review finds them. The review shows which ones are really there.",
@@ -153,6 +159,7 @@ export const FLOW_TEXTS = {
   wokeYourAnswers: "Your answers: {answers}",
   answerUnsureMark: "(not sure)",
   asleepLine: "Still asleep: {names}.",
+  awakeMaybeLine: "Also awake because an answer is Not sure (Not sure counts as Yes): {names}.",
   answersToggle: "Check or change the answers (6)",
   answersNote:
     "Change them if your project's rules call for it. If you change an answer, the decision is yours.",
@@ -186,6 +193,20 @@ export const SHORT_YOKAI_LINES: Readonly<Record<Category, string>> = {
   "unclear-naming": "Names that tell you nothing.",
   "harmless": "Harmless. Safe to ignore.",
 };
+
+// From docs/en/texts.md, section "Demo page: how it works". The steps are shown as a numbered list.
+export const HOW_TEXTS = {
+  button: "How it works",
+  heading: "How to use True Name",
+  step1:
+    "Choose your app's folder. True Name reads it in your browser and wakes the yokai that may hide in your app. Nothing is uploaded.",
+  step2: "Copy the review request and give it to your AI, for example Kiro, Cursor or Claude Code.",
+  step3:
+    "Paste your AI's answer and press \"Show my yokai\". Fix the Banish now yokai first: copy their requests and give them to the AI that built your app.",
+  step4: "After the fixes, get a new review and paste it under \"Check again\" to see which yokai are gone.",
+  example: "No folder at hand? Press \"Try the example\" to see Moonlight Bakery.",
+  close: "Close",
+} as const;
 
 // From docs/en/texts.md, section "Decorations (Japanese)". Hidden from screen readers.
 // The step-numbers row is not shown on the page.

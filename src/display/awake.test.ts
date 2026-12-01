@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CATEGORIES } from "../engine/types.js";
 import type { Answer, Answers, Category, QuestionId } from "../engine/types.js";
 import { pbtParams } from "../test-support/num-runs.js";
-import { describeAwake, wakingQuestions } from "./awake.js";
+import { describeAwake, splitAwake, wakingQuestions } from "./awake.js";
 
 // ---------------------------------------------------------------------------
 // Shared generators and models for the property tests (Properties 1 to 6)
@@ -424,6 +424,88 @@ describe("Feature: new-flow, Property 6: The lines are written exactly, with no 
         // Same answers give the same view, and the answers object is left as it was.
         expect(describeAwake(answers)).toEqual(view);
         expect(answers).toEqual(copy);
+      }),
+      pbtParams(),
+    );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The awake split for display (Requirement 20.4): Yes yokai as entries, Not sure yokai in one line
+// ---------------------------------------------------------------------------
+
+const MAYBE_LINE_START = "Also awake because an answer is Not sure (Not sure counts as Yes): ";
+
+describe("splitAwake: examples (20.4, 21.1)", () => {
+  it("the example answers give four entries and Gaki and Nurikabe in the maybe line", () => {
+    const split = splitAwake(describeAwake(EXAMPLE_ANSWERS));
+    expect(split.entries.map((entry) => entry.name)).toEqual(["Mokumokuren", "Nurarihyon", "Amanojaku", "Rokurokubi"]);
+    expect(split.maybe.map((entry) => entry.name)).toEqual(["Gaki", "Nurikabe"]);
+    expect(split.maybeLine).toBe(`${MAYBE_LINE_START}Gaki and Nurikabe.`);
+  });
+
+  it("only Not sure answers give no entries and the six wakeable yokai in the maybe line", () => {
+    const allNotSure: Answers = { Q1: "Not sure", Q2: "Not sure", Q3: "Not sure", Q4: "Not sure", Q5: "Not sure", Q6: "Not sure" };
+    const split = splitAwake(describeAwake(allNotSure));
+    expect(split.entries).toEqual([]);
+    expect(split.maybeLine).toBe(
+      `${MAYBE_LINE_START}Mokumokuren, Nurarihyon, Amanojaku, Rokurokubi, Gaki and Nurikabe.`,
+    );
+  });
+
+  it("every answer No gives no awake yokai: no entries and no maybe line (the page shows awake-empty)", () => {
+    const view = describeAwake(ALL_NO);
+    const split = splitAwake(view);
+    expect(view.awake).toEqual([]);
+    expect(split.entries).toEqual([]);
+    expect(split.maybe).toEqual([]);
+    expect(split.maybeLine).toBe("");
+  });
+
+  it("one Yes and the rest Not sure: the Yes yokai are entries, the others are in the line", () => {
+    const answers: Answers = { Q1: "Not sure", Q2: "Not sure", Q3: "Not sure", Q4: "Yes", Q5: "Not sure", Q6: "Not sure" };
+    const split = splitAwake(describeAwake(answers));
+    // Q4 wakes secret-exposure and no-timeout.
+    expect(split.entries.map((entry) => entry.category)).toEqual(["secret-exposure", "no-timeout"]);
+    expect(split.maybe.map((entry) => entry.category)).toEqual([
+      "vulnerability",
+      "logic-bug",
+      "excessive-scraping",
+      "performance",
+    ]);
+  });
+});
+
+describe("Feature: new-flow, Property 9: The awake split shows Yes yokai as entries and Not sure yokai in one line", () => {
+  it("for any answers, entries and the line split the awake yokai by maybe, in yokai order, with no braces left", () => {
+    fc.assert(
+      fc.property(answersArb, (answers) => {
+        const view = describeAwake(answers);
+        const split = splitAwake(view);
+        const order = (entries: readonly { category: Category }[]): number[] =>
+          entries.map((entry) => MODEL_YOKAI_ORDER.indexOf(entry.category));
+        const sorted = (indexes: number[]): number[] => [...indexes].sort((a, b) => a - b);
+
+        expect(split.entries).toEqual(view.awake.filter((entry) => !entry.maybe));
+        expect(split.maybe).toEqual(view.awake.filter((entry) => entry.maybe));
+        expect(split.entries.length + split.maybe.length).toBe(view.awake.length);
+        expect(order(split.entries)).toEqual(sorted(order(split.entries)));
+        expect(order(split.maybe)).toEqual(sorted(order(split.maybe)));
+        // An entry has at least one waking question answered Yes.
+        for (const entry of split.entries) {
+          expect(entry.wakingQuestions.some((question) => answers[question] === "Yes")).toBe(true);
+        }
+        for (const entry of split.maybe) {
+          expect(entry.wakingQuestions.every((question) => answers[question] === "Not sure")).toBe(true);
+        }
+        if (split.maybe.length === 0) {
+          expect(split.maybeLine).toBe("");
+        } else {
+          const names = split.maybe.map((entry) => MODEL_NAMES[entry.category]);
+          const joined = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+          expect(split.maybeLine).toBe(`${MAYBE_LINE_START}${joined}.`);
+          expect(split.maybeLine).not.toMatch(/[{}]/);
+        }
       }),
       pbtParams(),
     );
