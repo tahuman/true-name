@@ -40,7 +40,7 @@ output is not visible to agents). Tasks 4 and 6 also end with `cmd /c "npm run b
 - [x] 6. Check with the bakery app's folder
   - `cmd /c "npm test"` and `cmd /c "npm run build"` pass; `git diff` shows no change in `src/engine/` or the non-test
     files of `src/cli/`; no tool name in new file, function, variable or type names.
-  - The final check in design.md ("Testing strategy") with Playwright MCP and `C:\Users\youta\moonlight-bakery`;
+  - The final check in design.md ("Testing strategy") with Playwright MCP and `~\moonlight-bakery`;
     report the answers and hints as a table; screenshot saved outside the repository; server stopped afterwards.
   - _Requirements: 7.4, 7.6, 8.7, 8.8_
 

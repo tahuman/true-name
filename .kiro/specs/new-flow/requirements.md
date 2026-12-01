@@ -26,7 +26,7 @@ The page no longer shows the counter (127 → 8), the summary line, the hook, th
 4 steps and the large questions section. Their texts stay in docs/en/texts.md, because the README and the video use them.
 
 When the page opens it shows an example: Moonlight Bakery, an imaginary pre-order site. Its answers and hints are fixed
-data in `samples/`, made from what the folder reading finds in `C:\Users\youta\moonlight-bakery`. Its review is
+data in `samples/`, made from what the folder reading finds in `~\moonlight-bakery`. Its review is
 `samples/bakery-review-1.json`, and the sample re-check compares it with `samples/bakery-review-2.json`, the review after
 the fixes. Both review files are prepared by the user; this spec does not create or change them.
 `samples/review.json` (127 comments) stays for the CLI and the tests.
@@ -68,7 +68,7 @@ changes to the two bakery review files, and everything under "Out of scope" in p
 - **Footer**: the disclaimer, then the section "About the Japanese on this page".
 - **Example**: what the page shows when it opens: the example review, the example answers and the example hints.
 - **Example review**: `samples/bakery-review-1.json`. **Example after-fix review**: `samples/bakery-review-2.json`.
-- **Example folder data**: the new fixed data in `samples/` that holds the answers and the evidence that the scanner gives for `C:\Users\youta\moonlight-bakery`.
+- **Example folder data**: the new fixed data in `samples/` that holds the answers and the evidence that the scanner gives for `~\moonlight-bakery`.
 - **Example answers**: Q1 Yes, Q2 Yes, Q3 Not sure, Q4 Yes, Q5 Not sure, Q6 Not sure.
 - **Example hints**: the hints that `describeHints` gives for the example folder data:
 
@@ -197,7 +197,7 @@ so that I can see the whole flow on a realistic case before I try my own app.
 3. THE demo page SHALL bundle the example review, the example after-fix review and the example folder data at build time and check the reviews with `parseComments` and the answers with `parseAnswers`.
 4. THE demo page SHALL no longer bundle `samples/review.json` and `samples/answers.json`; these files SHALL stay in the repository for the CLI and the tests.
 5. IF the example review, the example after-fix review or the example folder data does not pass these checks or does not give the numbers in 5.9, 8.5 and 9.7, THEN THE tests SHALL fail.
-6. WHEN `C:\Users\youta\moonlight-bakery` is chosen as the folder in the final check, THE answers and hints SHALL equal the example answers and the example hints.
+6. WHEN `~\moonlight-bakery` is chosen as the folder in the final check, THE answers and hints SHALL equal the example answers and the example hints.
 
 ### Requirement 11: Footer
 **User Story:** As a non-engineer, I want the page to say clearly what it can and cannot promise,
@@ -259,4 +259,4 @@ so that the new flow is known to work before it is published.
 7. THE final check SHALL run the built page with Playwright MCP and save full-page screenshots at 1920×1080, 1280×800 and 390×844, outside the repository.
 8. THE final check SHALL report that, in the example, the parts appear from the top in this order: title, three moods, introduction, nine yokai, folder, awake yokai, review request, results, check again, footer.
 9. THE final check SHALL press the sample re-check button and save a screenshot of the check again part, outside the repository.
-10. THE final check SHALL choose `C:\Users\youta\moonlight-bakery` as the folder and report that the answers, hints and awake part equal the example.
+10. THE final check SHALL choose `~\moonlight-bakery` as the folder and report that the answers, hints and awake part equal the example.

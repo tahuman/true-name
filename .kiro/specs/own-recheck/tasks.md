@@ -36,7 +36,7 @@ visible to agents). Tasks 4 and 6 also end with `cmd /c "npm run build"` passing
 - [x] 6. Check with the user's real reviews
   - `cmd /c "npm test"` and `cmd /c "npm run build"` pass; `git diff` shows no change in `src/engine/`, `src/input/`
     or the non-test files of `src/cli/`.
-  - The final check in design.md ("Testing strategy") with Playwright MCP and `C:\Users\youta\review-1.json` then
+  - The final check in design.md ("Testing strategy") with Playwright MCP and `~\review-1.json` then
     `review-2.json`; screenshot of the check again panel saved outside the repository; servers stopped afterwards.
   - _Requirements: 6.3, 7.4, 7.5_
 - [x] 7. Check again summary by what is left

@@ -156,7 +156,7 @@ div.scare          unchanged
 ```json
 { "Q1": "Yes", "Q2": "Yes", "Q3": "Not sure", "Q4": "Yes", "Q5": "Not sure", "Q6": "Not sure" }
 ```
-`samples/bakery-evidence.json`: the evidence that `scanFolder` gives for `C:\Users\youta\moonlight-bakery`, per question,
+`samples/bakery-evidence.json`: the evidence that `scanFolder` gives for `~\moonlight-bakery`, per question,
 in hint order. Keys are exactly Q1 to Q5 (Q6 never has evidence). Each item has `kind` (an `EvidenceKind`),
 `name` (the host for `external-call`, the library name for `library`, "" otherwise) and `file`.
 ```json
@@ -682,10 +682,10 @@ true_name finds the name only in the allowed places (14.7).
    and press recheck-button: the panel shows the comparison, source-note-latest is shown. Paste broken text into the
    check again box: the problems appear in that part only and nothing else changes. Press Back to the sample: both
    boxes are empty and the example is back.
-7. Reload, set `C:\Users\youta\moonlight-bakery` on `#folder-input` with Playwright's file setting, and check that the
+7. Reload, set `~\moonlight-bakery` on `#folder-input` with Playwright's file setting, and check that the
    answers, the hints and the awake part equal the example; press the "Check or change them" link and check the answers part opens
    and the address does not change (4.3, 4.4, 10.6, 15.10).
 8. With reduced motion emulated, check that no drawing moves and the Banish now cards are shown at once (12.4).
 9. Check with the network list that no request was made after loading, and that the console is empty (14.5).
-10. Save all screenshots outside the repository (for example `C:\Users\youta\new-flow-shots\`), then stop the
+10. Save all screenshots outside the repository (for example `~\new-flow-shots\`), then stop the
     preview server.

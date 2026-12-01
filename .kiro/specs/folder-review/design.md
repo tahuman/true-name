@@ -459,7 +459,7 @@ The `{label}` of `hint-found`. `{host}` is filled in by the page.
 - Final check (by hand, Playwright MCP, built page):
   1. `cmd /c "npm run build"`, then `cmd /c "npm run preview"` in the background.
   2. Open http://localhost:4173/ at a desktop size; the folder part is shown.
-  3. Set `C:\Users\youta\moonlight-bakery` on `#folder-input` with Playwright's own file setting (a folder path),
+  3. Set `~\moonlight-bakery` on `#folder-input` with Playwright's own file setting (a folder path),
      so the page gets the folder as the picker would give it.
   4. Check the folder result, the review request, the 6 answers and the hints; expected:
      folder-done with 5 files (`.gitignore`, `README.md`, `server.js`, `start.bat`, `style.css`; `.env` and

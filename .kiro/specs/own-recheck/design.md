@@ -211,7 +211,7 @@ Both use `fill` from `src/input/messages.ts` as today.
 - `src/demo/privacy.test.ts`: unchanged; it lists `src/demo/` itself, so it scans `page-state.ts`.
 - Final check (by hand, Playwright MCP, built page):
   1. `cmd /c "npm run build"`, then `cmd /c "npm run preview"` in the background.
-  2. Read `C:\Users\youta\review-1.json` and `review-2.json` through a temporary local server outside the repository
+  2. Read `~\review-1.json` and `review-2.json` through a temporary local server outside the repository
      (127.0.0.1, only these two files), with Playwright's own request API, so the page itself makes no extra requests.
   3. Open http://localhost:4173/, set Q1 Yes, Q2 Yes, Q3 No, Q4 Yes, Q5 No, Q6 Not sure.
   4. Paste review-1, press "Show my yokai": panel hidden, pasted-note, hint shown, hook with review-1's numbers.

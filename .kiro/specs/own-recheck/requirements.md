@@ -116,7 +116,7 @@ so that the new behaviour is known to work before it is published.
 2. THE tests SHALL check the hook and the summary line for 0, 1 and 2 or more comments at Banish now.
 3. THE tests SHALL check the new vulnerability request.
 4. `cmd /c "npm test"` and `cmd /c "npm run build"` SHALL pass.
-5. THE final check SHALL run the built page with Playwright MCP, paste `C:\Users\youta\review-1.json` and then `C:\Users\youta\review-2.json` (not the samples), set the answers Q1 Yes, Q2 Yes, Q3 No, Q4 Yes, Q5 No, Q6 Not sure, and save a screenshot of the check again panel outside the repository.
+5. THE final check SHALL run the built page with Playwright MCP, paste `~\review-1.json` and then `~\review-2.json` (not the samples), set the answers Q1 Yes, Q2 Yes, Q3 No, Q4 Yes, Q5 No, Q6 Not sure, and save a screenshot of the check again panel outside the repository.
 
 ### Requirement 8: Check again summary by what is left
 **User Story:** As a non-engineer checking my fixes, I want the check again summary to read correctly when 1 or no yokai is left,

@@ -218,10 +218,10 @@ changes except the one section added to `docs/en/texts.md` in task 1.1. `samples
     no sideways scrolling and 2 and 1 nine-part columns at 390 and 320 wide; the answer change; press "Try a re-check
     with the sample", check Nurarihyon BANISHED (3 → 0), Amanojaku STILL HERE (1 → 1), the summary and the focus, and
     save a screenshot of the check again part; the two paste boxes, a broken paste and Back to the sample;
-    `C:\Users\youta\moonlight-bakery` set on `#folder-input` gives the example answers, hints and awake part, and the
+    `~\moonlight-bakery` set on `#folder-input` gives the example answers, hints and awake part, and the
     "Check or change them" link opens the answers part without changing the address; reduced motion; no network request after
     loading and an empty console.
-  - Save every screenshot outside the repository (for example `C:\Users\youta\new-flow-shots\`), then stop the
+  - Save every screenshot outside the repository (for example `~\new-flow-shots\`), then stop the
     preview server.
   - _Requirements: 2.3, 3.3, 4.3, 4.4, 5.9, 8.5, 9.5, 9.7, 10.6, 12.4, 13.7, 14.5, 15.7, 15.8, 15.9, 15.10_
 

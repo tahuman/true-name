@@ -144,5 +144,5 @@ so that the folder help is known to work before it is published.
 5. THE tests SHALL check with fast-check that adding test files or `devDependencies`, whatever they contain, never changes the answers or the hints.
 6. THE tests SHALL check each row of the rule table with at least one example.
 7. `cmd /c "npm test"` and `cmd /c "npm run build"` SHALL pass.
-8. THE final check SHALL run the built page with Playwright MCP, choose `C:\Users\youta\moonlight-bakery`, report the answers and hints as a table, and save a screenshot of the questions right after the folder is read, outside the repository.
+8. THE final check SHALL run the built page with Playwright MCP, choose `~\moonlight-bakery`, report the answers and hints as a table, and save a screenshot of the questions right after the folder is read, outside the repository.
 9. THE tests SHALL check, with fake files and folder entries whose functions record each call, that the folder reading code never calls a function that opens or reads a skipped file or a file with a not-text extension, never opens a skipped folder, and never reads the contents of a file larger than 200 KB.
