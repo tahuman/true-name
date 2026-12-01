@@ -136,8 +136,14 @@ describe("index.html paste box", () => {
 });
 
 describe("nothing is loaded from other sites", () => {
-  it("index.html contains no http:, https:, @import or url(", () => {
-    const problems = outsideLoads(readFileSync(indexHtmlPath, "utf8"));
+  // og:url and og:image must be full addresses for link previews. The page itself never loads them,
+  // so only these two tags are left out of the scan (head.test.ts checks them).
+  it("index.html contains no http:, https:, @import or url( outside the og:url and og:image tags", () => {
+    const html = readFileSync(indexHtmlPath, "utf8").replace(
+      /<meta\s+property="og:(?:url|image)"\s+content="[^"]*"\s*\/?>/g,
+      "",
+    );
+    const problems = outsideLoads(html);
     expect(problems, problems.join("\n")).toEqual([]);
   });
 

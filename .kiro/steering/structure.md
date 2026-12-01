@@ -54,6 +54,7 @@ src/demo/           Browser page code (spec 3):
                       washi.svg      paper grain, used by style.css
                       vite-env.d.ts  Vite client types
                       layout.test.ts order of the page parts, headings and live regions in index.html
+                      head.test.ts   icon and og tags in index.html, and no outside loads in public/favicon.svg
                       tests: samples, page state, folder reading, privacy, contrast, layout and motion (*.test.ts)
 src/test-support/   Shared test helpers (num-runs.ts reads PBT_NUM_RUNS)
 samples/            Sample review and answer files:
@@ -62,6 +63,7 @@ samples/            Sample review and answer files:
                       bakery-answers.json   example answers
                       bakery-evidence.json  example folder evidence per question (no hint text)
                       review.json (127 comments), answers.json and answers-all-no.json stay for the CLI and tests
+public/             favicon.svg and og-image.png, copied as they are into dist/demo by the build
 index.html          Demo page (Vite entry)
 vite.config.ts      Vite settings (build output in dist/demo)
 .github/workflows/  deploy-demo.yml publishes the demo page to GitHub Pages (manual start)
