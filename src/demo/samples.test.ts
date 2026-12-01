@@ -1,128 +1,302 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { assessComments, groupByUrgency } from "../engine/assess.js";
-import { buildCardGroups, describeHook } from "../display/cards.js";
-import { HOOK } from "../display/page-texts.js";
+import { buildCardGroups } from "../display/cards.js";
+import { describeHints } from "../display/folder.js";
 import { compareBanishNow, describeRecheckSummary } from "../display/recheck.js";
 import { YOKAI } from "../display/yokai.js";
-import type { Answers } from "../engine/types.js";
-import { loadSamples } from "./samples.js";
+import type { Answers, QuestionId } from "../engine/types.js";
+import { scanFolder } from "../input/folder-scan.js";
+import type { EvidenceKind } from "../input/folder-scan.js";
+import { pbtParams } from "../test-support/num-runs.js";
+import { loadSamples, parseExampleEvidence } from "./samples.js";
 
-// The sample answers file, read from disk next to the sources and parsed as plain JSON.
-// samples/answers.json is written with the exact spellings ("Yes", "Not sure", "Q1" ...),
-// so the parsed object can be compared directly with what parseAnswers returns.
-function readSampleAnswersFile(): unknown {
-  const url = new URL("../../samples/answers.json", import.meta.url);
-  return JSON.parse(readFileSync(url, "utf8"));
+// Example tests for the Moonlight Bakery example (new-flow spec, Requirements 6.3, 8.5, 9.7, 10.2, 10.4, 10.5).
+
+function repoFile(path: string): URL {
+  return new URL(`../../${path}`, import.meta.url);
 }
 
-// The two numbers in the hook text, in order: total comments, then comments to banish.
-function hookNumbers(): number[] {
-  return (HOOK.match(/\d+/g) ?? []).map(Number);
+function readRepoText(path: string): string {
+  return readFileSync(repoFile(path), "utf8");
 }
 
-const EXPECTED_TOTAL = 127;
-const EXPECTED_BANISH_NOW = 8;
+/** The example answers, written out from the requirements glossary. */
+const EXAMPLE_ANSWERS: Answers = {
+  Q1: "Yes",
+  Q2: "Yes",
+  Q3: "Not sure",
+  Q4: "Yes",
+  Q5: "Not sure",
+  Q6: "Not sure",
+};
 
-describe("loadSamples", () => {
-  it("does not throw", () => {
+/** The example hints, written out from the requirements glossary. */
+const EXAMPLE_HINTS: Readonly<Record<QuestionId, readonly string[]>> = {
+  Q1: ["Found a password check in server.js."],
+  Q2: ["Found a phone number field in server.js."],
+  Q3: ["Nothing found in the code. Answer No only if you are sure."],
+  Q4: ["Found a call to api.sendgrid.com in server.js."],
+  Q5: ["Nothing found in the code. Answer No only if you are sure."],
+  Q6: ["True Name cannot tell this from the code. Please answer it yourself."],
+};
+
+describe("loadSamples: the example files", () => {
+  it("10.3, 10.5: does not throw", () => {
     expect(() => loadSamples()).not.toThrow();
   });
 
-  it("returns 127 comments", () => {
-    expect(loadSamples().comments).toHaveLength(EXPECTED_TOTAL);
-  });
-
-  it("returns the answers written in samples/answers.json", () => {
-    expect(loadSamples().answers).toEqual(readSampleAnswersFile());
-  });
-
-  it("puts 8 cards at Banish now with the sample answers", () => {
-    const { comments, answers } = loadSamples();
-    const groups = buildCardGroups(comments, answers);
-    const banishNow = groups.find((group) => group.urgency === 1);
-    expect(banishNow?.cards).toHaveLength(EXPECTED_BANISH_NOW);
-    // The engine on its own gives the same count.
-    expect(groupByUrgency(assessComments(comments, answers))[1]).toHaveLength(EXPECTED_BANISH_NOW);
-  });
-});
-
-describe("HOOK", () => {
-  it("holds exactly two numbers, 127 and 8", () => {
-    expect(hookNumbers()).toEqual([EXPECTED_TOTAL, EXPECTED_BANISH_NOW]);
-  });
-
-  it("gives the same numbers as the sample comments and the Banish now count", () => {
-    const [total, banish] = hookNumbers();
-    const { comments, answers } = loadSamples();
-    const banishNow = buildCardGroups(comments, answers).find((group) => group.urgency === 1);
-    expect(comments.length).toBe(total);
-    expect(banishNow?.cards.length).toBe(banish);
-  });
-
-  it("3.5 (property 5): the page's hook for the sample and its answers is HOOK", () => {
-    const { comments, answers } = loadSamples();
-    const banishNow = buildCardGroups(comments, answers).find((group) => group.urgency === 1);
-    expect(describeHook(comments.length, banishNow?.cards.length ?? 0)).toBe(HOOK);
-  });
-});
-
-// The comments removed from the sample to make the after-fix sample (Requirement 9.1).
-const REMOVED_IDS = ["R-009", "R-021", "R-034", "R-047", "R-062", "R-093"];
-const EXPECTED_AFTER_FIX_TOTAL = 121;
-
-describe("loadSamples: after-fix sample", () => {
-  it("9.2, 9.7: loads the after-fix sample with 121 comments", () => {
-    expect(() => loadSamples()).not.toThrow();
-    expect(loadSamples().afterFix).toHaveLength(EXPECTED_AFTER_FIX_TOTAL);
-  });
-
-  it("9.1: equals the sample without exactly R-009, R-021, R-034, R-047, R-062 and R-093, in the same order", () => {
+  it("10.5: the example review has 15 comments and the after-fix review has 20", () => {
     const { comments, afterFix } = loadSamples();
-    const removed = comments.filter((comment) => !afterFix.some((kept) => kept.id === comment.id));
-    expect(removed.map((comment) => comment.id)).toEqual(REMOVED_IDS);
-    const expected = comments.filter((comment) => !REMOVED_IDS.includes(comment.id));
-    expect(afterFix).toEqual(expected);
+    expect(comments).toHaveLength(15);
+    expect(afterFix).toHaveLength(20);
   });
 
-  it("9.5, 9.7: with the sample answers, 6 of 8 are banished and 2 are left", () => {
-    const { comments, answers, afterFix } = loadSamples();
-    const comparison = compareBanishNow(comments, afterFix, answers);
-    expect(comparison.beforeTotal).toBe(8);
-    expect(comparison.afterTotal).toBe(2);
-    expect(comparison.banished).toBe(6);
-    expect(describeRecheckSummary(comparison)).toBe("6 of 8 banished. 2 still need banishing.");
+  it("10.2: the answers equal samples/bakery-answers.json read as plain JSON, and the example answers", () => {
+    const { answers } = loadSamples();
+    expect(answers).toEqual(JSON.parse(readRepoText("samples/bakery-answers.json")));
+    expect(answers).toEqual(EXAMPLE_ANSWERS);
+  });
+});
+
+describe("example hints", () => {
+  it("6.3, 10.2: describeHints of the example evidence equals the example hint table", () => {
+    const { evidence } = loadSamples();
+    expect(describeHints({ evidence })).toEqual(EXAMPLE_HINTS);
   });
 
-  it("9.5, 9.7: Nurarihyon is weaker 2 → 1, Nurikabe is still here 1 → 1, every other yokai is banished", () => {
-    const { comments, answers, afterFix } = loadSamples();
-    const { tiles } = compareBanishNow(comments, afterFix, answers);
-    expect(YOKAI.vulnerability.name).toBe("Nurarihyon");
-    expect(YOKAI.performance.name).toBe("Nurikabe");
-    expect(tiles.find((tile) => tile.category === "vulnerability")).toEqual({
-      category: "vulnerability", before: 2, after: 1, stamp: "weaker",
-    });
-    expect(tiles.find((tile) => tile.category === "performance")).toEqual({
-      category: "performance", before: 1, after: 1, stamp: "still-here",
-    });
-    const others = tiles.filter(
-      (tile) => tile.category !== "vulnerability" && tile.category !== "performance",
-    );
-    expect(others.length).toBeGreaterThan(0);
-    for (const tile of others) {
-      expect(tile.after).toBe(0);
-      expect(tile.stamp).toBe("banished");
+  it("10.2: samples/bakery-evidence.json holds no hint text", () => {
+    const text = readRepoText("samples/bakery-evidence.json");
+    for (const words of ["Found", "Nothing found", "cannot tell"]) {
+      expect(text).not.toContain(words);
     }
   });
+
+  it("10.2, 10.6: the scanner gives the same evidence and answers for a server.js like the bakery app's", () => {
+    const serverJs = [
+      'const http = require("http");',
+      "function askForPassword(res) {",
+      '  res.writeHead(401, { "WWW-Authenticate": \'Basic realm="admin"\' });',
+      "  res.end();",
+      "}",
+      "const orderForm = `",
+      '  <form method="post" action="/order">',
+      '    <input type="tel" name="phone">',
+      "  </form>`;",
+      "async function sendMail(body) {",
+      '  return fetch("https://api.sendgrid.com/v3/mail/send", { method: "POST", body });',
+      "}",
+      "http.createServer(() => {}).listen(3000);",
+      "",
+    ].join("\n");
+    const scan = scanFolder("moonlight-bakery", [{ path: "server.js", size: serverJs.length, text: serverJs }]);
+    const { evidence, answers } = loadSamples();
+    for (const question of ["Q1", "Q2", "Q3", "Q4", "Q5"] as const) {
+      expect(scan.evidence[question]).toEqual(evidence[question]);
+    }
+    expect(scan.answers).toEqual(answers);
+  });
 });
 
-describe("sample answers with Q5 = No", () => {
-  it("16.2: Banish now has 7 comments and no Gaki (excessive-scraping)", () => {
+describe("the example review with the example answers", () => {
+  it("8.5: 4 at Banish now (3 Nurarihyon, 1 Amanojaku), 8 at Banish soon, 3 at Leave it be", () => {
     const { comments, answers } = loadSamples();
-    const changed: Answers = { ...answers, Q5: "No" };
-    const banishNow = groupByUrgency(assessComments(comments, changed))[1];
-    expect(YOKAI["excessive-scraping"].name).toBe("Gaki");
-    expect(banishNow).toHaveLength(7);
-    expect(banishNow.filter((comment) => comment.category === "excessive-scraping")).toEqual([]);
+    const groups = buildCardGroups(comments, answers);
+    expect(groups.map((group) => group.cards.length)).toEqual([4, 8, 3]);
+    const banishNow = groups[0]?.cards.map((card) => card.comment.category) ?? [];
+    expect(banishNow.filter((category) => category === "vulnerability")).toHaveLength(3);
+    expect(banishNow.filter((category) => category === "logic-bug")).toHaveLength(1);
+    expect(YOKAI.vulnerability.name).toBe("Nurarihyon");
+    expect(YOKAI["logic-bug"].name).toBe("Amanojaku");
+  });
+
+  it("9.7: the sample re-check gives Nurarihyon 3 → 0 BANISHED and Amanojaku 1 → 1 STILL HERE", () => {
+    const { comments, answers, afterFix } = loadSamples();
+    const comparison = compareBanishNow(comments, afterFix, answers);
+    expect(comparison.tiles).toEqual([
+      { category: "vulnerability", before: 3, after: 0, stamp: "banished" },
+      { category: "logic-bug", before: 1, after: 1, stamp: "still-here" },
+    ]);
+    expect(describeRecheckSummary(comparison)).toBe("3 of 4 banished. 1 still needs banishing.");
+  });
+});
+
+describe("bundled files", () => {
+  it("10.4: samples.ts imports exactly the four bakery files", () => {
+    const source = readRepoText("src/demo/samples.ts");
+    const imported = [...source.matchAll(/from\s+"\.\.\/\.\.\/samples\/([^"?]+)(?:\?raw)?"/g)].map((m) => m[1]);
+    expect(imported.sort()).toEqual([
+      "bakery-answers.json",
+      "bakery-evidence.json",
+      "bakery-review-1.json",
+      "bakery-review-2.json",
+    ]);
+    for (const name of ["review.json", "answers.json", "review-after.json"]) {
+      expect(source).not.toContain(`samples/${name}`);
+    }
+  });
+
+  it("10.4: samples/review.json and samples/answers.json stay; samples/review-after.json is gone", () => {
+    expect(existsSync(repoFile("samples/review.json"))).toBe(true);
+    expect(existsSync(repoFile("samples/answers.json"))).toBe(true);
+    expect(existsSync(repoFile("samples/review-after.json"))).toBe(false);
+  });
+});
+
+// Feature: new-flow, Property 8: Example evidence round trip and rejection
+// **Validates: Requirements 10.2, 10.5**
+describe("parseExampleEvidence (property 8)", () => {
+  /** The evidence kinds, written out here so the test does not rely on the list in samples.ts. */
+  const KINDS: readonly EvidenceKind[] = [
+    "email-field",
+    "phone-field",
+    "address-field",
+    "password",
+    "deploy",
+    "library",
+    "external-call",
+  ];
+  const FILE_QUESTIONS = ["Q1", "Q2", "Q3", "Q4", "Q5"] as const;
+  type FileQuestion = (typeof FILE_QUESTIONS)[number];
+  interface RawItem {
+    kind: unknown;
+    name: unknown;
+    file: unknown;
+  }
+  type RawRecord = Record<string, unknown>;
+
+  const itemArb: fc.Arbitrary<RawItem> = fc.record({
+    kind: fc.constantFrom(...KINDS),
+    name: fc.string(),
+    file: fc.string(),
+  });
+  const recordArb: fc.Arbitrary<Record<FileQuestion, RawItem[]>> = fc.record({
+    Q1: fc.array(itemArb, { maxLength: 4 }),
+    Q2: fc.array(itemArb, { maxLength: 4 }),
+    Q3: fc.array(itemArb, { maxLength: 4 }),
+    Q4: fc.array(itemArb, { maxLength: 4 }),
+    Q5: fc.array(itemArb, { maxLength: 4 }),
+  });
+  const questionArb = fc.constantFrom(...FILE_QUESTIONS);
+  const notTextArb: fc.Arbitrary<unknown> = fc.oneof(
+    fc.integer(),
+    fc.boolean(),
+    fc.constant(null),
+    fc.array(fc.string(), { maxLength: 2 }),
+    fc.dictionary(fc.string(), fc.string(), { maxKeys: 2 }),
+  );
+
+  /** Sets an own, enumerable key, also for names such as "__proto__". */
+  function setKey(target: RawRecord, key: string, value: unknown): void {
+    Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
+  }
+
+  /** One change that breaks the shape, applied to a copy of the record, giving the text to read. */
+  type Break = (record: Record<FileQuestion, RawItem[]>) => string;
+  const copyOf = (record: Record<FileQuestion, RawItem[]>): RawRecord =>
+    JSON.parse(JSON.stringify(record)) as RawRecord;
+
+  const breakArb: fc.Arbitrary<{ label: string; apply: Break }> = fc.oneof(
+    questionArb.map((question) => ({
+      label: `missing ${question}`,
+      apply: (record: Record<FileQuestion, RawItem[]>) => {
+        const copy = copyOf(record);
+        delete copy[question];
+        return JSON.stringify(copy);
+      },
+    })),
+    fc
+      .tuple(
+        fc.string().filter((key) => !(FILE_QUESTIONS as readonly string[]).includes(key)),
+        fc.array(itemArb, { maxLength: 2 }),
+      )
+      .map(([key, value]) => ({
+        label: `extra key ${JSON.stringify(key)}`,
+        apply: (record: Record<FileQuestion, RawItem[]>) => {
+          const copy = copyOf(record);
+          setKey(copy, key, value);
+          return JSON.stringify(copy);
+        },
+      })),
+    fc.array(itemArb, { maxLength: 2 }).map((value) => ({
+      label: "Q6 present",
+      apply: (record: Record<FileQuestion, RawItem[]>) => JSON.stringify({ ...copyOf(record), Q6: value }),
+    })),
+    fc
+      .tuple(questionArb, fc.string().filter((kind) => !(KINDS as readonly string[]).includes(kind)), fc.nat())
+      .map(([question, kind, at]) => ({
+        label: `unknown kind ${JSON.stringify(kind)} in ${question}`,
+        apply: (record: Record<FileQuestion, RawItem[]>) => {
+          const copy = copyOf(record);
+          const list = copy[question] as RawItem[];
+          list.splice(at % (list.length + 1), 0, { kind, name: "", file: "server.js" });
+          return JSON.stringify(copy);
+        },
+      })),
+    fc
+      .tuple(questionArb, fc.constantFrom("kind", "name", "file"), notTextArb, itemArb, fc.nat())
+      .map(([question, field, value, item, at]) => ({
+        label: `non-text ${field} in ${question}`,
+        apply: (record: Record<FileQuestion, RawItem[]>) => {
+          const copy = copyOf(record);
+          const list = copy[question] as RawItem[];
+          list.splice(at % (list.length + 1), 0, { ...item, [field]: value });
+          return JSON.stringify(copy);
+        },
+      })),
+    fc
+      .tuple(
+        questionArb,
+        fc.oneof(
+          fc.integer(),
+          fc.boolean(),
+          fc.constant(null),
+          fc.string(),
+          fc.dictionary(fc.string(), fc.string(), { maxKeys: 2 }),
+        ),
+      )
+      .map(([question, value]) => ({
+        label: `${question} is not a list`,
+        apply: (record: Record<FileQuestion, RawItem[]>) => {
+          const copy = copyOf(record);
+          copy[question] = value;
+          return JSON.stringify(copy);
+        },
+      })),
+    fc.nat().map((cut) => ({
+      label: "not JSON (cut short)",
+      apply: (record: Record<FileQuestion, RawItem[]>) => {
+        const text = JSON.stringify(record);
+        return text.slice(0, cut % text.length);
+      },
+    })),
+  );
+
+  it("gives the same items with their question, and an empty Q6", () => {
+    fc.assert(
+      fc.property(recordArb, (record) => {
+        const parsed = parseExampleEvidence(JSON.stringify(record));
+        expect(parsed).not.toBeNull();
+        for (const question of FILE_QUESTIONS) {
+          expect(parsed?.[question]).toEqual(
+            record[question].map((item) => ({ question, kind: item.kind, name: item.name, file: item.file })),
+          );
+        }
+        expect(parsed?.Q6).toEqual([]);
+        expect(Object.keys(parsed ?? {}).sort()).toEqual(["Q1", "Q2", "Q3", "Q4", "Q5", "Q6"]);
+        expect(Object.isFrozen(parsed)).toBe(true);
+      }),
+      pbtParams(),
+    );
+  });
+
+  it("gives null when one change breaks the shape", () => {
+    fc.assert(
+      fc.property(recordArb, breakArb, (record, broken) => {
+        const text = broken.apply(record);
+        expect(parseExampleEvidence(text), broken.label).toBeNull();
+      }),
+      pbtParams(),
+    );
   });
 });

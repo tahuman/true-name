@@ -37,7 +37,7 @@
   --color-focus: #ffd166;
   --color-border: #6c6a9c;
 
-  /* Talisman paper and the count badge on lit lanterns */
+  /* Talisman paper, and dark ink for text on the red colour */
   --color-paper: #f3e6c4;
   --color-paper-shade: #e6d3a4;
   --color-paper-ink: #a3221a;
@@ -74,7 +74,7 @@
     The top of the page uses it to grow smoothly from its tight sizes to its full sizes:
     calc(tight + d * var(--hero-room)), where d is the number of rem from the tight size to the full size,
     is the tight size on short screens and the full size on tall ones.
-    So the 4 steps still fit on the first screen of a laptop, without a jump at one screen height.
+    So the title fits the first screen of a laptop, without a jump at one screen height.
   */
   --hero-room: clamp(0rem, (100vh - 720px) / 17.5, 1rem);
 
@@ -84,7 +84,7 @@
   --font-mono: ui-monospace, "Cascadia Mono", SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
 }
 
-/* Category to yokai colour. The page puts yokai-<category> on cards, rows, tiles, lanterns and chips. */
+/* Category to yokai colour. The page puts yokai-<category> on cards, rows, tiles, nine and awake entries. */
 .yokai-secret-exposure {
   --c: var(--color-yokai-secret-exposure);
 }
@@ -134,7 +134,7 @@
 
 /*
   The root font size grows smoothly with the screen width, and every size on the page is in rem or em,
-  so text, drawings, lanterns and spacing grow together. Body text is 1.0625rem:
+  so text, drawings and spacing grow together. Body text is 1.0625rem:
   about 16.2 px up to 1280 px wide (phones and laptops at 150 %), about 18.4 px at 1920 px,
   and at most about 20 px (from about 2350 px). The bounds are in rem, so a larger browser font setting still counts.
 */
@@ -166,9 +166,18 @@ footer {
   padding-inline: max(1rem, calc((100% - var(--page-width)) / 2));
 }
 
-/* Running text keeps a readable line length even when the page is wide. */
-#questions-note,
-#howto > :not(#recheck),
+/*
+  Running text keeps a readable line length even when the page is wide.
+  The awake list, the request part and the check again panel are left out, so their boxes can use the page width.
+*/
+#moods-lead,
+#howto > :not(#recheck):not(#awake):not(#request),
+#awake > p,
+#answers-note,
+#request > :not(#review-request),
+#results-guide,
+#check-again > :not(#recheck),
+#disclaimer,
 #recheck-summary,
 #recheck-note,
 .row-title,
@@ -208,6 +217,7 @@ h1,
 h2,
 h3,
 h4,
+h5,
 legend {
   line-height: 1.25;
 }
@@ -228,8 +238,9 @@ h3 {
   font-size: 1.35rem;
 }
 
-/* Small caps-style labels above card parts. */
-h4 {
+/* Small caps-style labels above card parts (h5 on Banish now cards, h4 on rows). */
+h4,
+h5 {
   margin: 0;
   font-size: 0.75rem;
   font-weight: 700;
@@ -273,7 +284,7 @@ h4 {
 }
 
 /*
-  The top of the page, down to the 4 steps, has tight sizes for short screens and full sizes for tall ones,
+  The top of the page, the title and the introduction, has tight sizes for short screens and full sizes for tall ones,
   and moves between them with --hero-room (see :root). Sizes that also depend on the width take the smaller
   of the two, so a narrow screen and a short screen both get the smaller heading.
 */
@@ -356,21 +367,167 @@ h4 {
   color: var(--color-muted);
 }
 
-/* "127 → 8" always stays on one line; on narrow screens the numbers get smaller and the captions wrap. */
-.hero .counter {
+/* ---------- Three moods ---------- */
+
+#moods-lead {
+  color: var(--color-muted);
+}
+
+/* The same yokai at levels 1, 2 and 3, side by side at every width. */
+#mood-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mood {
   display: flex;
-  flex-wrap: nowrap;
-  align-items: flex-end;
-  gap: 0.75rem clamp(0.5rem, 3vw, 1.25rem);
-  margin: calc(0.5rem + 1 * var(--hero-room)) 0 calc(0.4rem + 0.35 * var(--hero-room));
-}
-
-.hero .counter-part {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
   min-width: 0;
+  padding: 0.9rem 0.75rem 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+  text-align: center;
 }
 
-.hero .counter-arrow {
-  flex: none;
+.mood p {
+  margin: 0;
+}
+
+/* The picture backgrounds follow the level, as on cards (level 1) and rows (levels 2 and 3). Decoration only. */
+.mood-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 11rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-yokai-vulnerability) 8%, var(--color-surface)), var(--color-bg) 85%);
+}
+
+.mood-1 .mood-art {
+  background: radial-gradient(circle at 50% 85%, #8a0a1a 0%, #3a0410 35%, #0a0104 70%);
+  box-shadow: inset 0 0 3rem #000;
+}
+
+.mood-2 .mood-art {
+  background: radial-gradient(circle at 50% 100%, #6a4210, #0a0806 85%);
+}
+
+.mood-art svg {
+  display: block;
+  width: 100%;
+  max-width: 10rem;
+  height: auto;
+}
+
+.mood-1 .mood-art svg {
+  filter: drop-shadow(0 0 0.75rem rgb(255 18 56 / 0.35)) contrast(1.08);
+}
+
+.mood-label {
+  margin-top: 0.25rem;
+  font-weight: 700;
+}
+
+.mood-label.level-1 {
+  color: var(--color-now);
+}
+
+.mood-label.level-2 {
+  color: var(--color-soon);
+}
+
+.mood-label.level-3 {
+  color: var(--color-leave);
+}
+
+.mood-line {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+/* ---------- Introduction ---------- */
+
+/* The tagline and the story, centred under the moods part. */
+#intro {
+  text-align: center;
+}
+
+#intro p {
+  margin-inline: auto;
+}
+
+/* ---------- The nine yokai ---------- */
+
+/* 3 columns; 2 from 40rem (640 px) down; 1 below 21rem (336 px). */
+#nine-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 40rem) {
+  #nine-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 21rem) {
+  #nine-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.nine-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.nine-entry p {
+  margin: 0;
+}
+
+.nine-art {
+  display: grid;
+  place-items: center;
+}
+
+.nine-art svg {
+  display: block;
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.nine-name {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--c, var(--color-text));
+}
+
+.nine-line {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--color-muted);
 }
 
 .counter-number {
@@ -380,229 +537,7 @@ h4 {
   line-height: 1;
 }
 
-.hero .counter-number {
-  font-size: clamp(2.25rem, min(12vw, 3.5rem + 2 * var(--hero-room)), 5.5rem);
-}
-
-.counter-part small {
-  display: block;
-  margin-top: calc(0.1rem + 0.15 * var(--hero-room));
-  font-size: 0.875rem;
-  letter-spacing: 0.03em;
-  color: var(--color-muted);
-}
-
-.counter-part.now .counter-number {
-  color: var(--color-now);
-  text-shadow: 0 0 1.5rem color-mix(in srgb, var(--color-now) 30%, transparent);
-}
-
-.counter-arrow {
-  align-self: center;
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem + 0.25 * var(--hero-room), min(8vw, 2.4rem + 0.85 * var(--hero-room)), 3.25rem);
-  line-height: 1;
-  color: var(--color-muted);
-}
-
-/* The line the screen reader announces; it sits under the bare numbers. */
-#summary {
-  max-width: 40rem;
-  margin-bottom: calc(0.5rem + 0.5 * var(--hero-room));
-  padding: calc(0.4rem + 0.2 * var(--hero-room)) 1rem;
-  border: 1px solid var(--color-line);
-  border-left: 0.35rem solid var(--color-lantern);
-  border-radius: 0.5rem;
-  background: var(--color-surface);
-  font-weight: 600;
-}
-
-#summary:empty {
-  display: none;
-}
-
-#hook {
-  max-width: 40rem;
-  margin-bottom: var(--hero-room);
-  color: var(--color-muted);
-}
-
-/* ---------- Lanterns ---------- */
-
-.lantern-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(0.5rem + 0.5 * var(--hero-room)) calc(0.6rem + 0.15 * var(--hero-room));
-  margin-top: calc(0.6rem + 0.9 * var(--hero-room));
-}
-
-.lantern {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 4.75rem;
-  text-align: center;
-}
-
-.lantern-body {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: calc(2.9rem + 0.7 * var(--hero-room));
-  height: calc(4rem + 1.5 * var(--hero-room));
-  border: 1px solid #2a2833;
-  border-radius: 46% / 32%;
-  background:
-    repeating-linear-gradient(180deg, transparent 0 0.55rem, rgb(0 0 0 / 0.4) 0.55rem 0.7rem),
-    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--c, var(--color-lantern)) 22%, #16141c), #0b0a10 80%);
-}
-
-/* The lantern's top and bottom caps. */
-.lantern-body::before,
-.lantern-body::after {
-  content: "";
-  position: absolute;
-  left: 18%;
-  right: 18%;
-  height: 0.45rem;
-  border: 1px solid #33313a;
-  border-radius: 2px;
-  background: #1b1a1f;
-}
-
-.lantern-body::before {
-  top: -0.3rem;
-}
-
-.lantern-body::after {
-  bottom: -0.3rem;
-}
-
-/* Unlit: the Japanese name is dim. It is decoration only. */
-.lantern-kanji {
-  writing-mode: vertical-rl;
-  font-size: calc(1rem + 0.3 * var(--hero-room));
-  line-height: 1;
-  letter-spacing: 0.05em;
-  color: #5c5866;
-}
-
-.lantern-name {
-  margin-top: calc(0.3rem + 0.2 * var(--hero-room));
-  font-size: 0.72rem;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-  color: var(--color-muted);
-}
-
-.lantern.lit .lantern-body {
-  border-color: var(--c, var(--color-lantern));
-  background:
-    repeating-linear-gradient(180deg, transparent 0 0.55rem, rgb(0 0 0 / 0.27) 0.55rem 0.7rem),
-    radial-gradient(
-      circle at 50% 45%,
-      color-mix(in srgb, var(--c, var(--color-lantern)) 85%, #fff 15%),
-      color-mix(in srgb, var(--c, var(--color-lantern)) 45%, #000) 85%
-    );
-  box-shadow: 0 0 1.6rem color-mix(in srgb, var(--c, var(--color-lantern)) 55%, transparent);
-}
-
-.lantern.lit .lantern-kanji {
-  color: var(--color-badge-ink);
-}
-
-.lantern-count {
-  position: absolute;
-  top: -0.5rem;
-  right: 0.1rem;
-  z-index: 1;
-  min-width: 1.4rem;
-  height: 1.4rem;
-  padding-inline: 0.3rem;
-  border-radius: 0.7rem;
-  background: var(--color-now);
-  color: var(--color-badge-ink);
-  font-size: 0.78rem;
-  font-weight: 800;
-  line-height: 1.4rem;
-  text-align: center;
-}
-
-.lantern-count:empty {
-  display: none;
-}
-
-#lanterns-caption {
-  margin: calc(0.4rem + 0.35 * var(--hero-room)) 0 0;
-  font-size: 0.875rem;
-  color: var(--color-muted);
-}
-
-/* ---------- Steps ---------- */
-
-.steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
-  gap: 0.75rem;
-  margin: calc(0.75rem + 1 * var(--hero-room)) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.steps li {
-  min-width: 0;
-  padding: calc(0.5rem + 0.25 * var(--hero-room)) calc(0.8rem + 0.1 * var(--hero-room));
-  border: 1px solid var(--color-line);
-  border-radius: 0.875rem;
-  background: var(--color-surface);
-  font-size: 0.9rem;
-  color: var(--color-muted);
-}
-
-.steps .num {
-  display: block;
-  margin-bottom: 0.25rem;
-  font-size: calc(1.3rem + 0.3 * var(--hero-room));
-  line-height: 1;
-  color: var(--color-now);
-}
-
-.steps .step-title {
-  display: block;
-  font-size: 0.95rem;
-  color: var(--color-text);
-}
-
-.step-label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.5rem;
-  margin-bottom: 0.25rem;
-}
-
-.step-label .jp {
-  font-size: 1.4rem;
-  line-height: 1;
-  letter-spacing: 0.1em;
-  color: var(--color-now);
-}
-
-.step-label small {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
-
 /* ---------- Questions ---------- */
-
-#questions-note {
-  color: var(--color-muted);
-}
 
 #question-list {
   display: grid;
@@ -702,17 +637,7 @@ legend {
   content: "✓ " / "";
 }
 
-.wakes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.5rem;
-  margin: auto 0 0;
-  font-size: 0.8rem;
-  color: var(--color-muted);
-}
-
-/* What the folder help found for a question. Plain lines, in the mist colour, under the yokai chips. */
+/* What the folder help found for a question. Plain lines, in the mist colour, under the answer buttons. */
 .hints {
   margin: 0;
   padding: 0.5rem 0 0;
@@ -726,32 +651,6 @@ legend {
 
 .hints li + li {
   margin-top: 0.2rem;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.1rem 0.6rem 0.1rem 0.45rem;
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  font-size: 0.8rem;
-  color: var(--color-muted);
-}
-
-.chip-kanji {
-  font-size: 1rem;
-  color: var(--color-muted);
-}
-
-/* A question answered Yes or Not sure wakes its yokai: the chips take the yokai colour. */
-.question.awake .chip {
-  border-color: var(--c, var(--color-lantern));
-  color: var(--color-text);
-}
-
-.question.awake .chip-kanji {
-  color: var(--c, var(--color-lantern));
 }
 
 /* ---------- Results: counters, source note, groups ---------- */
@@ -801,6 +700,23 @@ legend {
 
 .counters .level-3 .counter-number {
   color: var(--color-leave);
+}
+
+/* The label of each count is in its level's urgency colour too. */
+.counters .level-1 .counter-label {
+  color: var(--color-now);
+}
+
+.counters .level-2 .counter-label {
+  color: var(--color-soon);
+}
+
+.counters .level-3 .counter-label {
+  color: var(--color-leave);
+}
+
+#results-guide {
+  color: var(--color-muted);
 }
 
 .source {
@@ -890,7 +806,8 @@ details.group {
   background: var(--color-surface);
 }
 
-details.group > summary {
+details.group > summary,
+details#answers > summary {
   position: relative;
   display: flex;
   flex-wrap: wrap;
@@ -903,22 +820,25 @@ details.group > summary {
 }
 
 details.group > summary::-webkit-details-marker,
+details#answers > summary::-webkit-details-marker,
 .row summary::-webkit-details-marker {
   display: none;
 }
 
-details.group > summary h2 {
+details.group > summary h3 {
   margin: 0;
   font-size: 1.35rem;
 }
 
 details.group > summary:hover,
+details#answers > summary:hover,
 .row summary:hover {
   background: var(--color-surface-2);
 }
 
 /* The open and closed sign at the right edge. Hidden from screen readers by its alternative text. */
 details.group > summary::after,
+details#answers > summary::after,
 .row summary::after {
   content: "▸";
   content: "▸" / "";
@@ -984,7 +904,8 @@ details[open] > summary::after {
   position: relative;
 }
 
-.card h3,
+.card h4,
+.card h5,
 .card p {
   margin: 0;
 }
@@ -1024,10 +945,14 @@ details[open] > summary::after {
   text-shadow: 0 0 1.1rem color-mix(in srgb, var(--c, var(--color-lantern)) 40%, transparent);
 }
 
+/* The yokai name is an h4 under the h3 group heading; it does not take the small label look of h4. */
 .card .name {
   font-family: var(--font-display);
   font-size: 1.1rem;
   font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--color-text);
 }
 
 .badge {
@@ -1327,6 +1252,148 @@ button.toggle:hover {
   color: var(--color-muted);
 }
 
+#example-note {
+  color: var(--color-muted);
+}
+
+/* ---------- Awake yokai ---------- */
+
+#woke-lead {
+  color: var(--color-muted);
+}
+
+/* One entry per awake yokai, side by side, wrapping to more lines. */
+#awake-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+#awake-list:empty {
+  display: none;
+}
+
+.awake-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: min(100%, 11rem);
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.875rem;
+  background: var(--color-surface-2);
+  overflow-wrap: anywhere;
+}
+
+.awake-entry p {
+  margin: 0;
+}
+
+/* The level 2 picture background, as on Banish soon rows. Decoration only. */
+.awake-art {
+  display: grid;
+  place-items: center;
+  height: 8rem;
+  margin-bottom: 0.25rem;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: radial-gradient(circle at 50% 100%, #6a4210, #0a0806 85%);
+}
+
+.awake-art svg {
+  display: block;
+  width: 7.5rem;
+  height: 7.5rem;
+}
+
+/* A maybe-awake yokai: a fainter drawing. The text keeps its full colour. */
+.awake-entry.maybe .awake-art {
+  opacity: 0.55;
+}
+
+.awake-name {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--c, var(--color-text));
+}
+
+/* "More urgent if found": red on an awake yokai, yellow on a maybe-awake yokai. */
+.woke-tag {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--color-now);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--color-now);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.awake-entry.maybe .woke-tag {
+  border-color: var(--color-soon);
+  color: var(--color-soon);
+}
+
+.woke-maybe {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-soon);
+}
+
+.awake-line {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+.awake-answers {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+#asleep-line {
+  color: var(--color-muted);
+}
+
+/* ---------- Check or change the answers ---------- */
+
+/* A closed box under the asleep line, like the Banish soon and Leave it be groups. */
+details#answers {
+  margin: 1.25rem 0 0;
+  border: 1px solid var(--color-line);
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+}
+
+#answers > summary {
+  font-weight: 700;
+}
+
+#answers > :not(summary) {
+  margin-inline: 1.1rem;
+}
+
+#answers-note {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+}
+
+#answers > #question-list {
+  margin-bottom: 1.1rem;
+}
+
+/* ---------- Review request and paste ---------- */
+
+#request {
+  margin-top: 2.5rem;
+}
+
 /* Your app's folder: a drop place with a dashed edge around the button. */
 #folder {
   margin: 0 0 1.75rem;
@@ -1379,7 +1446,7 @@ button.toggle:hover {
   overflow-wrap: anywhere;
 }
 
-/* "step 2" in folder-answers-filled, a link to the questions. */
+/* "Check or change them" in folder-answers-filled, a link to the answers part. */
 #folder-result a {
   color: var(--color-text);
   text-decoration: underline;
@@ -1390,7 +1457,8 @@ button.toggle:hover {
    ("unclear-naming" stays whole). On narrow screens the box scrolls sideways instead. */
 /* The box is as wide as its longest line, up to the page width, instead of the measure of running text:
    in the narrow ch of its small type, the measure would make it scroll on wide screens. */
-#howto > #review-request {
+#howto > #review-request,
+#request > #review-request {
   width: fit-content;
   max-width: 100%;
 }
@@ -1407,24 +1475,35 @@ button.toggle:hover {
   color: var(--color-mist);
 }
 
-#paste-label {
+/*
+  The two paste boxes (Step 1 and check again) look the same. The rules name both the ids and the shared classes
+  (.paste-label, .paste-privacy, .paste-box, .paste-problems).
+*/
+#paste-label,
+#recheck-paste-label,
+.paste-label {
   display: block;
   margin-top: 1.75rem;
   font-weight: 600;
 }
 
-#paste-privacy {
+/* The label is the first line of the check again part, right under its heading. */
+#check-again > #recheck-paste-label,
+#check-again > .paste-label:first-of-type {
+  margin-top: 0.75rem;
+}
+
+#paste-privacy,
+#recheck-privacy,
+.paste-privacy {
   margin: 0.25rem 0 0.5rem;
   font-size: 0.9rem;
   color: var(--color-muted);
 }
-#paste-next-hint {
-  margin: 0.75rem 0 0.5rem;
-  font-size: 0.9rem;
-  color: var(--color-muted);
-}
 
-#paste-box {
+#paste-box,
+#recheck-box,
+.paste-box {
   display: block;
   width: 100%;
   min-height: 8rem;
@@ -1447,11 +1526,15 @@ button.toggle:hover {
 }
 
 /* Problem messages: normal text on the surface colour with a lantern edge, not red text. */
-#paste-problems:empty {
+#paste-problems:empty,
+#recheck-problems:empty,
+.paste-problems:empty {
   display: none;
 }
 
-#paste-problems {
+#paste-problems,
+#recheck-problems,
+.paste-problems {
   margin-top: 1rem;
   padding: 0.75rem 1rem;
   border: 1px solid var(--color-line);
@@ -1462,22 +1545,30 @@ button.toggle:hover {
   overflow-wrap: anywhere;
 }
 
-#paste-problems h3 {
+#paste-problems h3,
+#recheck-problems h3,
+.paste-problems h3 {
   font-family: var(--font-sans);
   font-size: 1.05rem;
   font-weight: 700;
 }
 
-#paste-problems p {
+#paste-problems p,
+#recheck-problems p,
+.paste-problems p {
   margin: 0.5rem 0 0;
 }
 
-#paste-problems ul {
+#paste-problems ul,
+#recheck-problems ul,
+.paste-problems ul {
   margin: 0 0 0.5rem;
   padding-left: 1.25rem;
 }
 
-#paste-problems li + li {
+#paste-problems li + li,
+#recheck-problems li + li,
+.paste-problems li + li {
   margin-top: 0.4rem;
 }
 
@@ -1620,6 +1711,13 @@ footer {
   color: var(--color-muted);
 }
 
+/* The disclaimer comes first in the footer, on the page colour, above the About section. */
+#disclaimer {
+  margin: 0 0 1.5rem;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
 footer section {
   margin-block: 0;
   padding-top: 1.5rem;
@@ -1688,6 +1786,19 @@ footer li + li {
 
   #recheck {
     padding: 1rem;
+  }
+
+  /* The three moods stay side by side, with less room around them. */
+  #mood-list {
+    gap: 0.5rem;
+  }
+
+  .mood {
+    padding: 0.6rem 0.4rem 0.75rem;
+  }
+
+  .mood-line {
+    font-size: 0.85rem;
   }
 }
 
@@ -1762,8 +1873,9 @@ footer li + li {
   animation: float 3.2s ease-in-out infinite;
 }
 
-/* Wisps around a Banish now yokai float faster. */
-.card .wisp {
+/* Wisps around a Banish now yokai (on a card or in the level 1 mood) float faster. */
+.card .wisp,
+.mood-1 .wisp {
   animation-duration: 1.4s;
 }
 
@@ -1772,15 +1884,29 @@ footer li + li {
   transition: transform 0.12s linear;
 }
 
-/* Banish now pictures: a slow glow, a slight tremble and, every few seconds, a lunge. */
-.card .art {
+/* Banish now pictures (cards and the level 1 mood): a slow glow, a slight tremble and, every few seconds, a lunge. */
+.card .art,
+.mood-1 .mood-art {
   animation: glow 4s ease-in-out infinite;
 }
 
-.card .art svg {
+.card .art svg,
+.mood-1 .mood-art svg {
   animation:
     tremble 2.2s infinite,
     lunge 7s infinite;
+}
+
+/* Still drawings: the nine part and the level 2 and 3 moods do not move at all. */
+.still svg,
+.still svg * {
+  animation: none;
+}
+
+/* Awake drawings keep only the slow wisp float (3.2 s); every other part of them stays still. */
+.awake-art svg,
+.awake-art svg *:not(.wisp) {
+  animation: none;
 }
 
 .card:nth-child(2n) .art svg {
@@ -1795,11 +1921,6 @@ footer li + li {
 .card:hover .art svg {
   scale: 1.08;
   filter: drop-shadow(0 0 1.1rem rgb(255 18 56 / 0.67)) contrast(1.12);
-}
-
-/* Lit lanterns flicker slightly. */
-.lantern.lit {
-  animation: flicker 3.2s ease-in-out infinite;
 }
 
 /* First sight of Banish now: one dark red pulse over the page. It takes no clicks and is clear again at the end. */
@@ -1989,21 +2110,6 @@ footer li + li {
   }
 }
 
-@keyframes flicker {
-  0%,
-  100% {
-    filter: brightness(1);
-  }
-
-  45% {
-    filter: brightness(0.92);
-  }
-
-  50% {
-    filter: brightness(1.06);
-  }
-}
-
 /* One pulse: clear, dark red at 30 percent, clear again. */
 @keyframes scare {
   0% {
@@ -2080,7 +2186,10 @@ footer li + li {
 
 /* ---------- Reduced motion ---------- */
 
-/* Everything is shown in its final state: no animation, no transition, no dark pulse, no card burst. */
+/*
+  Everything is shown in its final state: no animation, no transition, no dark pulse, no card burst.
+  This covers every drawing, including the level 1 mood and the awake wisps.
+*/
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

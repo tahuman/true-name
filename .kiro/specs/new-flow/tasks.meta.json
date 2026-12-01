@@ -1,0 +1,648 @@
+{
+  "pbtResults": {
+    "4.3 Write the property test for the page state": {
+      "status": "passed",
+      "lastRunTimestamp": 1796087089650
+    },
+    "2.5 Write the property test for the example evidence reader": {
+      "status": "passed",
+      "lastRunTimestamp": 1796089081845
+    },
+    "3.3 Write the property test for the split into awake and asleep": {
+      "status": "passed",
+      "lastRunTimestamp": 1796089565467
+    },
+    "3.4 Write the property test for waking questions and maybe-awake": {
+      "status": "passed",
+      "lastRunTimestamp": 1796090467538
+    },
+    "3.5 Write the property test for the three yokai that never wake": {
+      "status": "passed",
+      "lastRunTimestamp": 1796090539207
+    },
+    "3.6 Write the property test for raising an answer": {
+      "status": "passed",
+      "lastRunTimestamp": 1796090800831
+    },
+    "3.7 Write the property test for Not sure and Yes": {
+      "status": "passed",
+      "lastRunTimestamp": 1796090861666
+    },
+    "3.8 Write the property test for the lines": {
+      "status": "passed",
+      "lastRunTimestamp": 1796090969286
+    }
+  },
+  "executionHistory": {
+    "1.1 Add the section to texts.md": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086254203
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086266151
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086610656
+      }
+    ],
+    "1.2 Add the constants to page-texts.ts": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086254288
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086267140
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086610814
+      }
+    ],
+    "1.3 Check the new tables against texts.md": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086254386
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086617173
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086954177
+      }
+    ],
+    "2.1 Create the example folder data": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086254438
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086267647
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086610938
+      }
+    ],
+    "2.2 Narrow the parameter of describeHints": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086254500
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086268672
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086611171
+      }
+    ],
+    "2.3 Rewrite samples.ts for the bakery example": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086254581
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086617698
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086954619
+      }
+    ],
+    "2.4 Rewrite the sample tests (examples)": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086254634
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086960524
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796087219406
+      }
+    ],
+    "2.5 Write the property test for the example evidence reader": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086254687
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796087224848
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796089586253
+      }
+    ],
+    "3.1 Write awake.ts": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086254735
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086618198
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086955608
+      }
+    ],
+    "3.2 Write the example tests for awake.ts": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086254802
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086961067
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796087220392
+      }
+    ],
+    "3.3 Write the property test for the split into awake and asleep": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086254852
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796087225243
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796089586546
+      }
+    ],
+    "3.4 Write the property test for waking questions and maybe-awake": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086254902
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796089592530
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796090479509
+      }
+    ],
+    "3.5 Write the property test for the three yokai that never wake": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086254961
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796090482916
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796090550969
+      }
+    ],
+    "3.6 Write the property test for raising an answer": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255012
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796090554810
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796090811865
+      }
+    ],
+    "3.7 Write the property test for Not sure and Yes": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255066
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796090815129
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796090917632
+      }
+    ],
+    "3.8 Write the property test for the lines": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255117
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796090921739
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796091084486
+      }
+    ],
+    "4.1 Change page-state.ts": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255169
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086268951
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086611372
+      }
+    ],
+    "4.2 Rewrite the page state tests (examples)": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255228
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086618708
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086955963
+      }
+    ],
+    "4.3 Write the property test for the page state": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255280
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086961438
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796087220498
+      }
+    ],
+    "5. Checkpoint: the pure parts are done": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255333
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796091088403
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796091613498
+      }
+    ],
+    "6.1 Rebuild index.html": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255384
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796091618598
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796092040239
+      }
+    ],
+    "6.2 Add the new drawing functions to render.ts": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255431
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796091619096
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796092040464
+      }
+    ],
+    "6.3 Add the new style rules": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255484
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796091620099
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796092040947
+      }
+    ],
+    "6.4 Add the mood drawing to the eye tracking": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255537
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796091620470
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796092041531
+      }
+    ],
+    "6.5 Wire main.ts": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255602
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796092045221
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796092403594
+      }
+    ],
+    "7.1 Remove the page code of the removed parts": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255659
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796092408684
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796092798896
+      }
+    ],
+    "7.2 Remove the display code of the removed parts and update its tests": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255712
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796092803317
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796093062445
+      }
+    ],
+    "8.1 Add the new colour pairs to the contrast test": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255763
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796093067695
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796093403228
+      }
+    ],
+    "8.2 Write the layout test": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255817
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796093068000
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796093404236
+      }
+    ],
+    "8.3 Run the privacy test on the new page files": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255866
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796093068184
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796093404351
+      }
+    ],
+    "9. Update the steering layout": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086255925
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796093411171
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796093512026
+      }
+    ],
+    "10. Checkpoint: tests, build and boundaries": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086256018
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796093516177
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796093781397
+      }
+    ],
+    "11. Final check with Playwright MCP": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086256065
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796093785567
+      },
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796096406476
+      }
+    ],
+    "1. Put the new flow texts into texts.md and the display code": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796086954281
+      }
+    ],
+    "4. Page state for two paste boxes": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796087220547
+      }
+    ],
+    "2. Example data and the loaded samples": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796089586292
+      }
+    ],
+    "3. Awake yokai in the display code": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796091084575
+      }
+    ],
+    "6. Wire the page in the new order": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796092403679
+      }
+    ],
+    "7. Remove what served only the removed parts": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796093062527
+      }
+    ],
+    "8. Contrast, layout and privacy tests": [
+      {
+        "executionId": "1349c127-f383-46f8-bcad-416424a390e7",
+        "chatSessionId": "sess_20d6a497-6a11-4843-bbc1-77a68bb2d078",
+        "timestamp": 1796093404403
+      }
+    ]
+  }
+}

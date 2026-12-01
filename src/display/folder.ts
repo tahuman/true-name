@@ -21,8 +21,8 @@ export function buildReviewRequest(ruleFiles: readonly string[]): string {
   return [...lines.slice(0, -1), rules, ...lines.slice(-1)].join("\n");
 }
 
-/** The words of folder-answers-filled that link to the questions. */
-export const ANSWERS_FILLED_LINK = "step 2";
+/** The words of folder-answers-filled that link to the answers part. */
+export const ANSWERS_FILLED_LINK = "Check or change them";
 
 /** A text split around one linked part: `before`, then the link text, then `after`. */
 export interface LinkedText {
@@ -31,7 +31,7 @@ export interface LinkedText {
   readonly after: string;
 }
 
-/** folder-answers-filled split around its first "step 2". */
+/** folder-answers-filled split around its first "Check or change them". */
 export function splitAnswersFilled(): LinkedText {
   const text: string = FOLDER_TEXTS.answersFilled;
   const at = text.indexOf(ANSWERS_FILLED_LINK);
@@ -94,7 +94,7 @@ export function describeLabel(evidence: Evidence): string {
 }
 
 /** The hint lines per question: one hint-found line per evidence, or hint-none; Q6 always has hint-q6. */
-export function describeHints(scan: FolderScan): Readonly<Record<QuestionId, readonly string[]>> {
+export function describeHints(scan: Pick<FolderScan, "evidence">): Readonly<Record<QuestionId, readonly string[]>> {
   const entries = QUESTION_IDS.map((question): [QuestionId, readonly string[]] => {
     if (question === "Q6") {
       return [question, [FOLDER_TEXTS.hintQ6]];

@@ -155,7 +155,7 @@ describe("property 7: hints (4.1, 4.2, 4.3, 4.5)", () => {
     ["external-call", "api.sendgrid.com", "Found a call to api.sendgrid.com in a.html."],
     ["library", "Stripe", "Found Stripe in a.html."],
   ] as const)("%s %s", (kind, name, line) => {
-    const scan = describeHints({
+    const scan: FolderScan = {
       name: "x",
       readCount: 1,
       unreadableCount: 0,
@@ -163,8 +163,9 @@ describe("property 7: hints (4.1, 4.2, 4.3, 4.5)", () => {
       ruleFiles: [],
       evidence: { Q1: [{ question: "Q1", kind, name, file: "a.html" }], Q2: [], Q3: [], Q4: [], Q5: [], Q6: [] },
       answers: { Q1: "Yes", Q2: "Not sure", Q3: "Not sure", Q4: "Not sure", Q5: "Not sure", Q6: "Not sure" },
-    });
-    expect(scan.Q1).toEqual([line]);
+    };
+    const hints = describeHints(scan);
+    expect(hints.Q1).toEqual([line]);
   });
 });
 
@@ -183,9 +184,9 @@ describe("property 10: the folder result (6.1, 6.2, 6.3)", () => {
         }
         // With code, folder-answers-filled comes right after folder-done; without code it is not shown.
         if (scan.hasCode) {
-          expect(lines[1]).toBe("Answers were filled in from your code. Check them in step 2.");
+          expect(lines[1]).toBe("Answers were filled in from your code. Check or change them below.");
         } else {
-          expect(lines).not.toContain("Answers were filled in from your code. Check them in step 2.");
+          expect(lines).not.toContain("Answers were filled in from your code. Check or change them below.");
         }
         const rest = lines.slice(scan.hasCode ? 2 : 1);
         const unreadable =
@@ -225,17 +226,17 @@ describe("property 10: the folder result (6.1, 6.2, 6.3)", () => {
       }),
     ).toEqual([
       "Looked at 12 files in my-app.",
-      "Answers were filled in from your code. Check them in step 2.",
+      "Answers were filled in from your code. Check or change them below.",
       "Your AI will follow these rules: AGENTS.md and CLAUDE.md",
     ]);
   });
 
-  it("folder-answers-filled splits around one \"step 2\" and joins back to the whole text", () => {
+  it("folder-answers-filled splits around one \"Check or change them\" and joins back to the whole text", () => {
     const parts = splitAnswersFilled();
     expect(parts).toEqual({
-      before: "Answers were filled in from your code. Check them in ",
-      link: "step 2",
-      after: ".",
+      before: "Answers were filled in from your code. ",
+      link: "Check or change them",
+      after: " below.",
     });
     expect(`${parts.before}${parts.link}${parts.after}`).toBe(FOLDER_TEXTS.answersFilled);
   });

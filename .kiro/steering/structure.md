@@ -24,7 +24,7 @@ src/cli/            CLI: reads files from disk (load-inputs.ts), result text per
                     and the entry point (main.ts, run with `npm run cli`)
 src/display/        Pure display code, no DOM, shared by the CLI and the demo page, with tests:
                       urgency.ts     urgency labels and meanings
-                      yokai.ts       category → yokai name, Japanese name and description; lantern order
+                      yokai.ts       category → yokai name, Japanese name and description; yokai order
                       requests.ts    request frame, fix lines and the request builder
                       page-texts.ts  texts of the demo page
                       cards.ts       card groups, summary, hook and group headings
@@ -36,12 +36,16 @@ src/display/        Pure display code, no DOM, shared by the CLI and the demo pa
                       yokai-art.ts   yokai drawings as SVG text
                       japanese.ts    marks Japanese runs in a text
                       folder.ts      review request with project rules, folder result and hints
+                      awake.ts       awake and asleep yokai from the answers, with their answer and asleep lines
+                      awake.test.ts  examples and property tests for awake.ts
 src/demo/           Browser page code (spec 3):
-                      samples.ts     loads the files in samples/ (review, after-fix review and answers)
-                      page-state.ts  pure page state: shown review, what check again compares it with,
-                                     and the last paste (memory only)
+                      samples.ts     loads the bakery example in samples/ (review, after-fix review, answers
+                                     and folder evidence)
+                      page-state.ts  pure page state for the two paste boxes (Show my yokai and check again):
+                                     shown review, what check again compares it with, and the last paste (memory only)
                       copy.ts        copy to clipboard
-                      render.ts      draws counters, lanterns, questions, cards, rows, check again and problem messages
+                      render.ts      draws the three moods, the nine yokai, the awake yokai, the answers part,
+                                     the count row, cards, rows, check again and problem messages
                       drawing.ts     turns yokai drawings into elements (the only DOMParser use)
                       folder.ts      lists a chosen or dropped folder and reads only the files the scanner may read
                       motion.ts      motion effects and the reduced motion check
@@ -49,10 +53,15 @@ src/demo/           Browser page code (spec 3):
                       style.css      page style
                       washi.svg      paper grain, used by style.css
                       vite-env.d.ts  Vite client types
-                      tests: samples, page state, folder reading, privacy, contrast and motion (*.test.ts)
+                      layout.test.ts order of the page parts, headings and live regions in index.html
+                      tests: samples, page state, folder reading, privacy, contrast, layout and motion (*.test.ts)
 src/test-support/   Shared test helpers (num-runs.ts reads PBT_NUM_RUNS)
-samples/            Sample review and answer files (used by the CLI and the demo page);
-                    review-after.json is the after-fix sample used by the re-check
+samples/            Sample review and answer files:
+                      bakery-review-1.json  example review (Moonlight Bakery), shown by the demo page
+                      bakery-review-2.json  after-fix example review, used by the re-check
+                      bakery-answers.json   example answers
+                      bakery-evidence.json  example folder evidence per question (no hint text)
+                      review.json (127 comments), answers.json and answers-all-no.json stay for the CLI and tests
 index.html          Demo page (Vite entry)
 vite.config.ts      Vite settings (build output in dist/demo)
 .github/workflows/  deploy-demo.yml publishes the demo page to GitHub Pages (manual start)
@@ -60,7 +69,8 @@ tsconfig.json       Compiles src/ to dist/ with strict mode
 package.json        Scripts and dev dependencies; the font packages @fontsource/shojumaru and
                     @fontsource/yuji-boku are bundled with the page (no fonts from other sites)
 .kiro/steering/     These steering files
-.kiro/specs/        Specs (input-and-questions, filtering-engine, demo-page, demo-redesign, own-recheck, folder-review)
+.kiro/specs/        Specs (input-and-questions, filtering-engine, demo-page, demo-redesign, own-recheck, folder-review,
+                    new-flow)
 ```
 - Tests sit next to the code they test, as `*.test.ts` under `src/`.
 - Dependency direction: `demo → display → engine`, `display → input`, `demo → input`,

@@ -1,4 +1,4 @@
-import type { Answer, QuestionId } from "../engine/types.js";
+import type { Answer, Category, QuestionId } from "../engine/types.js";
 
 // From docs/en/texts.md, section "Tagline".
 export const TAGLINE: string =
@@ -7,17 +7,6 @@ export const TAGLINE: string =
 // From docs/en/texts.md, section "Story (opening line for README, description and video)".
 export const STORY: string =
   "In both Grimm's fairy tales and Japanese folklore, a demon loses its power the moment you speak its true name.";
-
-// From docs/en/texts.md, section "Hook": the line for the README, the description and the video.
-export const HOOK: string =
-  "127 review comments are a night parade of yokai. Only 8 of them need to be banished.";
-
-// From docs/en/texts.md, section "Hook": the table for the demo page, where the numbers follow the shown review.
-export const HOOK_TEXTS = {
-  many: "{total} review comments are a night parade of yokai. Only {count} of them need to be banished.",
-  one: "{total} review comments are a night parade of yokai. Only 1 of them needs to be banished.",
-  none: "{total} review comments are a night parade of yokai. None of them need to be banished now.",
-} as const;
 
 // From docs/en/texts.md, section "Questions".
 export const QUESTION_TEXTS: Readonly<Record<QuestionId, string>> = {
@@ -54,12 +43,8 @@ export const REVIEW_REQUEST: string = [
 ].join("\n");
 
 // From docs/en/texts.md, section "Demo page". The page heading is not here: it lives only in index.html.
+// sample-note, summary, summary-one, questions-heading, questions-note and paste-next-hint are not shown on the page.
 export const DEMO_TEXTS = {
-  sampleNote: "This page uses a sample review of an imaginary app.",
-  summary: "With these answers: {count} of {total} review comments need to be banished now.",
-  summaryOne: "With these answers: 1 of {total} review comments needs to be banished now.",
-  questionsHeading: "Answer 6 questions about your app",
-  questionsNote: "\"Not sure\" counts as \"Yes\". The cards move as soon as you change an answer.",
   groupHeading: "{level} ({count})",
   copyFailed:
     "Could not copy automatically. The text is now selected, so you can copy it yourself.",
@@ -83,28 +68,8 @@ export const DEMO_TEXTS = {
   pastedNote: "These cards come from the review you pasted.",
   sourceNoteLatest:
     "These cards come from your latest review. Check again compares it with the one you pasted before.",
-  pasteNextHint:
-    "After your AI fixes these, ask it for a new review and paste it here. You will see which yokai are gone. To start over, reload the page.",
   backToSample: "Back to the sample",
   group1Empty: "Nothing to banish now. When you have time, look at the yokai below.",
-} as const;
-
-// From docs/en/texts.md, section "Demo page: top of the page".
-export const TOP_TEXTS = {
-  counterTotalCaption: "review comments",
-  counterNowCaption: "to banish now",
-  lanternsCaption: "A lantern lights up for each yokai you need to banish now.",
-  step1Title: "Ask your AI",
-  step1Line: "for a review of your app",
-  step2Title: "Answer 6 questions",
-  step2Line: "about how your app is used",
-  step3Title: "Banish the urgent ones",
-  step3Line: "by handing the requests to your AI",
-  step4Title: "Check again",
-  step4Line: "to see which yokai are gone",
-  stepLabel: "Step {n}",
-  stepLabelTwo: "Steps {a} and {b}",
-  wakesUp: "Wakes up:",
 } as const;
 
 // From docs/en/texts.md, section "Demo page: handing over".
@@ -147,7 +112,7 @@ export const FOLDER_TEXTS = {
   notFolder: "Please drop a folder, not a single file.",
   done: "Looked at {count} files in {name}.",
   doneOne: "Looked at 1 file in {name}.",
-  answersFilled: "Answers were filled in from your code. Check them in step 2.",
+  answersFilled: "Answers were filled in from your code. Check or change them below.",
   empty: "No code files were found in this folder.",
   unreadable: "{count} files could not be read and were left out.",
   unreadableOne: "1 file could not be read and was left out.",
@@ -169,14 +134,66 @@ export const EVIDENCE_LABELS = {
   externalCall: "a call to {host}",
 } as const;
 
+// From docs/en/texts.md, section "Demo page: new flow": the key table.
+// woke-your-answers holds {answers}; asleep-line holds {names}.
+export const FLOW_TEXTS = {
+  moodsHeading: "The same yokai, three moods",
+  moodsLead: "Your answers decide how dangerous it is for your app.",
+  mood1Line: "Fix before you publish",
+  mood2Line: "Fix before more people come",
+  mood3Line: "Safe to leave",
+  nineHeading: "Nine yokai hide in AI-built apps",
+  exampleNote:
+    "Example: Moonlight Bakery, a pre-order site an AI built from a non-programmer's request. Choose your own folder to see your app.",
+  wokeHeading: "Yokai awake in this app",
+  wokeLead:
+    "Awake yokai become more urgent when your AI's review finds them. The review shows which ones are really there.",
+  wokeTag: "More urgent if found",
+  wokeMaybe: "Maybe here",
+  wokeYourAnswers: "Your answers: {answers}",
+  answerUnsureMark: "(not sure)",
+  asleepLine: "Still asleep: {names}.",
+  answersToggle: "Check or change the answers (6)",
+  answersNote:
+    "Change them if your project's rules call for it. If you change an answer, the decision is yours.",
+  resultsHeading: "Your yokai",
+  resultsGuide: "A guide, not a guarantee.",
+  recheckPasteLabel: "Paste the new review here",
+  recheckButton: "Check again",
+  disclaimer:
+    "True Name sorts your AI's review to help you decide what to fix first. It does not guarantee that your app is safe, and it cannot show problems your AI did not find. You are responsible for the decisions and fixes you make.",
+} as const;
+
+// From docs/en/texts.md, section "Demo page: new flow", table "Short answers".
+export const SHORT_ANSWERS: Readonly<Record<QuestionId, string>> = {
+  Q1: "others use it",
+  Q2: "personal details",
+  Q3: "money",
+  Q4: "other services",
+  Q5: "other websites",
+  Q6: "many people",
+};
+
+// From docs/en/texts.md, section "Demo page: new flow", table "Short yokai lines".
+export const SHORT_YOKAI_LINES: Readonly<Record<Category, string>> = {
+  "secret-exposure": "Someone can see your keys.",
+  "vulnerability": "Strangers can see your data.",
+  "logic-bug": "The app does something you did not mean.",
+  "no-timeout": "The app waits forever and freezes.",
+  "excessive-scraping": "Grabs too much and gets you banned.",
+  "performance": "The road gets blocked when more people come.",
+  "outdated-code": "Outdated or forgotten code.",
+  "unclear-naming": "Names that tell you nothing.",
+  "harmless": "Harmless. Safe to ignore.",
+};
+
 // From docs/en/texts.md, section "Decorations (Japanese)". Hidden from screen readers.
-// stepNumbers is the step-numbers row split at its spaces.
+// The step-numbers row is not shown on the page.
 export const DECORATIONS = {
   titleKanji: "真名",
   titleKanjiGloss: "shinmei · true name",
   seal: "祓",
   talisman: "急急如律令",
-  stepNumbers: ["壱", "弐", "参", "肆"],
 } as const;
 
 // From docs/en/texts.md, section "Decorations (Japanese)", table "English meanings": the about- rows.

@@ -25,9 +25,9 @@ function pupils(): readonly SVGElement[] {
   );
 }
 
-/** The drawings that show a face: card pictures, row thumbnails and tile pictures. */
+/** The drawings whose eyes follow the pointer: card pictures, row thumbnails, tile pictures and the level 1 mood. */
 function drawings(): readonly SVGSVGElement[] {
-  return [...document.querySelectorAll(".art svg, .thumb svg, .tile-art svg")].filter(
+  return [...document.querySelectorAll(".art svg, .thumb svg, .tile-art svg, .mood-1 .mood-art svg")].filter(
     (element): element is SVGSVGElement => element instanceof SVGSVGElement,
   );
 }

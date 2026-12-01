@@ -1,4 +1,5 @@
-import type { Card } from "../display/cards.js";
+import type { AwakeEntry, AwakeView } from "../display/awake.js";
+import type { Card, CardGroup } from "../display/cards.js";
 import { buildCopyAllText, describeCopyAllCopied } from "../display/copy-all.js";
 import { markJapanese } from "../display/japanese.js";
 import {
@@ -7,9 +8,10 @@ import {
   CARD_LABELS,
   DECORATIONS,
   DEMO_TEXTS,
+  FLOW_TEXTS,
   HANDOVER_TEXTS,
   QUESTION_TEXTS,
-  TOP_TEXTS,
+  SHORT_YOKAI_LINES,
 } from "../display/page-texts.js";
 import type { PasteCheck } from "../display/paste.js";
 import { describeRecheckSummary, describeStamp, describeTileCount } from "../display/recheck.js";
@@ -17,10 +19,8 @@ import type { Comparison, Tile } from "../display/recheck.js";
 import { URGENCY_LABELS } from "../display/urgency.js";
 import { WHY_TEXTS } from "../display/why.js";
 import { YOKAI, YOKAI_ORDER } from "../display/yokai.js";
-import { ANSWERS_THAT_RAISE, RAISED_BY_QUESTION } from "../engine/rules.js";
 import { ANSWERS, QUESTION_IDS, URGENCIES } from "../engine/types.js";
 import type { Answers, Category, QuestionId, Urgency } from "../engine/types.js";
-import { fill } from "../input/messages.js";
 import { copyText } from "./copy.js";
 import { createDrawing } from "./drawing.js";
 
@@ -142,86 +142,94 @@ export function wireCopyAll(
   });
 }
 
-// ---------- Top of the page ----------
+// ---------- Moods and the nine yokai ----------
 
-/** The step label text for one step number or two ("Step 2", "Steps 1 and 4"). */
-function describeStepLabel(steps: readonly number[]): string {
-  const [first, second] = steps;
-  if (second === undefined) {
-    return fill(TOP_TEXTS.stepLabel, { n: String(first) });
-  }
-  return fill(TOP_TEXTS.stepLabelTwo, { a: String(first), b: String(second) });
-}
+/** The yokai shown in the moods part. */
+const MOODS_CATEGORY: Category = "vulnerability";
 
-/** Fills a step label (a decoration): the old-style numerals and the small "Step n" text. */
-export function renderStepLabel(container: HTMLElement, steps: readonly number[]): void {
-  container.replaceChildren(
-    ...steps.map((step) => createText("span", DECORATIONS.stepNumbers[step - 1] ?? "", "jp step-numeral")),
-    createText("small", describeStepLabel(steps)),
-  );
-}
-
-/** Draws the 4 steps: numeral (decoration), title and line. */
-export function renderSteps(container: HTMLElement): void {
-  const steps: readonly (readonly [string, string])[] = [
-    [TOP_TEXTS.step1Title, TOP_TEXTS.step1Line],
-    [TOP_TEXTS.step2Title, TOP_TEXTS.step2Line],
-    [TOP_TEXTS.step3Title, TOP_TEXTS.step3Line],
-    [TOP_TEXTS.step4Title, TOP_TEXTS.step4Line],
-  ];
-  container.replaceChildren(
-    ...steps.map(([title, line], index) => {
-      const item = document.createElement("li");
-      const numeral = createDecoration(DECORATIONS.stepNumbers[index] ?? "", "num");
-      appendSpaced(item, [numeral, createText("b", title, "step-title"), createText("span", line, "step-line")]);
+/**
+ * The three moods: Nurarihyon at levels 1, 2 and 3, each with its urgency label and mood line.
+ * Level 1 gets the classes `mood mood-1`; levels 2 and 3 get `mood mood-N still`.
+ */
+export function renderMoods(list: HTMLElement): void {
+  const lines: Readonly<Record<Urgency, string>> = {
+    1: FLOW_TEXTS.mood1Line,
+    2: FLOW_TEXTS.mood2Line,
+    3: FLOW_TEXTS.mood3Line,
+  };
+  list.replaceChildren(
+    ...URGENCIES.map((urgency) => {
+      const item = createBox("li", urgency === 1 ? "mood mood-1" : `mood mood-${urgency} still`);
+      const art = createBox("div", "mood-art");
+      art.setAttribute("aria-hidden", "true");
+      appendDrawing(art, MOODS_CATEGORY, urgency);
+      item.append(
+        art,
+        createText("p", URGENCY_LABELS[urgency], `mood-label level-${urgency}`),
+        createText("p", lines[urgency], "mood-line"),
+      );
       return item;
     }),
   );
 }
 
-/** One lantern of the lantern row. */
-export interface LanternView {
-  readonly element: HTMLElement;
-  readonly badge: HTMLElement;
+/** The nine yokai in YOKAI_ORDER: level 3 drawing (class `still`), English name, short line. */
+export function renderNine(list: HTMLElement): void {
+  list.replaceChildren(
+    ...YOKAI_ORDER.map((category) => {
+      const item = createBox("li", `nine-entry yokai-${category}`);
+      const art = createBox("div", "nine-art still");
+      art.setAttribute("aria-hidden", "true");
+      appendDrawing(art, category, 3);
+      item.append(
+        art,
+        createText("p", YOKAI[category].name, "nine-name"),
+        createText("p", SHORT_YOKAI_LINES[category], "nine-line"),
+      );
+      return item;
+    }),
+  );
 }
 
-/** Draws the 9 lanterns, in lantern order, unlit. The row itself is hidden from screen readers by the page. */
-export function renderLanterns(container: HTMLElement): ReadonlyMap<Category, LanternView> {
-  const views = new Map<Category, LanternView>();
-  for (const category of YOKAI_ORDER) {
-    const yokai = YOKAI[category];
-    const element = createBox("div", `lantern yokai-${category}`);
-    const badge = createBox("span", "lantern-count");
-    const body = createBox("div", "lantern-body");
-    body.append(createText("span", yokai.japaneseName, "jp lantern-kanji"));
-    element.append(badge, body, createText("span", yokai.name, "lantern-name"));
-    container.append(element);
-    views.set(category, { element, badge });
-  }
-  return views;
+// ---------- Awake yokai ----------
+
+/** The parts of the awake part that change with the answers. */
+export interface AwakeElements {
+  readonly list: HTMLElement;
+  readonly asleep: HTMLElement;
 }
 
-/** Lights the lanterns of the categories that have comments at Banish now, with the count in the badge. */
-export function updateLanterns(
-  views: ReadonlyMap<Category, LanternView>,
-  counts: ReadonlyMap<Category, number>,
-): void {
-  for (const [category, view] of views) {
-    const count = counts.get(category) ?? 0;
-    view.element.classList.toggle("lit", count > 0);
-    view.badge.textContent = count > 0 ? String(count) : "";
+/** Builds one awake entry: level 2 drawing (decoration), name, tag, maybe line, short line and answers line. */
+function createAwakeEntry(entry: AwakeEntry): HTMLElement {
+  const item = createBox("li", `awake-entry yokai-${entry.category}`);
+  if (entry.maybe) {
+    item.classList.add("maybe");
   }
+  const art = createBox("div", "awake-art");
+  art.setAttribute("aria-hidden", "true");
+  appendDrawing(art, entry.category, 2);
+
+  const tag = document.createElement("p");
+  tag.append(createText("span", FLOW_TEXTS.wokeTag, "woke-tag"));
+
+  item.append(art, createText("p", entry.name, "awake-name"), tag);
+  if (entry.maybe) {
+    item.append(createText("p", FLOW_TEXTS.wokeMaybe, "woke-maybe"));
+  }
+  item.append(
+    createText("p", entry.shortLine, "awake-line"),
+    createText("p", entry.answersLine, "awake-answers"),
+  );
+  return item;
+}
+
+/** Redraws the awake entries and the asleep line from a view. The heading, lead and answers part are not touched. */
+export function renderAwake(elements: AwakeElements, view: AwakeView): void {
+  elements.list.replaceChildren(...view.awake.map(createAwakeEntry));
+  elements.asleep.textContent = view.asleepLine;
 }
 
 // ---------- Questions ----------
-
-/** One yokai chip under a question: Japanese name (decoration) and English name. */
-function createChip(category: Category): HTMLElement {
-  const yokai = YOKAI[category];
-  const chip = createBox("span", `chip yokai-${category}`);
-  chip.append(createDecoration(yokai.japaneseName, "chip-kanji"), createText("span", yokai.name, "chip-name"));
-  return chip;
-}
 
 /** Draws the six questions into `container`, with the given answers chosen. */
 export function renderQuestions(container: HTMLElement, answers: Answers): void {
@@ -242,21 +250,15 @@ export function renderQuestions(container: HTMLElement, answers: Answers): void 
       segmented.append(label);
     }
 
-    const wakes = createBox("p", "wakes");
-    appendSpaced(wakes, [
-      createText("span", TOP_TEXTS.wakesUp, "wakes-label"),
-      ...RAISED_BY_QUESTION[question].map(createChip),
-    ]);
     // What the folder help found for this question; empty and hidden until a folder is read.
     const hints = createBox("ul", "hints");
     hints.id = `hints-${question}`;
     hints.hidden = true;
     fieldset.setAttribute("aria-describedby", hints.id);
-    fieldset.append(segmented, wakes, hints);
+    fieldset.append(segmented, hints);
     return fieldset;
   });
   container.replaceChildren(...fieldsets);
-  updateAwake(container, answers);
 }
 
 /** Fills the hint list under each question, as plain text, or empties and hides them all when `hints` is null. */
@@ -275,25 +277,13 @@ export function renderHints(
   }
 }
 
-/** Checks the answer buttons that match `answers`, without rebuilding the questions, and updates `awake`. */
+/** Checks the answer buttons that match `answers`, without rebuilding the questions. */
 export function setAnswers(container: HTMLElement, answers: Answers): void {
   for (const input of container.querySelectorAll("input[type=radio]")) {
     if (input instanceof HTMLInputElement) {
       const question = QUESTION_IDS.find((id) => id === input.name);
       input.checked = question !== undefined && answers[question] === input.value;
     }
-  }
-  updateAwake(container, answers);
-}
-
-/** Gives the class `awake` to each question whose answer raises (Yes or Not sure). */
-export function updateAwake(container: HTMLElement, answers: Answers): void {
-  for (const fieldset of container.querySelectorAll("fieldset")) {
-    const question = QUESTION_IDS.find((id) => id === fieldset.dataset.question);
-    fieldset.classList.toggle(
-      "awake",
-      question !== undefined && ANSWERS_THAT_RAISE.includes(answers[question]),
-    );
   }
 }
 
@@ -312,20 +302,41 @@ export function renderCounters(container: HTMLElement): ReadonlyMap<Urgency, HTM
   return numbers;
 }
 
+/**
+ * Writes the level numbers into the count row, changing only numbers that differ
+ * (so the live region speaks only on a change).
+ */
+export function updateCounters(numbers: ReadonlyMap<Urgency, HTMLElement>, groups: readonly CardGroup[]): void {
+  for (const group of groups) {
+    const number = numbers.get(group.urgency);
+    const text = String(group.cards.length);
+    if (number !== undefined && number.textContent !== text) {
+      number.textContent = text;
+    }
+  }
+}
+
 // ---------- Cards and rows ----------
 
 // Counts the request boxes made on this page, for the ids that `aria-controls` points at.
 // Comment ids are never used for this: they come from the pasted text.
 let requestCount = 0;
 
-/** Builds the "What happens?" and "What to do" parts shared by cards and rows (the request box is returned). */
-function createDetails(card: Card, requestClass: string): { readonly parts: readonly HTMLElement[]; readonly request: HTMLElement } {
+/**
+ * Builds the "What happens?" and "What to do" parts shared by cards and rows (the request box is returned).
+ * `labelTag` is `h5` on cards (under the `h4` yokai name) and `h4` on rows (under the `h3` group heading).
+ */
+function createDetails(
+  card: Card,
+  requestClass: string,
+  labelTag: "h4" | "h5",
+): { readonly parts: readonly HTMLElement[]; readonly request: HTMLElement } {
   const request = createText("pre", card.request, requestClass);
   return {
     parts: [
-      createText("h4", CARD_LABELS.whatHappens),
+      createText(labelTag, CARD_LABELS.whatHappens),
       createText("p", card.whatHappens),
-      createText("h4", CARD_LABELS.whatToDo),
+      createText(labelTag, CARD_LABELS.whatToDo),
       request,
     ],
     request,
@@ -349,7 +360,7 @@ export function createCard(card: Card, arriving: boolean): HTMLElement {
   const top = createBox("div", "card-top");
   top.append(
     createDecoration(card.japaneseName, "kanji"),
-    createText("h3", card.yokaiName, "name"),
+    createText("h4", card.yokaiName, "name"),
     createText("span", card.urgencyLabel, "badge"),
     createDecoration(DECORATIONS.talisman, "talisman"),
   );
@@ -361,7 +372,7 @@ export function createCard(card: Card, arriving: boolean): HTMLElement {
     createText("span", card.why.text, "why-text"),
   );
 
-  const { parts, request } = createDetails(card, "request short");
+  const { parts, request } = createDetails(card, "request short", "h5");
   requestCount += 1;
   request.id = `request-${requestCount}`;
 
@@ -430,7 +441,7 @@ export function createRow(card: Card): HTMLElement {
     why,
   ]);
 
-  const { parts, request } = createDetails(card, "request");
+  const { parts, request } = createDetails(card, "request", "h4");
   const copy = createText("button", CARD_LABELS.copyButton, "copy");
   copy.type = "button";
   const status = createText("p", "", "copy-status");

@@ -1,17 +1,18 @@
 import "@fontsource/shojumaru/400.css";
 import "@fontsource/yuji-boku/400.css";
-import { buildCardGroups, describeGroupHeading, describeHook, describeSummary } from "../display/cards.js";
+import { describeAwake } from "../display/awake.js";
+import { buildCardGroups, describeGroupHeading } from "../display/cards.js";
 import type { Card } from "../display/cards.js";
 import { describeCopyAllButton } from "../display/copy-all.js";
 import {
   DECORATIONS,
   DEMO_TEXTS,
+  FLOW_TEXTS,
   FOLDER_TEXTS,
   RECHECK_TEXTS,
   REVIEW_REQUEST,
   STORY,
   TAGLINE,
-  TOP_TEXTS,
 } from "../display/page-texts.js";
 import {
   buildReviewRequest,
@@ -20,11 +21,12 @@ import {
   splitAnswersFilled,
 } from "../display/folder.js";
 import { checkPastedReview } from "../display/paste.js";
+import type { PasteCheck } from "../display/paste.js";
 import { compareBanishNow } from "../display/recheck.js";
 import { orderLeaveItBe } from "../display/rows.js";
 import { URGENCY_MEANINGS } from "../display/urgency.js";
 import { ANSWERS, QUESTION_IDS, URGENCIES } from "../engine/types.js";
-import type { Answers, Category, ReviewComment, Urgency } from "../engine/types.js";
+import type { Answers, ReviewComment, Urgency } from "../engine/types.js";
 import { scanFolder } from "../input/folder-scan.js";
 import { canChooseFolder, readDroppedFolder, readPickedFolder } from "./folder.js";
 import type { ChosenFolder } from "./folder.js";
@@ -32,27 +34,26 @@ import {
   createCard,
   createRow,
   renderAbout,
+  renderAwake,
   renderCounters,
-  renderLanterns,
+  renderHints,
+  renderMoods,
+  renderNine,
   renderPasteCheck,
   renderQuestions,
-  renderHints,
   renderRecheck,
-  renderStepLabel,
-  renderSteps,
   setAnswers,
-  updateAwake,
-  updateLanterns,
+  updateCounters,
   wireCopyAll,
   wireCopyButton,
 } from "./render.js";
-import type { RecheckView } from "./render.js";
+import type { AwakeElements, RecheckView } from "./render.js";
 import { reducedMotion, startEyeTracking, startFirstSight } from "./motion.js";
 import {
   afterBackToSample,
   afterPaste,
+  afterRecheckPaste,
   afterSampleRecheck,
-  showsNextHint,
   sourceNoteText,
   startState,
 } from "./page-state.js";
@@ -83,15 +84,6 @@ interface GroupView {
   readonly details: HTMLDetailsElement | null;
 }
 
-/** The number of cards per category. */
-function countByCategory(cards: readonly Card[]): ReadonlyMap<Category, number> {
-  const counts = new Map<Category, number>();
-  for (const card of cards) {
-    counts.set(card.comment.category, (counts.get(card.comment.category) ?? 0) + 1);
-  }
-  return counts;
-}
-
 function start(): void {
   const sample = loadSamples();
   let answers: Answers = sample.answers;
@@ -102,18 +94,24 @@ function start(): void {
   // The requests of the Banish now cards as shown now. The copy-all button reads this at each click.
   let banishNowRequests: readonly string[] = [];
 
-  const summary = need("#summary", HTMLElement);
-  const questionsSection = need("#questions", HTMLElement);
+  const answersDetails = need("#answers", HTMLDetailsElement);
+  const answersToggle = need("#answers-toggle", HTMLElement);
   const questionList = need("#question-list", HTMLElement);
+  const awakeElements: AwakeElements = {
+    list: need("#awake-list", HTMLElement),
+    asleep: need("#asleep-line", HTMLElement),
+  };
+  const resultsHeading = need("#results-heading", HTMLElement);
+  const sourceBox = need("#results .source", HTMLElement);
   const sourceNote = need("#source-note", HTMLElement);
   const backButton = need("#back-to-sample", HTMLButtonElement);
   const pasteBox = need("#paste-box", HTMLTextAreaElement);
   const pasteButton = need("#paste-button", HTMLButtonElement);
   const pasteProblems = need("#paste-problems", HTMLElement);
-  const pasteNextHint = need("#paste-next-hint", HTMLElement);
-  const hook = need("#hook", HTMLElement);
-  const totalNumber = need("#count-total", HTMLElement);
-  const nowNumber = need("#count-now", HTMLElement);
+  const recheckBox = need("#recheck-box", HTMLTextAreaElement);
+  const recheckButton = need("#recheck-button", HTMLButtonElement);
+  const recheckSampleButton = need("#recheck-sample-button", HTMLButtonElement);
+  const recheckProblems = need("#recheck-problems", HTMLElement);
   const copyAllButton = need("#copy-all-button", HTMLButtonElement);
   const copyAllStatus = need("#copy-all-status", HTMLElement);
   const copyAllFallback = need("#copy-all-fallback", HTMLElement);
@@ -135,6 +133,12 @@ function start(): void {
     }
   };
 
+  /** Empties the problem areas of both paste boxes. */
+  const clearProblems = (): void => {
+    pasteProblems.replaceChildren();
+    recheckProblems.replaceChildren();
+  };
+
   const groupViews = new Map<Urgency, GroupView>();
   for (const urgency of URGENCIES) {
     const heading = need(`#group-${urgency}-heading`, HTMLElement);
@@ -146,7 +150,7 @@ function start(): void {
   }
 
   // Rows of a closed group are built only when the group is opened: each row has a drawing,
-  // and building about 120 of them at every answer change made the redraw slow.
+  // and building many of them at every answer change made the redraw slow.
   // The cards waiting to become rows, per closed group. Empty when the rows on the page are up to date.
   const pendingRows = new Map<Urgency, readonly Card[]>();
   const buildRows = (view: GroupView, cards: readonly Card[]): void => {
@@ -162,27 +166,30 @@ function start(): void {
     });
   }
 
-  // Static texts and parts that are drawn once.
+  // Static texts and parts that are drawn once. They stay the same in every state of the page.
   need("#title-kanji", HTMLElement).textContent = DECORATIONS.titleKanji;
   need("#title-kanji-gloss", HTMLElement).textContent = DECORATIONS.titleKanjiGloss;
   need("#seal", HTMLElement).textContent = DECORATIONS.seal;
+
+  need("#moods-heading", HTMLElement).textContent = FLOW_TEXTS.moodsHeading;
+  need("#moods-lead", HTMLElement).textContent = FLOW_TEXTS.moodsLead;
+  renderMoods(need("#mood-list", HTMLElement));
+
   need("#tagline", HTMLElement).textContent = TAGLINE;
   need("#story", HTMLElement).textContent = STORY;
-  need("#count-total-caption", HTMLElement).textContent = TOP_TEXTS.counterTotalCaption;
-  need("#count-now-caption", HTMLElement).textContent = TOP_TEXTS.counterNowCaption;
-  pasteNextHint.textContent = DEMO_TEXTS.pasteNextHint;
-  need("#lanterns-caption", HTMLElement).textContent = TOP_TEXTS.lanternsCaption;
-  renderSteps(need("#steps", HTMLElement));
-  const lanterns = renderLanterns(need("#lantern-row", HTMLElement));
 
-  renderStepLabel(need("#step-label-questions", HTMLElement), [2]);
-  renderStepLabel(need("#step-label-results", HTMLElement), [3]);
-  renderStepLabel(need("#step-label-howto", HTMLElement), [1, 4]);
-  need("#questions-heading", HTMLElement).textContent = DEMO_TEXTS.questionsHeading;
-  need("#questions-note", HTMLElement).textContent = DEMO_TEXTS.questionsNote;
-  const counterNumbers = renderCounters(need("#counters", HTMLElement));
+  need("#nine-heading", HTMLElement).textContent = FLOW_TEXTS.nineHeading;
+  renderNine(need("#nine-list", HTMLElement));
 
   need("#howto-heading", HTMLElement).textContent = DEMO_TEXTS.howToHeading;
+  // The example note describes the example folder, so it is shown in every state.
+  need("#example-note", HTMLElement).textContent = FLOW_TEXTS.exampleNote;
+
+  need("#woke-heading", HTMLElement).textContent = FLOW_TEXTS.wokeHeading;
+  need("#woke-lead", HTMLElement).textContent = FLOW_TEXTS.wokeLead;
+  answersToggle.textContent = FLOW_TEXTS.answersToggle;
+  need("#answers-note", HTMLElement).textContent = FLOW_TEXTS.answersNote;
+
   need("#howto-lead", HTMLElement).textContent = DEMO_TEXTS.howToLead;
   const reviewRequest = need("#review-request", HTMLElement);
   // The review request as shown; a folder with rule files adds a line to it.
@@ -200,46 +207,51 @@ function start(): void {
   need("#paste-label", HTMLElement).textContent = DEMO_TEXTS.pasteLabel;
   need("#paste-privacy", HTMLElement).textContent = DEMO_TEXTS.pastePrivacy;
   pasteButton.textContent = DEMO_TEXTS.pasteButton;
+
+  resultsHeading.textContent = FLOW_TEXTS.resultsHeading;
+  need("#results-guide", HTMLElement).textContent = FLOW_TEXTS.resultsGuide;
+  const counterNumbers = renderCounters(need("#counters", HTMLElement));
   backButton.textContent = DEMO_TEXTS.backToSample;
 
-  const recheckButton = need("#recheck-sample-button", HTMLButtonElement);
-  recheckButton.textContent = RECHECK_TEXTS.sampleButton;
+  need("#recheck-heading", HTMLElement).textContent = RECHECK_TEXTS.heading;
+  need("#recheck-paste-label", HTMLElement).textContent = FLOW_TEXTS.recheckPasteLabel;
+  need("#recheck-privacy", HTMLElement).textContent = DEMO_TEXTS.pastePrivacy;
+  recheckButton.textContent = FLOW_TEXTS.recheckButton;
+  recheckSampleButton.textContent = RECHECK_TEXTS.sampleButton;
   const recheckPanel = need("#recheck", HTMLElement);
   const recheckView: RecheckView = {
     summary: need("#recheck-summary", HTMLElement),
     tiles: need("#recheck-tiles", HTMLElement),
   };
-  renderStepLabel(need("#step-label-recheck", HTMLElement), [4]);
-  need("#recheck-heading", HTMLElement).textContent = RECHECK_TEXTS.heading;
   need("#recheck-note", HTMLElement).textContent = RECHECK_TEXTS.note;
 
+  need("#disclaimer", HTMLElement).textContent = FLOW_TEXTS.disclaimer;
   renderAbout(need("#about-heading", HTMLElement), need("#about-list", HTMLElement));
 
+  // The questions with the example answers, and the example hints, until a folder with code is read.
   renderQuestions(questionList, answers);
+  renderHints(questionList, describeHints({ evidence: sample.evidence }));
   wireCopyAll(copyAllButton, copyAllStatus, copyAllFallback, () => banishNowRequests);
 
-  /** Runs the engine on what is shown and redraws the page. The group elements and the questions stay. */
+  /** Redraws the awake entries and the asleep line for the current answers. */
+  const showAwake = (): void => {
+    renderAwake(awakeElements, describeAwake(answers));
+  };
+
+  /** Runs the engine on what is shown and redraws the results. The group elements and the questions stay. */
   function redraw(cause: RedrawCause): void {
     // 1. The groups.
     const groups = buildCardGroups(state.comments, answers);
     const banishNow = groups.find((group) => group.urgency === 1)?.cards ?? [];
 
-    // 2. Counter, summary line, hook, level counters, group headings and lanterns.
-    totalNumber.textContent = String(state.comments.length);
-    nowNumber.textContent = String(banishNow.length);
-    summary.textContent = describeSummary(state.comments.length, banishNow.length);
-    hook.textContent = describeHook(state.comments.length, banishNow.length);
+    // 2. Level count row (a live region: only changed numbers are written) and group headings.
+    updateCounters(counterNumbers, groups);
     for (const group of groups) {
       const view = groupViews.get(group.urgency);
-      const number = counterNumbers.get(group.urgency);
       if (view !== undefined) {
         view.heading.textContent = describeGroupHeading(group);
       }
-      if (number !== undefined) {
-        number.textContent = String(group.cards.length);
-      }
     }
-    updateLanterns(lanterns, countByCategory(banishNow));
 
     // 3. Banish now cards. Cards that reach Banish now because an answer changed arrive with an effect.
     const marksArrivals = cause === "answers" && !reducedMotion();
@@ -278,10 +290,7 @@ function start(): void {
       }
     }
 
-    // 6. Questions that raise get the class `awake` (their chips light up).
-    updateAwake(questionList, answers);
-
-    // 7. Check again panel: hidden without an earlier review; otherwise recounted with the current answers.
+    // 6. Check again panel: hidden without an earlier review; otherwise recounted with the current answers.
     // Only a new comparison moves the focus to the panel and slams the stamps; an answer change just recounts.
     if (state.earlier === null) {
       recheckPanel.hidden = true;
@@ -296,14 +305,17 @@ function start(): void {
       }
     }
 
-    // 8. Source note, next-paste hint and back button.
-    sourceNote.textContent = sourceNoteText(state);
-    pasteNextHint.hidden = !showsNextHint(state);
+    // 7. Source note and back button; their box is hidden when neither has anything to show.
+    const note = sourceNoteText(state);
+    sourceNote.textContent = note;
+    sourceNote.hidden = note === "";
     backButton.hidden = state.source === "sample";
+    sourceBox.hidden = sourceNote.hidden && backButton.hidden;
   }
 
-  // One listener for all questions: the questions are never redrawn, so the focus stays put.
-  questionsSection.addEventListener("change", (event) => {
+  // One listener for all questions: the questions are never redrawn, so the focus stays put,
+  // and the answers part keeps its open or closed state.
+  answersDetails.addEventListener("change", (event) => {
     const target = event.target;
     if (!(target instanceof HTMLInputElement) || !target.checked) {
       return;
@@ -314,45 +326,65 @@ function start(): void {
       return;
     }
     answers = { ...answers, [question]: answer };
+    showAwake();
     redraw("answers");
   });
 
+  /**
+   * Reads one paste box. On failure the problems go into that box's own area and nothing else changes;
+   * on success the pasted comments are returned.
+   */
+  const readPaste = (box: HTMLTextAreaElement, problems: HTMLElement): readonly ReviewComment[] | null => {
+    const check: PasteCheck = checkPastedReview(box.value);
+    if (!check.ok) {
+      renderPasteCheck(problems, check);
+      return null;
+    }
+    return check.comments;
+  };
+
   pasteButton.addEventListener("click", () => {
     clearCopyStatuses();
-    const check = checkPastedReview(pasteBox.value);
-    if (!check.ok) {
-      // A bad or empty paste changes nothing: not the page state, not the panel.
-      renderPasteCheck(pasteProblems, check);
+    const comments = readPaste(pasteBox, pasteProblems);
+    if (comments === null) {
       return;
     }
-    // A paste is compared with the last paste, if there is one, and becomes the last paste.
-    state = afterPaste(state, check.comments);
-    pasteProblems.replaceChildren();
-    if (state.earlier === null) {
-      redraw("source");
-      sourceNote.focus();
-    } else {
-      // The panel takes the focus.
-      redraw("comparison");
-    }
+    // Show my yokai starts over: the paste is shown with no comparison and becomes the last paste.
+    state = afterPaste(state, comments);
+    clearProblems();
+    redraw("source");
+    resultsHeading.focus();
   });
 
   recheckButton.addEventListener("click", () => {
-    // The sample compared with the after-fix sample, whatever was shown before. The last paste is kept.
+    clearCopyStatuses();
+    const comments = readPaste(recheckBox, recheckProblems);
+    if (comments === null) {
+      return;
+    }
+    // Compared with the last paste, or with the shown review when nothing was pasted. The panel takes the focus.
+    state = afterRecheckPaste(state, comments);
+    clearProblems();
+    redraw("comparison");
+  });
+
+  recheckSampleButton.addEventListener("click", () => {
+    // The example compared with the after-fix example, whatever was shown before. The last paste is kept.
     state = afterSampleRecheck(state, sample.comments, sample.afterFix);
     clearCopyStatuses();
-    pasteProblems.replaceChildren();
+    clearProblems();
     redraw("comparison");
   });
 
   backButton.addEventListener("click", () => {
-    // Forgets the comparison and the last paste, and empties the paste box.
+    // Forgets the comparison and the last paste, and empties both paste boxes.
     state = afterBackToSample(state, sample.comments);
     pasteBox.value = "";
+    recheckBox.value = "";
     clearCopyStatuses();
-    pasteProblems.replaceChildren();
+    clearProblems();
     redraw("source");
-    sourceNote.focus();
+    resultsHeading.focus();
   });
 
   // Your app's folder: shown only where a folder can be chosen (not on phones and tablets).
@@ -373,7 +405,8 @@ function start(): void {
     // True while a folder is being read: the button is disabled and drops are ignored.
     let busy = false;
     let resultLines: readonly string[] = [];
-    // folder-answers-filled gets its "step 2" as a link to the questions; every other line is plain text.
+    // folder-answers-filled gets its "Check or change them" as a link to the answers part; every other line is plain text.
+    // The link opens the answers part and focuses its summary without changing the address.
     const createResultLine = (line: string): HTMLParagraphElement => {
       const paragraph = document.createElement("p");
       if (line !== FOLDER_TEXTS.answersFilled) {
@@ -382,8 +415,13 @@ function start(): void {
       }
       const { before, link, after } = splitAnswersFilled();
       const anchor = document.createElement("a");
-      anchor.href = "#questions";
+      anchor.href = "#answers";
       anchor.textContent = link;
+      anchor.addEventListener("click", (event) => {
+        event.preventDefault();
+        answersDetails.open = true;
+        answersToggle.focus();
+      });
       paragraph.append(before, anchor, after);
       return paragraph;
     };
@@ -420,6 +458,7 @@ function start(): void {
       answers = scan.answers;
       setAnswers(questionList, answers);
       renderHints(questionList, describeHints(scan));
+      showAwake();
       redraw("answers");
     };
 
@@ -479,6 +518,7 @@ function start(): void {
     });
   }
 
+  showAwake();
   redraw("source");
 
   // Motion starts after the first drawing, so the first cards are in the list that waits for its first sight.

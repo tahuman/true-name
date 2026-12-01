@@ -1,0 +1,162 @@
+[
+  {
+    "id": 1,
+    "title": "Concurrent requests get around the per-visitor order limit",
+    "detail": "The POST /order handler calls orderLimitWaitMs() before `await readBody(req)` but calls recordOrder() only after the body has been read and validated. While the body is being read, other requests from the same visitor also pass the check. A script that sends 100 POSTs at once from one address gets all 100 orders saved and 100 emails sent, even though the limit is 10 per hour. Fix: check the limit again right after readBody, or reserve a slot before awaiting and release it if validation fails.",
+    "file": "server.js",
+    "severity": "medium",
+    "category": "logic-bug"
+  },
+  {
+    "id": 2,
+    "title": "SendGrid request has no timeout",
+    "detail": "emailNewOrder() calls fetch() without an AbortSignal. If SendGrid stops responding, Node's built-in fetch keeps waiting up to its default limits of about 300 s for headers and 300 s for the body. During that time it holds a socket and memory, and the owner gets no email and no log line. Add `signal: AbortSignal.timeout(10_000)` and log the timeout. The customer is not affected because the call runs in the background.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "no-timeout"
+  },
+  {
+    "id": 3,
+    "title": "Request bodies have no timeout of their own",
+    "detail": "readBody() has no time limit, and the server never sets requestTimeout or headersTimeout, so only Node's defaults apply (300 s per request, 60 s for headers). A client that sends the 10 KB body very slowly can keep a connection open for up to 5 minutes. Many such clients can tie up the laptop or a small host. Set shorter timeouts, for example `server.requestTimeout = 15000` and `server.headersTimeout = 10000`.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "no-timeout"
+  },
+  {
+    "id": 4,
+    "title": "Other websites can submit orders (no CSRF protection)",
+    "detail": "POST /order accepts any form post. The CSP `form-action 'self'` only limits forms on the bakery's own pages, not forms on other sites. A malicious page can make every visitor's browser quietly post an order. Each fake order then comes from a different real IP address, which gets around the per-visitor limit and floods the orders list and the owner's inbox. Fix: check the Origin or Sec-Fetch-Site header, or add a CSRF token.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "vulnerability"
+  },
+  {
+    "id": 5,
+    "title": "A corrupted orders.json makes every new order fail",
+    "detail": "loadOrders() rethrows any error except ENOENT. If data/orders.json becomes invalid JSON, for example after the owner edits or restores a backup as the README suggests, every POST /order returns 500 and the orders page breaks too. Customers see 'Something went wrong' and nothing is saved, and the owner only gets a stack trace in the console.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "logic-bug"
+  },
+  {
+    "id": 6,
+    "title": "The browser allows a pickup time the server then rejects",
+    "detail": "The date picker's `min` is the current minute rounded down (for example 10:30 when it is 10:30:20). The server rejects anything earlier than Date.now(), so choosing the time the browser allows gives 'Pickup time must be in the future.' There is also no check for a minimum preparation time.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "logic-bug"
+  },
+  {
+    "id": 7,
+    "title": "Pickup time has no upper limit or opening-hours check",
+    "detail": "validateOrder() accepts any future date the regex allows, including the year 9999, 3 a.m., or days the bakery is closed. All of these are saved and emailed as real orders.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "logic-bug"
+  },
+  {
+    "id": 8,
+    "title": "Phone check accepts strings that contain no digits",
+    "detail": "The pattern /^[0-9+\\-() .]{7,25}$/ accepts '.......' or '-------'. Require a minimum number of digits, for example at least 7 after removing punctuation.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "logic-bug"
+  },
+  {
+    "id": 9,
+    "title": "Customer name may contain line breaks and control characters",
+    "detail": "The name is only trimmed. URL-encoded newlines (%0D%0A) and other control characters are kept and go into the email subject, the email body and orders.json. A line break in the subject can make SendGrid reject the email, so the owner might miss the order (it would only be logged). Remove or reject control characters.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "logic-bug"
+  },
+  {
+    "id": 10,
+    "title": "Prices and totals are stored as floating-point numbers",
+    "detail": "total is a sum of qty * price in floats. Today's prices (8.0, 3.5, 4.5) are exact, but the README tells the owner to edit prices. A price like 2.95 makes totals such as 8.850000000000001 in orders.json, and toFixed() can round edge cases the wrong way. Store amounts in cents (integers).",
+    "file": "server.js",
+    "severity": "low",
+    "category": "logic-bug"
+  },
+  {
+    "id": 11,
+    "title": "Per-visitor limits can break behind more than one proxy",
+    "detail": "With TRUST_PROXY=1, clientIp() uses the last X-Forwarded-For entry. That is correct for exactly one trusted proxy. If the host adds a second hop, or the owner puts a CDN such as Cloudflare in front, the last entry is the proxy's address. All visitors then share one key, so one person can trigger the 429 order limit or the login lockout for everyone. The README says this setting makes the limits work per visitor without mentioning this.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "logic-bug"
+  },
+  {
+    "id": 12,
+    "title": "The whole orders file is read and rewritten on every order and every orders-page view",
+    "detail": "saveOrder() parses and rewrites all of orders.json for each new order, and ordersPage() loads and renders every order ever placed, including all past ones. Both use synchronous file I/O, which blocks the server. This is fine at first but gets slower as orders build up. Consider showing only upcoming or recent orders, and archiving old ones.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "performance"
+  },
+  {
+    "id": 13,
+    "title": "Variable named `ip` holds a visitor key, not an IP address",
+    "detail": "In the /orders handler, `const ip = visitorKey(req)` can be an IPv6 /64 prefix such as '2001:db8:0:0::/64', and loginFailures, loginLockedFor and recordLoginFailure all call it `ip`. The order-limit code calls the same value `visitor`. Use one name, for example `visitorKey`.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "unclear-naming"
+  },
+  {
+    "id": 14,
+    "title": "Uses X-Frame-Options instead of CSP frame-ancestors",
+    "detail": "Clickjacking protection relies on the old X-Frame-Options: DENY header. The CSP sets default-src, but default-src does not cover framing. Add `frame-ancestors 'none'` to the Content-Security-Policy, which is the current standard.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "outdated-code"
+  },
+  {
+    "id": 15,
+    "title": "An oversized request body gets a reset connection instead of a 413",
+    "detail": "When readBody() exceeds the limit, it rejects and destroys the request. The error then reaches the generic catch block, which logs it as a server error and tries to send a 500 on a socket that is already closed. The client sees a dropped connection, and the log shows a stack trace for what is really bad client input.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": 16,
+    "title": "start.bat ignores PORT and opens the browser before the server is ready",
+    "detail": "start.bat always opens http://localhost:3000/ even if PORT in .env is changed. It also opens the browser before Node has started listening, so the first page load can fail. If .env is missing, `node --env-file=.env` exits with an error.",
+    "file": "start.bat",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": 17,
+    "title": "Startup errors such as 'port already in use' are not handled",
+    "detail": "server.listen() has no 'error' handler. If port 3000 is taken, for example by a second copy started with start.bat, Node crashes with a raw EADDRINUSE stack trace instead of a clear message.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": 18,
+    "title": "HEAD requests return 404",
+    "detail": "Routes only match GET and POST, so `HEAD /` returns 404. Some hosting health checks and uptime monitors use HEAD and would report the site as down.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": 19,
+    "title": "Order IDs are short and never checked for duplicates",
+    "detail": "Order IDs are 4 random bytes (8 hex characters), and the code never checks whether an ID already exists. A collision is very unlikely at a bakery's volume, but if one happens, two orders share a number.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "harmless"
+  },
+  {
+    "id": 20,
+    "title": "Rate-limit and lockout counters reset on restart",
+    "detail": "recentOrders and loginFailures are kept only in memory. A restart, which is common on free hosts, clears all limits and lockouts.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "harmless"
+  }
+]

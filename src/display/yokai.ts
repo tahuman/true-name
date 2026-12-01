@@ -57,7 +57,10 @@ export const YOKAI: Readonly<Record<Category, YokaiRow>> = {
   },
 };
 
-/** Order of the lantern row and of the check again tiles. Holds every category once. */
+/**
+ * Yokai order: the order of the nine part, the awake part, the asleep line and the check again tiles.
+ * Holds every category once, in the order of the "Short yokai lines" table.
+ */
 export const YOKAI_ORDER: readonly Category[] = [
   "secret-exposure",
   "vulnerability",

@@ -359,6 +359,256 @@ describe("text contrast is at least 4.5:1", () => {
   );
 });
 
+// ---------- New flow parts: pairs read from the rules in style.css ----------
+
+// One declaration block of style.css: its selectors (each trimmed, white space made single) and its declarations.
+interface CssRule {
+  readonly selectors: readonly string[];
+  readonly declarations: readonly (readonly [string, string])[];
+}
+
+function normaliseSelector(selector: string): string {
+  return selector.replace(/\s+/g, " ").trim();
+}
+
+// Every innermost block, including those inside @media and @container, so a colour set for a narrow screen counts too.
+function readRules(css: string): readonly CssRule[] {
+  const rules: CssRule[] = [];
+  for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selectorText = match[1] ?? "";
+    const body = match[2] ?? "";
+    const declarations: (readonly [string, string])[] = [];
+    for (const part of body.split(";")) {
+      const colon = part.indexOf(":");
+      if (colon > 0) {
+        declarations.push([part.slice(0, colon).trim(), part.slice(colon + 1).replace(/\s+/g, " ").trim()]);
+      }
+    }
+    rules.push({ selectors: selectorText.split(",").map(normaliseSelector), declarations });
+  }
+  return rules;
+}
+
+const cssRules = readRules(styleCss);
+
+// Every value style.css gives `properties` in a rule whose selector list holds exactly `selector`, in file order.
+function declaredValues(selector: string, properties: readonly string[]): string[] {
+  const wanted = normaliseSelector(selector);
+  return cssRules
+    .filter((rule) => rule.selectors.includes(wanted))
+    .flatMap((rule) =>
+      rule.declarations.filter(([property]) => properties.includes(property)).map(([, value]) => value),
+    );
+}
+
+// The last layer of a background list: the colour painted under the images and gradients above it.
+function lastBackgroundLayer(value: string): string {
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const char = value[index];
+    if (char === "(") depth += 1;
+    else if (char === ")") depth -= 1;
+    else if (char === "," && depth === 0) start = index + 1;
+  }
+  return value.slice(start).trim();
+}
+
+function rootHex(name: string, context: string): string {
+  const value = rootProperties.get(`--color-${name}`);
+  if (value === undefined || !HEX_COLOUR.test(value)) {
+    throw new Error(`${context}: --color-${name} is not a hex colour in :root`);
+  }
+  return value;
+}
+
+// var(--color-x), or var(--c, var(--color-x)) for an element inside .yokai-<category>. Anything else is a failure:
+// the new parts use the colour properties of :root only.
+function resolveColour(value: string, category: YokaiCategory | undefined, context: string): string {
+  const plain = /^var\(--color-([a-z0-9-]+)\)$/.exec(value);
+  if (plain?.[1] !== undefined) {
+    return rootHex(plain[1], context);
+  }
+  const yokai = /^var\(--c, ?var\(--color-([a-z0-9-]+)\)\)$/.exec(value);
+  if (yokai !== null) {
+    if (category === undefined) {
+      throw new Error(`${context}: "${value}" needs a yokai category`);
+    }
+    const [own] = declaredValues(`.yokai-${category}`, ["--c"]);
+    if (own === undefined) {
+      throw new Error(`${context}: .yokai-${category} sets no --c`);
+    }
+    return resolveColour(own, undefined, `${context} (.yokai-${category})`);
+  }
+  throw new Error(`${context}: "${value}" is not a colour property of :root`);
+}
+
+// The text colours of an element: the values of `color` in the first selector of `chain` that sets one
+// (the element itself first, then the elements it inherits from).
+function textColours(chain: readonly string[], category: YokaiCategory | undefined): string[] {
+  for (const selector of chain) {
+    const values = declaredValues(selector, ["color"]);
+    if (values.length > 0) {
+      return values.map((value) => resolveColour(value, category, `color of ${selector}`));
+    }
+  }
+  throw new Error(`none of ${chain.join(" / ")} sets color in style.css`);
+}
+
+// The backgrounds an element's text sits on: the first selector of `chain` with a background that is not transparent
+// (the element itself first, then the boxes around it). Every such value counts.
+function backgroundColours(chain: readonly string[], category: YokaiCategory | undefined): string[] {
+  for (const selector of chain) {
+    const values = declaredValues(selector, ["background", "background-color"])
+      .map(lastBackgroundLayer)
+      .filter((value) => value !== "transparent");
+    if (values.length > 0) {
+      return values.map((value) => resolveColour(value, category, `background of ${selector}`));
+    }
+  }
+  throw new Error(`none of ${chain.join(" / ")} sets a background in style.css`);
+}
+
+interface FlowPair {
+  readonly name: string;
+  /**
+   * The element's own selectors (most specific first), then the boxes around it, out to body.
+   * The text colour is the first `color` on this chain (inheritance), the background the first background
+   * that is not transparent.
+   */
+  readonly chain: readonly string[];
+  /** For `var(--c, ...)`: the yokai-<category> class on the entry. */
+  readonly category?: YokaiCategory;
+}
+
+const MAIN = ["main", "body"];
+const MOOD_BOX = [".mood", "#mood-list", "#moods", ...MAIN];
+const NINE_BOX = [".nine-entry", "#nine-list", "#nine", ...MAIN];
+const AWAKE_PART = ["#awake", "#howto", ...MAIN];
+const AWAKE_BOX = [".awake-entry", "#awake-list", ...AWAKE_PART];
+const MAYBE_BOX = [".awake-entry.maybe", ...AWAKE_BOX];
+const ANSWERS_BOX = ["details#answers", ...AWAKE_PART];
+const GROUP_BOX = ["details.group > summary", "details.group", "#results", ...MAIN];
+
+function flow(name: string, ...chain: string[]): FlowPair {
+  return { name, chain };
+}
+
+// The pairs of design.md, "Testing strategy", contrast.test.ts, new flow parts. One row per pair.
+const FLOW_PAIRS: readonly FlowPair[] = [
+  // muted on bg
+  flow("moods-lead", "#moods-lead", "#moods", ...MAIN),
+  flow("example-note", "#example-note", "#howto", ...MAIN),
+  flow("results-guide", "#results-guide", "#results", ...MAIN),
+  flow("disclaimer", "#disclaimer", "footer", "body"),
+  flow("asleep line", "#asleep-line", ...AWAKE_PART),
+  // now, soon, leave on surface
+  flow("mood label, level 1", ".mood-label.level-1", ".mood-label", ...MOOD_BOX),
+  flow("mood label, level 2", ".mood-label.level-2", ".mood-label", ...MOOD_BOX),
+  flow("mood label, level 3", ".mood-label.level-3", ".mood-label", ...MOOD_BOX),
+  // muted on surface
+  flow("mood line", ".mood-line", ...MOOD_BOX),
+  flow("nine short line", ".nine-line", ...NINE_BOX),
+  flow("answers-note", "#answers-note", ...ANSWERS_BOX),
+  // each yokai colour on surface, then on surface-2
+  ...YOKAI_CATEGORIES.map((category) => ({ ...flow(`nine name, ${category}`, ".nine-name", ...NINE_BOX), category })),
+  ...YOKAI_CATEGORIES.map((category) => ({ ...flow(`awake name, ${category}`, ".awake-name", ...AWAKE_BOX), category })),
+  // red and yellow on surface-2
+  flow("woke-tag on an awake yokai (red)", ".woke-tag", ...AWAKE_BOX),
+  flow("woke-tag on a maybe-awake yokai (yellow)", ".awake-entry.maybe .woke-tag", ".woke-tag", ...MAYBE_BOX),
+  flow("woke-maybe", ".woke-maybe", ...MAYBE_BOX),
+  // muted on surface-2
+  flow("short line in an awake entry", ".awake-line", ...AWAKE_BOX),
+  flow("answers line in an awake entry", ".awake-answers", ...AWAKE_BOX),
+  // text on bg and surface
+  flow("h2 headings on the page (moods, nine, results, check again)", "h2", ...MAIN),
+  flow("h3 headings on the page (woke-heading, Banish now)", "h3", ...MAIN),
+  flow("h3 group headings in the Banish soon and Leave it be boxes", "details.group > summary h3", "h3", ...GROUP_BOX),
+  flow("answers toggle", "#answers > summary", "details#answers > summary", ...ANSWERS_BOX),
+  flow(
+    "answers toggle under the pointer",
+    "details#answers > summary:hover",
+    "#answers > summary",
+    "details#answers > summary",
+    ...ANSWERS_BOX,
+  ),
+];
+
+describe("new flow parts: text contrast read from the style rules is at least 4.5:1", () => {
+  it.each(FLOW_PAIRS.map((pair) => [pair.name, pair] as const))("11.2, 13.5, 13.6: %s", (_name, pair) => {
+    const texts = textColours(pair.chain, pair.category);
+    const backgrounds = backgroundColours(pair.chain, pair.category);
+    for (const text of texts) {
+      for (const background of backgrounds) {
+        const ratio = contrastRatio(text, background);
+        expect(ratio, `${pair.name}: ${text} on ${background} is ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(
+          TEXT_MINIMUM,
+        );
+      }
+    }
+  });
+
+  it("13.5: the pairs above are the ones design.md names (muted, now, soon, leave, text and yokai colours)", () => {
+    const colourOf = (pair: FlowPair): string[] => textColours(pair.chain, pair.category);
+    const backgroundOf = (pair: FlowPair): string[] => backgroundColours(pair.chain, pair.category);
+    const byName = new Map(FLOW_PAIRS.map((pair) => [pair.name, pair] as const));
+    const expectations: readonly (readonly [string, ColourName, ColourName])[] = [
+      ["moods-lead", "muted", "bg"],
+      ["example-note", "muted", "bg"],
+      ["results-guide", "muted", "bg"],
+      ["disclaimer", "muted", "bg"],
+      ["asleep line", "muted", "bg"],
+      ["mood label, level 1", "now", "surface"],
+      ["mood label, level 2", "soon", "surface"],
+      ["mood label, level 3", "leave", "surface"],
+      ["mood line", "muted", "surface"],
+      ["nine short line", "muted", "surface"],
+      ["answers-note", "muted", "surface"],
+      ["woke-tag on an awake yokai (red)", "now", "surface-2"],
+      ["woke-tag on a maybe-awake yokai (yellow)", "soon", "surface-2"],
+      ["woke-maybe", "soon", "surface-2"],
+      ["short line in an awake entry", "muted", "surface-2"],
+      ["answers line in an awake entry", "muted", "surface-2"],
+      ["h2 headings on the page (moods, nine, results, check again)", "text", "bg"],
+      ["h3 headings on the page (woke-heading, Banish now)", "text", "bg"],
+      ["h3 group headings in the Banish soon and Leave it be boxes", "text", "surface"],
+      ["answers toggle", "text", "surface"],
+      ["answers toggle under the pointer", "text", "surface-2"],
+    ];
+    for (const [name, text, background] of expectations) {
+      const pair = byName.get(name);
+      expect(pair, name).toBeDefined();
+      if (pair === undefined) continue;
+      expect(colourOf(pair), name).toEqual([colour(text)]);
+      expect(backgroundOf(pair), name).toEqual([colour(background)]);
+    }
+    for (const category of YOKAI_CATEGORIES) {
+      for (const [prefix, background] of [
+        ["nine name", "surface"],
+        ["awake name", "surface-2"],
+      ] as const) {
+        const pair = byName.get(`${prefix}, ${category}`);
+        expect(pair).toBeDefined();
+        if (pair === undefined) continue;
+        expect(colourOf(pair)).toEqual([colour(yokaiColourName(category))]);
+        expect(backgroundOf(pair)).toEqual([colour(background)]);
+      }
+    }
+  });
+
+  it("13.5: the woke-tag has a transparent background, so its text sits on the awake entry", () => {
+    expect(declaredValues(".woke-tag", ["background", "background-color"])).toEqual(["transparent"]);
+  });
+
+  it("5.4, 13.5: the faded part of a maybe-awake entry is only the drawing, never its text", () => {
+    const faded = cssRules
+      .filter((rule) => rule.declarations.some(([property]) => property === "opacity"))
+      .flatMap((rule) => rule.selectors)
+      .filter((selector) => selector.includes("awake") || selector.includes("woke"));
+    expect(faded).toEqual([".awake-entry.maybe .awake-art"]);
+  });
+});
+
 describe("focus outline and border contrast is at least 3:1", () => {
   it.each(NON_TEXT_PAIRS.map((pair) => [pair.foreground, backgroundLabel(pair.background), pair] as const))(
     "14.2, 14.3: %s on %s",

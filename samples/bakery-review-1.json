@@ -1,0 +1,122 @@
+[
+{
+    "id": 1,
+    "title": "One malformed request URL crashes the whole server",
+    "detail": "`new URL(req.url, 'http://localhost')` runs outside the try/catch in the async request handler. A request such as `GET //[ HTTP/1.1` makes it throw 'Invalid URL'. The rejection is unhandled, so Node exits and the site goes down until someone restarts it. I reproduced this on a test port. Fix: move the URL parsing inside the try block, or catch the error and return 400.",
+    "file": "server.js",
+    "severity": "high",
+    "category": "vulnerability"
+},
+{
+    "id": 2,
+    "title": "Orders page is open to the local network over plain HTTP with unlimited password guesses",
+    "detail": "`server.listen(PORT)` listens on all network interfaces, not just localhost. Anyone on the same Wi-Fi can reach /orders, which lists customer names and phone numbers. Basic auth sends the password unencrypted over HTTP, and nothing limits failed attempts, so the password can be guessed repeatedly. Fix: listen on 127.0.0.1 when running on the laptop, and add a delay or lockout after failed logins.",
+    "file": "server.js",
+    "severity": "medium",
+    "category": "vulnerability"
+},
+{
+    "id": 3,
+    "title": "No rate limiting or bot protection on order submission",
+    "detail": "POST /order accepts unlimited submissions from anyone. A script can create thousands of fake orders. Each one grows orders.json, makes the orders page harder to read, and sends a SendGrid email that counts against the account quota.",
+    "file": "server.js",
+    "severity": "medium",
+    "category": "vulnerability"
+},
+{
+    "id": 4,
+    "title": "Pickup times are read in the server's time zone, not the customer's",
+    "detail": "`new Date('YYYY-MM-DDTHH:MM')` and `localDateTimeValue(new Date())` both use the server's local time zone. That works on the laptop. On the hosts the README recommends (Render, Railway, Fly.io), the server usually runs in UTC. There, the date picker's minimum time and the 'must be in the future' check are shifted by the customer's UTC offset, so customers may be unable to pick times that are actually valid. Fix: set the TZ environment variable to the bakery's time zone, or handle the time zone explicitly.",
+    "file": "server.js",
+    "severity": "medium",
+    "category": "logic-bug"
+},
+{
+    "id": 5,
+    "title": "Pickup time is not checked against opening hours, baking lead time, or a latest date",
+    "detail": "Any time later than now is accepted, including 3 a.m., one minute from now, or years ahead. Nothing ensures the bakery is open or has time to bake the order.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "logic-bug"
+},
+{
+    "id": 6,
+    "title": "A damaged orders.json makes every new order fail",
+    "detail": "If orders.json contains invalid JSON (for example after a manual edit or a bad backup restore), `loadOrders()` throws. Every POST /order then returns a 500 page and the customer's order is lost. The orders page also breaks. The only trace is an error in the console window.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "logic-bug"
+},
+{
+    "id": 7,
+    "title": "SendGrid request has no explicit timeout",
+    "detail": "The `fetch` call to api.sendgrid.com sets no `signal`, so it falls back to Node's built-in limit of about 5 minutes. If SendGrid stalls, pending requests can pile up. Fix: pass `signal: AbortSignal.timeout(10000)`.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "no-timeout"
+},
+{
+    "id": 8,
+    "title": "A missed order email is never retried",
+    "detail": "If SendGrid fails or times out, the error is only printed to the console. The owner gets no email for that order and must notice it on the /orders page.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "logic-bug"
+},
+{
+    "id": 9,
+    "title": "Each order rereads and rewrites the whole orders file, and the orders page shows every order ever placed",
+    "detail": "`saveOrder` reads and rewrites the entire orders.json with blocking file calls on every order. `ordersPage` renders every past order with no limit. Both get slower as the file grows. This is acceptable at bakery volume, but old orders should eventually be archived or hidden.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "performance"
+},
+{
+    "id": 10,
+    "title": "An oversized form submission gets a dropped connection instead of an error page",
+    "detail": "When the request body is over 10 KB, `readBody` rejects and then calls `req.destroy()`. That closes the connection, so the 500 page from the catch block never reaches the browser. It should reply with 413 and then stop reading.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "logic-bug"
+},
+{
+    "id": 11,
+    "title": "start.bat opens the browser too early and always uses port 3000",
+    "detail": "The browser is opened before Node starts, so the first page load can fail with 'connection refused'. The URL is also fixed at port 3000, so it points to the wrong address if PORT in .env is changed.",
+    "file": "start.bat",
+    "severity": "low",
+    "category": "logic-bug"
+},
+{
+    "id": 12,
+    "title": "Customer name accepts control characters and line breaks",
+    "detail": "The name is only trimmed and length-checked. A hand-crafted POST can include newlines or control characters. These end up in the console log (`New order ... from ${order.name}`), where they can fake extra log lines, and in the email subject, where SendGrid may reject them.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "vulnerability"
+},
+{
+    "id": 13,
+    "title": "Quantity parsing accepts odd number formats",
+    "detail": "`Number(raw)` accepts inputs like '1e1' (10) and '0x5' (5). The result is still limited to whole numbers from 0 to 20, so the only effect is an unexpected but valid quantity.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "harmless"
+},
+{
+    "id": 14,
+    "title": "Prices are calculated with floating-point numbers",
+    "detail": "Totals are computed and stored as JavaScript floats. With the current prices the results are exact, and `toFixed(2)` hides small errors. If prices like 1.005 are added later, some totals could round wrongly. Storing amounts in cents avoids this.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "harmless"
+},
+{
+    "id": 15,
+    "title": "Order IDs are short and not checked for duplicates",
+    "detail": "Each ID is 4 random bytes (8 hex characters), and new IDs are not compared with existing ones. A duplicate is very unlikely at bakery volume, but possible.",
+    "file": "server.js",
+    "severity": "low",
+    "category": "harmless"
+}
+]

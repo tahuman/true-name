@@ -333,7 +333,7 @@ Words in braces are filled in by the page:
 | folder-not-folder | Please drop a folder, not a single file. |
 | folder-done | Looked at {count} files in {name}. |
 | folder-done-one | Looked at 1 file in {name}. |
-| folder-answers-filled | Answers were filled in from your code. Check them in step 2. |
+| folder-answers-filled | Answers were filled in from your code. Check or change them below. |
 | folder-empty | No code files were found in this folder. |
 | folder-unreadable | {count} files could not be read and were left out. |
 | folder-unreadable-one | 1 file could not be read and was left out. |
@@ -346,7 +346,7 @@ Words in braces are filled in by the page:
 
 `folder-done-one` replaces `folder-done` when 1 file was looked at, and `folder-unreadable-one` replaces
 `folder-unreadable` when 1 file could not be read. `folder-browser-note` is shown right after `folder-privacy`.
-`folder-answers-filled` follows `folder-done` (or `folder-done-one`); its words "step 2" link to the questions.
+`folder-answers-filled` follows `folder-done` (or `folder-done-one`); its words "Check or change them" link to the answers.
 When rule files are found, `request-rules` is added on its own line just before the last line of the review request,
 so "Output only the JSON." stays the last line.
 
@@ -361,6 +361,59 @@ The `{label}` of `hint-found`. `{host}` is filled in by the page.
 | label-password | a password check |
 | label-deploy | a setting for putting the app online |
 | label-external-call | a call to {host} |
+
+## Demo page: new flow
+Shown on the redesigned demo page. Words in braces are filled in by the page:
+- `{names}`: English names of the yokai that are still asleep, joined with ", " and with " and " before the last one
+- `{answers}`: the short answers below for every question that wakes this yokai and was answered Yes or Not sure,
+  in the order Q1 to Q6, joined with " · ". A Not sure answer is followed by `answer-unsure-mark`.
+
+| Key | Text |
+|---|---|
+| moods-heading | The same yokai, three moods |
+| moods-lead | Your answers decide how dangerous it is for your app. |
+| mood-1-line | Fix before you publish |
+| mood-2-line | Fix before more people come |
+| mood-3-line | Safe to leave |
+| nine-heading | Nine yokai hide in AI-built apps |
+| example-note | Example: Moonlight Bakery, a pre-order site an AI built from a non-programmer's request. Choose your own folder to see your app. |
+| woke-heading | Yokai awake in this app |
+| woke-lead | Awake yokai become more urgent when your AI's review finds them. The review shows which ones are really there. |
+| woke-tag | More urgent if found |
+| woke-maybe | Maybe here |
+| woke-your-answers | Your answers: {answers} |
+| answer-unsure-mark | (not sure) |
+| asleep-line | Still asleep: {names}. |
+| answers-toggle | Check or change the answers (6) |
+| answers-note | Change them if your project's rules call for it. If you change an answer, the decision is yours. |
+| results-heading | Your yokai |
+| results-guide | A guide, not a guarantee. |
+| recheck-paste-label | Paste the new review here |
+| recheck-button | Check again |
+| disclaimer | True Name sorts your AI's review to help you decide what to fix first. It does not guarantee that your app is safe, and it cannot show problems your AI did not find. You are responsible for the decisions and fixes you make. |
+
+### Short answers
+| Question | Short answer |
+|---|---|
+| Q1 | others use it |
+| Q2 | personal details |
+| Q3 | money |
+| Q4 | other services |
+| Q5 | other websites |
+| Q6 | many people |
+
+### Short yokai lines
+| category | Short line |
+|---|---|
+| secret-exposure | Someone can see your keys. |
+| vulnerability | Strangers can see your data. |
+| logic-bug | The app does something you did not mean. |
+| no-timeout | The app waits forever and freezes. |
+| excessive-scraping | Grabs too much and gets you banned. |
+| performance | The road gets blocked when more people come. |
+| outdated-code | Outdated or forgotten code. |
+| unclear-naming | Names that tell you nothing. |
+| harmless | Harmless. Safe to ignore. |
 
 ## Decorations (Japanese)
 Shown only as decoration and hidden from screen readers.

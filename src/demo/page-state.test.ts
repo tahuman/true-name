@@ -2,17 +2,18 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { DEMO_TEXTS } from "../display/page-texts.js";
 import { compareBanishNow, describeRecheckSummary } from "../display/recheck.js";
-import { CATEGORIES, SEVERITIES, type Answers, type ReviewComment } from "../engine/types.js";
+import { CATEGORIES, SEVERITIES } from "../engine/types.js";
+import type { Answers, ReviewComment } from "../engine/types.js";
 import { pbtParams } from "../test-support/num-runs.js";
 import {
   afterBackToSample,
   afterPaste,
+  afterRecheckPaste,
   afterSampleRecheck,
-  showsNextHint,
   sourceNoteText,
   startState,
-  type PageState,
 } from "./page-state.js";
+import type { PageState, Source } from "./page-state.js";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -30,14 +31,12 @@ function list(...comments: ReviewComment[]): readonly ReviewComment[] {
   return Object.freeze(comments);
 }
 
-const SAMPLE = list(comment("S-1", "high", "secret-exposure"), comment("S-2", "low", "harmless"));
+const EXAMPLE = list(comment("S-1", "high", "secret-exposure"), comment("S-2", "low", "harmless"));
 const AFTER_FIX = list(comment("S-2", "low", "harmless"));
 
-// The answers used for the real-review check in this spec.
 const USER_ANSWERS: Answers = Object.freeze({
   Q1: "Yes", Q2: "Yes", Q3: "No", Q4: "Yes", Q5: "No", Q6: "Not sure",
 });
-const ALL_NO: Answers = Object.freeze({ Q1: "No", Q2: "No", Q3: "No", Q4: "No", Q5: "No", Q6: "No" });
 
 // First review: at Banish now with USER_ANSWERS are vulnerability (high), secret-exposure (medium, raised by Q2)
 // and logic-bug (medium, raised by Q1). performance (low, raised by Q6) is at Banish soon.
@@ -56,36 +55,57 @@ const SECOND = list(
 );
 
 // ---------------------------------------------------------------------------
-// Examples (property 8)
+// Examples (Feature: new-flow)
 // ---------------------------------------------------------------------------
 
 describe("page state: examples", () => {
-  it("2.3: the page opens on the sample with nothing to compare", () => {
-    const opened = startState(SAMPLE);
-    expect(opened).toEqual({ source: "sample", comments: SAMPLE, earlier: null, lastPaste: null });
-    expect(sourceNoteText(opened)).toBe(DEMO_TEXTS.sampleNote);
-    expect(showsNextHint(opened)).toBe(false);
+  it("10.1: the page opens on the example with nothing to compare and no source note", () => {
+    const opened = startState(EXAMPLE);
+    expect(opened).toEqual({ source: "sample", comments: EXAMPLE, earlier: null, earlierSource: null, lastPaste: null });
+    expect(Object.isFrozen(opened)).toBe(true);
+    expect(sourceNoteText(opened)).toBe("");
   });
 
-  it("1.2, 2.1, 2.4: a first paste has no comparison, shows pasted-note and the hint", () => {
-    const first = afterPaste(startState(SAMPLE), FIRST);
-    expect(first.source).toBe("pasted");
-    expect(first.comments).toBe(FIRST);
-    expect(first.earlier).toBeNull();
-    expect(first.lastPaste).toBe(FIRST);
-    expect(sourceNoteText(first)).toBe(DEMO_TEXTS.pastedNote);
-    expect(showsNextHint(first)).toBe(true);
+  it("7.3: Show my yokai shows the paste with no comparison and pasted-note", () => {
+    const pasted = afterPaste(startState(EXAMPLE), FIRST);
+    expect(pasted).toEqual({ source: "pasted", comments: FIRST, earlier: null, earlierSource: null, lastPaste: FIRST });
+    expect(pasted.comments).toBe(FIRST);
+    expect(pasted.lastPaste).toBe(FIRST);
+    expect(sourceNoteText(pasted)).toBe(DEMO_TEXTS.pastedNote);
   });
 
-  it("1.1, 1.4, 7.1: a second paste is compared with the first, yokai by yokai, with the current answers", () => {
-    const second = afterPaste(afterPaste(startState(SAMPLE), FIRST), SECOND);
-    expect(second.comments).toBe(SECOND);
-    expect(second.earlier).toBe(FIRST);
-    expect(second.lastPaste).toBe(SECOND);
-    expect(sourceNoteText(second)).toBe(DEMO_TEXTS.sourceNoteLatest);
-    expect(showsNextHint(second)).toBe(true);
+  it("7.3: Show my yokai after a check again forgets the comparison", () => {
+    const rechecked = afterRecheckPaste(afterPaste(startState(EXAMPLE), FIRST), SECOND);
+    expect(rechecked.earlier).toBe(FIRST);
+    const third = list(comment("9", "low", "harmless"));
+    const next = afterPaste(rechecked, third);
+    expect(next.comments).toBe(third);
+    expect(next.earlier).toBeNull();
+    expect(next.earlierSource).toBeNull();
+    expect(next.lastPaste).toBe(third);
+    expect(sourceNoteText(next)).toBe(DEMO_TEXTS.pastedNote);
+  });
 
-    const comparison = compareBanishNow(second.earlier ?? [], second.comments, USER_ANSWERS);
+  it("9.2: check again from the example compares with the example and shows pasted-note", () => {
+    const rechecked = afterRecheckPaste(startState(EXAMPLE), SECOND);
+    expect(rechecked.source).toBe("pasted");
+    expect(rechecked.comments).toBe(SECOND);
+    expect(rechecked.earlier).toBe(EXAMPLE);
+    expect(rechecked.earlierSource).toBe("sample");
+    expect(rechecked.lastPaste).toBe(SECOND);
+    expect(sourceNoteText(rechecked)).toBe(DEMO_TEXTS.pastedNote);
+  });
+
+  it("9.2: check again after a paste compares with that paste and shows source-note-latest", () => {
+    const rechecked = afterRecheckPaste(afterPaste(startState(EXAMPLE), FIRST), SECOND);
+    expect(rechecked.source).toBe("pasted");
+    expect(rechecked.comments).toBe(SECOND);
+    expect(rechecked.earlier).toBe(FIRST);
+    expect(rechecked.earlierSource).toBe("pasted");
+    expect(rechecked.lastPaste).toBe(SECOND);
+    expect(sourceNoteText(rechecked)).toBe(DEMO_TEXTS.sourceNoteLatest);
+
+    const comparison = compareBanishNow(rechecked.earlier ?? [], rechecked.comments, USER_ANSWERS);
     expect(comparison.tiles).toEqual([
       { category: "secret-exposure", before: 1, after: 0, stamp: "banished" },
       { category: "vulnerability", before: 1, after: 1, stamp: "still-here" },
@@ -95,154 +115,205 @@ describe("page state: examples", () => {
     expect(describeRecheckSummary(comparison)).toBe("2 of 3 banished. 2 still need banishing.");
   });
 
-  it("1.5: the same two pastes give a new comparison when the answers change", () => {
-    const second = afterPaste(afterPaste(startState(SAMPLE), FIRST), SECOND);
-    const comparison = compareBanishNow(second.earlier ?? [], second.comments, ALL_NO);
-    expect(comparison.tiles).toEqual([{ category: "vulnerability", before: 1, after: 0, stamp: "banished" }]);
-    expect(describeRecheckSummary(comparison)).toBe("All 1 banished. No yokai left to banish now.");
-  });
-
-  it("1.3: a third paste is compared with the second", () => {
+  it("9.2: a second check again compares with the first check again paste", () => {
     const third = list(comment("9", "low", "harmless"));
-    const state = afterPaste(afterPaste(afterPaste(startState(SAMPLE), FIRST), SECOND), third);
-    expect(state.earlier).toBe(SECOND);
+    const state = afterRecheckPaste(afterRecheckPaste(startState(EXAMPLE), FIRST), third);
+    expect(state.earlier).toBe(FIRST);
+    expect(state.earlierSource).toBe("pasted");
     expect(state.lastPaste).toBe(third);
   });
 
-  it("1.6, 7.1: Back to the sample forgets the comparison and the last paste", () => {
-    const back = afterBackToSample(afterPaste(afterPaste(startState(SAMPLE), FIRST), SECOND), SAMPLE);
-    expect(back).toEqual({ source: "sample", comments: SAMPLE, earlier: null, lastPaste: null });
-    expect(sourceNoteText(back)).toBe(DEMO_TEXTS.sampleNote);
-    expect(showsNextHint(back)).toBe(false);
-    // The next paste counts as a first paste.
-    const next = afterPaste(back, SECOND);
-    expect(next.earlier).toBeNull();
+  it("9.4: the sample re-check keeps the last paste, and a check again after it compares with that paste", () => {
+    const recheck = afterSampleRecheck(afterPaste(startState(EXAMPLE), FIRST), EXAMPLE, AFTER_FIX);
+    expect(recheck).toEqual({
+      source: "after-fix",
+      comments: AFTER_FIX,
+      earlier: EXAMPLE,
+      earlierSource: "sample",
+      lastPaste: FIRST,
+    });
+    expect(recheck.lastPaste).toBe(FIRST);
+    expect(sourceNoteText(recheck)).toBe("");
+
+    const next = afterRecheckPaste(recheck, SECOND);
+    expect(next.comments).toBe(SECOND);
+    expect(next.earlier).toBe(FIRST);
+    expect(next.earlierSource).toBe("pasted");
+    expect(sourceNoteText(next)).toBe(DEMO_TEXTS.sourceNoteLatest);
+  });
+
+  it("9.2, 9.4: check again after the sample re-check with no paste compares with the after-fix example", () => {
+    const recheck = afterSampleRecheck(startState(EXAMPLE), EXAMPLE, AFTER_FIX);
+    expect(recheck.lastPaste).toBeNull();
+    const next = afterRecheckPaste(recheck, SECOND);
+    expect(next.earlier).toBe(AFTER_FIX);
+    expect(next.earlierSource).toBe("after-fix");
     expect(sourceNoteText(next)).toBe(DEMO_TEXTS.pastedNote);
   });
 
-  it("1.7: the sample re-check keeps the last paste, so the next paste is compared with it", () => {
-    const recheck = afterSampleRecheck(afterPaste(startState(SAMPLE), FIRST), SAMPLE, AFTER_FIX);
-    expect(recheck.source).toBe("after-fix");
-    expect(recheck.comments).toBe(AFTER_FIX);
-    expect(recheck.earlier).toBe(SAMPLE);
-    expect(recheck.lastPaste).toBe(FIRST);
-    expect(sourceNoteText(recheck)).toBe(DEMO_TEXTS.sampleNote);
-    expect(showsNextHint(recheck)).toBe(false);
-    const next = afterPaste(recheck, SECOND);
-    expect(next.earlier).toBe(FIRST);
+  it("8.4: Back to the sample forgets the comparison and the last paste", () => {
+    const rechecked = afterRecheckPaste(afterPaste(startState(EXAMPLE), FIRST), SECOND);
+    const back = afterBackToSample(rechecked, EXAMPLE);
+    expect(back).toEqual(startState(EXAMPLE));
+    expect(back.comments).toBe(EXAMPLE);
+    expect(sourceNoteText(back)).toBe("");
+    // The next check again compares with the example, since nothing was pasted since.
+    const next = afterRecheckPaste(back, SECOND);
+    expect(next.earlier).toBe(EXAMPLE);
+    expect(next.earlierSource).toBe("sample");
+  });
+
+  it("no input list is changed and every state is a new frozen object", () => {
+    const opened = startState(EXAMPLE);
+    const states = [
+      afterPaste(opened, FIRST),
+      afterRecheckPaste(opened, SECOND),
+      afterSampleRecheck(opened, EXAMPLE, AFTER_FIX),
+      afterBackToSample(opened, EXAMPLE),
+    ];
+    for (const next of states) {
+      expect(next).not.toBe(opened);
+      expect(Object.isFrozen(next)).toBe(true);
+    }
+    expect(opened).toEqual({ source: "sample", comments: EXAMPLE, earlier: null, earlierSource: null, lastPaste: null });
+    expect(EXAMPLE.map((item) => item.id)).toEqual(["S-1", "S-2"]);
+    expect(FIRST.map((item) => item.id)).toEqual(["1", "2", "3", "4"]);
+    expect(SECOND.map((item) => item.id)).toEqual(["1", "2", "3"]);
   });
 });
 
 // ---------------------------------------------------------------------------
-// Properties 1, 2 and 3
+// Feature: new-flow, Property 7: Page state follows the paste, check again, sample re-check and back rules
 // ---------------------------------------------------------------------------
 
-const commentArb: fc.Arbitrary<ReviewComment> = fc
-  .record({
-    id: fc.string({ maxLength: 4 }),
-    title: fc.string({ maxLength: 8 }),
-    detail: fc.string({ maxLength: 8 }),
-    file: fc.string({ maxLength: 8 }),
-    severity: fc.constantFrom(...SEVERITIES),
-    category: fc.constantFrom(...CATEGORIES),
-  })
-  .map((value) => Object.freeze(value));
+const commentArb: fc.Arbitrary<ReviewComment> = fc.record({
+  id: fc.string({ maxLength: 6 }),
+  title: fc.string({ maxLength: 12 }),
+  detail: fc.string({ maxLength: 12 }),
+  file: fc.string({ maxLength: 8 }),
+  severity: fc.constantFrom(...SEVERITIES),
+  category: fc.constantFrom(...CATEGORIES),
+});
+
+/** A review list. Not frozen, so a change by the page state would show up in the snapshot check. */
+const reviewArb: fc.Arbitrary<ReviewComment[]> = fc.array(commentArb, { maxLength: 4 });
 
 type Action =
-  | { readonly kind: "paste"; readonly comments: readonly ReviewComment[] }
-  | { readonly kind: "recheck" }
+  | { readonly kind: "paste"; readonly review: ReviewComment[] }
+  | { readonly kind: "recheck"; readonly review: ReviewComment[] }
+  | { readonly kind: "sample-recheck" }
   | { readonly kind: "back" };
 
 const actionArb: fc.Arbitrary<Action> = fc.oneof(
-  {
-    weight: 3,
-    arbitrary: fc
-      .array(commentArb, { maxLength: 3 })
-      .map((comments): Action => ({ kind: "paste", comments: Object.freeze(comments) })),
-  },
-  { weight: 1, arbitrary: fc.constant<Action>({ kind: "recheck" }) },
-  { weight: 1, arbitrary: fc.constant<Action>({ kind: "back" }) },
+  reviewArb.map((review): Action => ({ kind: "paste", review })),
+  reviewArb.map((review): Action => ({ kind: "recheck", review })),
+  fc.constant<Action>({ kind: "sample-recheck" }),
+  fc.constant<Action>({ kind: "back" }),
 );
 
-function apply(current: PageState, action: Action): PageState {
+/** The simple model of the page: the shown review with where it came from, and the last paste. */
+interface Model {
+  readonly shown: readonly ReviewComment[];
+  readonly shownSource: Source;
+  readonly lastPaste: readonly ReviewComment[] | null;
+}
+
+/** What the state must hold after an action, worked out from the model before it (design.md, transition table). */
+interface Expected {
+  readonly source: Source;
+  readonly comments: readonly ReviewComment[];
+  readonly earlier: readonly ReviewComment[] | null;
+  readonly earlierSource: Source | null;
+  readonly lastPaste: readonly ReviewComment[] | null;
+}
+
+function expectedAfter(
+  model: Model,
+  action: Action,
+  example: readonly ReviewComment[],
+  afterFix: readonly ReviewComment[],
+): Expected {
   switch (action.kind) {
     case "paste":
-      return afterPaste(current, action.comments);
+      return { source: "pasted", comments: action.review, earlier: null, earlierSource: null, lastPaste: action.review };
     case "recheck":
-      return afterSampleRecheck(current, SAMPLE, AFTER_FIX);
+      return model.lastPaste !== null
+        ? { source: "pasted", comments: action.review, earlier: model.lastPaste, earlierSource: "pasted", lastPaste: action.review }
+        : { source: "pasted", comments: action.review, earlier: model.shown, earlierSource: model.shownSource, lastPaste: action.review };
+    case "sample-recheck":
+      return { source: "after-fix", comments: afterFix, earlier: example, earlierSource: "sample", lastPaste: model.lastPaste };
     case "back":
-      return afterBackToSample(current, SAMPLE);
+      return { source: "sample", comments: example, earlier: null, earlierSource: null, lastPaste: null };
   }
 }
 
-describe("page state: properties", () => {
-  it("1.1, 1.2, 1.3, 1.6, 1.7 (property 1): earlier is the paste before, by identity, as a simple model says", () => {
-    fc.assert(
-      fc.property(fc.array(actionArb, { maxLength: 12 }), (actions) => {
-        let current = startState(SAMPLE);
-        // The model: the most recent paste since the start or the last "back".
-        let modelLastPaste: readonly ReviewComment[] | null = null;
-        for (const action of actions) {
-          current = apply(current, action);
-          if (action.kind === "paste") {
-            expect(current.source).toBe("pasted");
-            expect(current.comments).toBe(action.comments);
-            expect(current.earlier).toBe(modelLastPaste);
-            expect(current.lastPaste).toBe(action.comments);
-            modelLastPaste = action.comments;
-          } else if (action.kind === "recheck") {
-            expect(current.source).toBe("after-fix");
-            expect(current.comments).toBe(AFTER_FIX);
-            expect(current.earlier).toBe(SAMPLE);
-            expect(current.lastPaste).toBe(modelLastPaste);
-          } else {
-            modelLastPaste = null;
-            expect(current).toEqual({ source: "sample", comments: SAMPLE, earlier: null, lastPaste: null });
-          }
-        }
-      }),
-      pbtParams(),
-    );
-  });
+function apply(
+  current: PageState,
+  action: Action,
+  example: readonly ReviewComment[],
+  afterFix: readonly ReviewComment[],
+): PageState {
+  switch (action.kind) {
+    case "paste":
+      return afterPaste(current, action.review);
+    case "recheck":
+      return afterRecheckPaste(current, action.review);
+    case "sample-recheck":
+      return afterSampleRecheck(current, example, afterFix);
+    case "back":
+      return afterBackToSample(current, example);
+  }
+}
 
-  it("1.10 (property 2): no input is changed, and every result is a new frozen state", () => {
+function expectedNote(expected: Expected): string {
+  if (expected.source !== "pasted") {
+    return "";
+  }
+  return expected.earlierSource === "pasted" ? DEMO_TEXTS.sourceNoteLatest : DEMO_TEXTS.pastedNote;
+}
+
+/** Checks one state against the expected fields, by identity for every list. */
+function checkState(actual: PageState, expected: Expected): void {
+  expect(actual.source).toBe(expected.source);
+  expect(actual.comments).toBe(expected.comments);
+  expect(actual.earlier).toBe(expected.earlier);
+  expect(actual.earlierSource).toBe(expected.earlierSource);
+  expect(actual.lastPaste).toBe(expected.lastPaste);
+  expect(actual.earlier === null).toBe(actual.earlierSource === null);
+  expect(Object.isFrozen(actual)).toBe(true);
+  expect(sourceNoteText(actual)).toBe(expectedNote(expected));
+}
+
+describe("Feature: new-flow, Property 7: Page state follows the paste, check again, sample re-check and back rules", () => {
+  it("every action sequence from the start state matches the model (7.3, 8.4, 9.2, 9.4)", () => {
     fc.assert(
-      fc.property(fc.array(actionArb, { maxLength: 12 }), (actions) => {
-        let current = startState(SAMPLE);
+      fc.property(reviewArb, reviewArb, fc.array(actionArb, { maxLength: 12 }), (example, afterFix, actions) => {
+        const inputs: readonly (readonly ReviewComment[])[] = [
+          example,
+          afterFix,
+          ...actions.flatMap((action) => ("review" in action ? [action.review] : [])),
+        ];
+        const snapshots = inputs.map((review) => JSON.stringify(review));
+
+        const start = startState(example);
+        checkState(start, { source: "sample", comments: example, earlier: null, earlierSource: null, lastPaste: null });
+
+        let current = start;
+        let model: Model = { shown: example, shownSource: "sample", lastPaste: null };
         for (const action of actions) {
-          const before = { ...current };
-          const pasted = action.kind === "paste" ? [...action.comments] : null;
-          const next = apply(current, action);
+          const expected = expectedAfter(model, action, example, afterFix);
+          const next = apply(current, action, example, afterFix);
           expect(next).not.toBe(current);
-          expect(Object.isFrozen(next)).toBe(true);
-          expect({ ...current }).toEqual(before);
-          expect(current.comments).toBe(before.comments);
-          if (action.kind === "paste" && pasted !== null) {
-            expect([...action.comments]).toEqual(pasted);
+          checkState(next, expected);
+          if (action.kind === "back") {
+            expect(next).toEqual(startState(example));
           }
           current = next;
+          model = { shown: expected.comments, shownSource: expected.source, lastPaste: expected.lastPaste };
         }
-        expect([...SAMPLE].map((item) => item.id)).toEqual(["S-1", "S-2"]);
-      }),
-      pbtParams(),
-    );
-  });
 
-  it("2.1, 2.2, 2.3, 2.4 (property 3): source note and hint follow the table in every state reached", () => {
-    fc.assert(
-      fc.property(fc.array(actionArb, { maxLength: 12 }), (actions) => {
-        let current = startState(SAMPLE);
-        for (const action of actions) {
-          current = apply(current, action);
-          const note = sourceNoteText(current);
-          if (current.source !== "pasted") {
-            expect(note).toBe(DEMO_TEXTS.sampleNote);
-            expect(showsNextHint(current)).toBe(false);
-          } else {
-            expect(note).toBe(current.earlier === null ? DEMO_TEXTS.pastedNote : DEMO_TEXTS.sourceNoteLatest);
-            expect(showsNextHint(current)).toBe(true);
-          }
-        }
+        // No input list is changed.
+        expect(inputs.map((review) => JSON.stringify(review))).toEqual(snapshots);
       }),
       pbtParams(),
     );
