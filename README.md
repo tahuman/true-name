@@ -1,0 +1,174 @@
+# True Name
+
+**Name the yokai hiding in your AI-built app, and banish only the ones that matter.**
+
+> In both Grimm's fairy tales and Japanese folklore, a demon loses its power the moment you speak its true name.
+
+People who build apps with AI often ask the same AI for a code review, and get back a wall of comments.
+For someone who is not a programmer, 127 review comments are a night parade of yokai.
+Which ones are dangerous? Which ones can wait?
+
+True Name answers that. It reads the review, asks you 6 plain questions about your app,
+and shows only the few comments that really need fixing now. Each one becomes a yokai card with:
+
+- **What happens?** — the problem in plain words, with no technical terms
+- **What to do** — a ready-to-copy request for the AI that built your app
+- **Why now?** — which of your answers made it urgent
+
+After your AI fixes them, paste a new review and **Check again** shows which yokai are gone,
+which are still here, and which new ones appeared.
+
+**Live demo:** https://tahuman.github.io/true-name/
+**Video (under 3 minutes):** _add the YouTube link here_
+
+---
+
+## How it works
+
+The page opens on a real example: **Moonlight Bakery**, a pre-order site an AI built from a non-programmer's request.
+Choose your own app's folder to switch to your app.
+
+1. **Choose your app's folder.** True Name reads it inside the browser and shows the **yokai awake in your app**,
+   with the reason for each (for example "Found a call to api.sendgrid.com in server.js").
+   You can check or change the 6 answers behind them. "Not sure" counts as "Yes".
+2. **Ask your AI.** Copy the review request, give it to your AI, and paste back its answer.
+   If your project has rules (`.kiro/steering/`, `CLAUDE.md`, `AGENTS.md` and so on), the request tells your AI to follow them.
+3. **Banish the urgent ones.** *Your yokai* shows every comment as a yokai card. Copy the requests on the *Banish now* cards
+   and give them to the AI that built your app.
+4. **Check again.** Paste the new review in the *Check again* box. True Name compares the two reviews, yokai by yokai.
+
+### The 9 yokai
+
+| Yokai | What it means for your app |
+|---|---|
+| Mokumokuren 目目連 | Eyes in the paper screen. Someone can see your keys. |
+| Nurarihyon ぬらりひょん | Slips into your house uninvited. Strangers can see your data. |
+| Amanojaku 天邪鬼 | A contrary imp. The app does something other than what you meant. |
+| Rokurokubi ろくろ首 | Its neck stretches forever. The app waits forever for a reply and freezes. |
+| Gaki 餓鬼 | A hungry ghost. Grabs too much and gets you banned from the site. |
+| Nurikabe ぬりかべ | An invisible wall. The road gets blocked when more people come. |
+| Tsukumogami 付喪神 | Old things that came alive. Outdated or forgotten code. |
+| Noppera-bō のっぺらぼう | A faceless ghost. Names that tell you nothing. |
+| Zashiki-warashi 座敷わらし | A harmless house spirit. Safe to ignore. |
+
+The same yokai has three moods: calm, scheming and furious. The more urgent the comment, the scarier its yokai looks.
+
+### The urgency rules
+
+The sorting is deterministic. No AI decides how urgent a comment is.
+
+1. Start from the AI's severity: high → *Banish now*, medium → *Banish soon*, low → *Leave it be*.
+2. If one of your answers wakes up the comment's yokai, it moves up one level (only once).
+3. Harmless comments always stay at *Leave it be*.
+4. Unclear names and outdated code never reach *Banish now*.
+
+## Privacy
+
+- Everything runs in your browser. There is no server and no database.
+- What you paste and the folder you choose are read only inside the page. Nothing is sent anywhere or saved.
+  Reloading the page clears everything.
+- When reading a folder, files such as `.env`, keys, `data/` and `node_modules/` are skipped by name.
+  Their contents are never opened.
+- True Name never calls an AI. You use the AI you already have.
+
+## Frankenstein: what is stitched together
+
+True Name sews together parts that do not normally fit:
+
+- **Unpredictable AI on both ends, a strict rule engine in the middle.**
+  Any AI writes the review and any AI does the fix. In between, a pure TypeScript engine sorts the comments
+  with fixed rules that are checked by property-based tests. The same input always gives the same answer.
+- **Japanese folklore and code review.** Nine yokai stand for nine kinds of problems,
+  so a non-programmer can tell a dangerous problem from a harmless one at a glance.
+- **A static web page that reads your local project folder.** It fills in the questions from your code
+  (for example, "Found a call to api.sendgrid.com in server.js") without uploading anything.
+- **One engine, two bodies.** The same engine runs in a Node.js CLI and in the browser.
+
+## Built with Kiro
+
+The whole project was built in Kiro. The `.kiro/` folder shows how.
+
+### Specs (`.kiro/specs/`)
+Seven specs, each with requirements, design and tasks:
+
+| Spec | What it built |
+|---|---|
+| `input-and-questions` | Loading reviews and answers, with plain-language error messages |
+| `filtering-engine` | The pure urgency engine and its property-based tests |
+| `demo-page` | The first browser demo |
+| `demo-redesign` | Yokai art, cards, lanterns, motion and accessibility |
+| `own-recheck` | Check again with your own reviews |
+| `folder-review` | Filling in the questions from your app's folder |
+| `new-flow` | The top-to-bottom page: three moods, nine yokai, awake yokai, two paste boxes |
+
+`own-recheck`, `folder-review`, `new-flow` and a change to `input-and-questions` came from testing True Name
+on a real AI-built app (a fictional bakery shop). The AI returned ids as numbers, re-checking only worked
+with the sample, and answering the questions was the hardest step. Each problem became a spec change first, then code.
+
+### Steering (`.kiro/steering/`)
+- `product.md` — the users, the input format, the urgency rules and the engine properties
+- `tech.md` — the stack, the pure-engine rule, naming rules and security rules
+- `structure.md` — where each kind of code lives and which way dependencies go
+- `spec-format.md` — loaded only for spec files (`fileMatch`) so that every spec passes Kiro's format check
+- `docs/en/texts.md` is included in steering, so every agent uses the same English texts word for word
+
+### Custom agents (`.kiro/agents/`)
+- `implementer` writes code but never tests
+- `test-writer` writes tests but never changes code, and reports the smallest failing input instead of "fixing" a test
+- `sample-data` creates fictional sample reviews with obvious placeholder keys
+
+### Hook (`.kiro/hooks/`)
+Saving any `.ts` file under `src/` runs the test suite with fewer property-based runs, so mistakes show up right away.
+
+### Property-based testing
+fast-check checks the engine's promises, for example:
+- every output comment comes from the input, and nothing is added or dropped
+- changing an answer from No to Yes never lowers urgency
+- "Not sure" and "Yes" give exactly the same result
+- the folder reader never answers "No" on its own, and the contents of skipped files never affect the result
+
+### MCP
+The Playwright MCP server (`.kiro/settings/mcp.json`, local pages only) let Kiro open the demo page,
+run full scenarios, take screenshots at several screen sizes and check focus, contrast and network use.
+
+## Disclaimer
+
+True Name sorts your AI's review to help you decide what to fix first. It does not guarantee that your app is safe,
+and it cannot show problems your AI did not find. You are responsible for the decisions and fixes you make.
+
+## Run it yourself
+
+Requires Node.js 22 or later.
+
+```bash
+npm install
+npm test            # unit and property-based tests
+npm run dev         # demo page at http://localhost:5173/
+npm run build       # builds the demo page to dist/demo
+npm run cli -- samples/review.json samples/answers.json   # the CLI
+```
+
+The demo is published to GitHub Pages by the "Publish demo page" workflow (run it by hand from the Actions tab).
+
+## Project layout
+
+```
+src/engine/   the pure urgency engine (no Node.js APIs, no DOM)
+src/input/    reading reviews, answers and app folders
+src/display/  texts, yokai art and card content
+src/demo/     the browser page
+src/cli/      the command-line tool
+samples/      the Moonlight Bakery example, plus a 127-comment review used by the CLI and tests
+docs/en/texts.md   every English text on screen
+```
+
+## Credits
+
+- Fonts: [Shojumaru](https://fonts.google.com/specimen/Shojumaru) and [Yuji Boku](https://fonts.google.com/specimen/Yuji+Boku),
+  both under the SIL Open Font License 1.1, self-hosted through Fontsource.
+- All yokai art is original, drawn in code for this project.
+- The example app, Moonlight Bakery, is fictional. Its reviews were written by an AI for this project.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
