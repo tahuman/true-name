@@ -4,12 +4,15 @@
 
 > In both Grimm's fairy tales and Japanese folklore, a demon loses its power the moment you speak its true name.
 
+![True Name: the title and the same yokai in three moods, from Banish now to Leave it be](docs/images/hero.png)
+
 People who build apps with AI often ask the same AI for a code review, and get back a wall of comments.
 For someone who is not a programmer, 127 review comments are a night parade of yokai.
 Which ones are dangerous? Which ones can wait?
 
-True Name answers that. It reads the review, asks you 6 plain questions about your app,
-and shows only the few comments that really need fixing now. Each one becomes a yokai card with:
+True Name answers that. It looks at your app's folder to see which yokai may be awake, gives you a review request
+for your AI, and sorts the AI's answer so that only the few comments that really need fixing now stand out.
+Each one becomes a yokai card with:
 
 - **What happens?** — the problem in plain words, with no technical terms
 - **What to do** — a ready-to-copy request for the AI that built your app
@@ -19,23 +22,34 @@ After your AI fixes them, paste a new review and **Check again** shows which yok
 which are still here, and which new ones appeared.
 
 **Live demo:** https://tahuman.github.io/true-name/
-**Video (under 3 minutes):** _add the YouTube link here_
+**Video (under 3 minutes):** https://www.youtube.com/watch?v=sYUeC2910L8
 
 ---
 
 ## How it works
 
-The page opens on a real example: **Moonlight Bakery**, a pre-order site an AI built from a non-programmer's request.
-Choose your own app's folder to switch to your app.
+The page starts empty: nothing appears under *Your yokai* until you paste a review.
+No app at hand? Press **Try the example: Moonlight Bakery**, a pre-order site an AI built from a non-programmer's request.
+**How it works** at the top of the page explains the four steps.
 
 1. **Choose your app's folder.** True Name reads it inside the browser and shows the **yokai awake in your app**,
    with the reason for each (for example "Found a call to api.sendgrid.com in server.js").
+   Yokai woken by what was found get a card; yokai woken only by a "Not sure" answer are listed in one line.
    You can check or change the 6 answers behind them. "Not sure" counts as "Yes".
+
+   ![Yokai awake in the example app, with the answers behind each one](docs/images/awake.png)
+
 2. **Ask your AI.** Copy the review request, give it to your AI, and paste back its answer.
    If your project has rules (`.kiro/steering/`, `CLAUDE.md`, `AGENTS.md` and so on), the request tells your AI to follow them.
 3. **Banish the urgent ones.** *Your yokai* shows every comment as a yokai card. Copy the requests on the *Banish now* cards
    and give them to the AI that built your app.
+
+   ![Banish now cards with Why now? and a request to copy](docs/images/banish-now.png)
+
 4. **Check again.** Paste the new review in the *Check again* box. True Name compares the two reviews, yokai by yokai.
+
+   ![Check again: Nurarihyon banished, Amanojaku still here](docs/images/check-again.png)
+
 
 ### The 9 yokai
 
@@ -99,11 +113,13 @@ Seven specs, each with requirements, design and tasks:
 | `demo-redesign` | Yokai art, cards, lanterns, motion and accessibility |
 | `own-recheck` | Check again with your own reviews |
 | `folder-review` | Filling in the questions from your app's folder |
-| `new-flow` | The top-to-bottom page: three moods, nine yokai, awake yokai, two paste boxes |
+| `new-flow` | The top-to-bottom page: three moods, nine yokai, awake yokai, two paste boxes, an empty start with an example button, and *How it works* |
 
 `own-recheck`, `folder-review`, `new-flow` and a change to `input-and-questions` came from testing True Name
 on a real AI-built app (a fictional bakery shop). The AI returned ids as numbers, re-checking only worked
-with the sample, and answering the questions was the hardest step. Each problem became a spec change first, then code.
+with the sample, and answering the questions was the hardest step. Later, a rehearsal showed that example results
+under *Your yokai* could be mistaken for the user's own, so the page now starts empty.
+Each problem became a spec change first, then code.
 
 ### Steering (`.kiro/steering/`)
 - `product.md` — the users, the input format, the urgency rules and the engine properties
@@ -118,14 +134,18 @@ with the sample, and answering the questions was the hardest step. Each problem 
 - `sample-data` creates fictional sample reviews with obvious placeholder keys
 
 ### Hook (`.kiro/hooks/`)
-Saving any `.ts` file under `src/` runs the test suite with fewer property-based runs, so mistakes show up right away.
+Whenever Kiro's agent saves a `.ts` file under `src/`, a `PostFileSave` hook runs the test suite with fewer property-based runs,
+so a mistake in the agent's own change shows up right away.
 
 ### Property-based testing
-fast-check checks the engine's promises, for example:
+The project has 1,558 tests in 34 files. fast-check checks the engine's promises, for example:
 - every output comment comes from the input, and nothing is added or dropped
 - changing an answer from No to Yes never lowers urgency
 - "Not sure" and "Yes" give exactly the same result
 - the folder reader never answers "No" on its own, and the contents of skipped files never affect the result
+
+When one property test failed only now and then, Kiro ran it with 2,000 seeds, found that it failed for 3.3% of them
+because a rare input sometimes never appeared, and replaced the chance-based part with fixed examples.
 
 ### MCP
 The Playwright MCP server (`.kiro/settings/mcp.json`, local pages only) let Kiro open the demo page,
@@ -160,6 +180,8 @@ src/demo/     the browser page
 src/cli/      the command-line tool
 samples/      the Moonlight Bakery example, plus a 127-comment review used by the CLI and tests
 docs/en/texts.md   every English text on screen
+docs/images/  the screenshots in this README
+public/       the tab icon and the link preview image
 ```
 
 ## Credits
@@ -168,6 +190,9 @@ docs/en/texts.md   every English text on screen
   both under the SIL Open Font License 1.1, self-hosted through Fontsource.
 - All yokai art is original, drawn in code for this project.
 - The example app, Moonlight Bakery, is fictional. Its reviews were written by an AI for this project.
+- The tab icon is the 祓 character from Yuji Boku, turned into a shape.
+- No pre-existing code was used. The project was started from an empty folder on November 24, 2026, during Kiroween 2026,
+  using only standard tools and libraries (TypeScript, Vite, Vitest, fast-check, Fontsource).
 
 ## License
 
